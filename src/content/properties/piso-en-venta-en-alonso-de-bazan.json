@@ -1,0 +1,72 @@
+{
+  "slug": "piso-en-venta-en-alonso-de-bazan",
+  "refCode": "AP419",
+  "isActive": true,
+  "featured": true,
+  "status": "available",
+  "priceEur": 675000,
+  "propertyType": "apartment",
+  "zone": "Marbella Centro",
+  "bedrooms": 3,
+  "bathrooms": 2,
+  "builtSqm": 0,
+  "terraceSqm": 0,
+  "plotSqm": 0,
+  "seaView": false,
+  "beachfront": false,
+  "hasPool": true,
+  "hasGarage": false,
+  "orientation": "",
+  "energyRating": "none",
+  "location": {
+    "address": "Marbella Centro, Marbella, Málaga",
+    "latitude": 36.5099,
+    "longitude": -4.8862
+  },
+  "contentEs": {
+    "title": "*AP419 Piso en venta en Alonso de Bazán",
+    "summary": "Piso de 3 dormitorios en Avda. Alonso de Bazán / Parque Marbella ",
+    "description": "Piso de 3 dormitorios en Avda. Alonso de Bazán / Parque Marbella \n\n\r\n Vive o invierte en el corazón de Marbella, a solo 3 minutos de la playa y del Paseo Marítimo . Este excepcional apartamento combina una ubicación inmejorable en la codiciada Avenida Alonso de Bazán con estancias amplias y funcionales.\n\n\r\n Características principales: \n\n\r\n\r\n \r\n \r\n 3 amplios dormitorios y 2 baños completos (principal en suite).\n\n\r\n\n\r\n \r\n Salón-comedor con salida directa a terraza orientada al sur (gran luminosidad).\n\n\r\n\n\r\n \r\n Cocina independiente con terraza trasera / lavadero.\n\n\r\n\n\r\n \r\n Edificio Parque Marbella: Entorno tranquilo y consolidado con todos los servicios, comercios y restaurantes a un paso.\n\n\r\n\n\r\n \r\n Una propiedad versátil con un valor añadido excepcional, ideal como vivienda habitual, refugio vacacional o activo de alta rentabilidad. ¡Consúltenos para más información o una visita!",
+    "features": [
+      "Aire Acondicionado",
+      "Ascensor",
+      "Conserje",
+      "Jardin comunitario",
+      "Piscina comunitaria",
+      "Terraza"
+    ]
+  },
+  "contentEn": {
+    "title": "*AP419 Piso en venta en Alonso de Bazán",
+    "summary": "Piso de 3 dormitorios en Avda. Alonso de Bazán / Parque Marbella ",
+    "description": "Piso de 3 dormitorios en Avda. Alonso de Bazán / Parque Marbella \n\n\r\n Vive o invierte en el corazón de Marbella, a solo 3 minutos de la playa y del Paseo Marítimo . Este excepcional apartamento combina una ubicación inmejorable en la codiciada Avenida Alonso de Bazán con estancias amplias y funcionales.\n\n\r\n Características principales: \n\n\r\n\r\n \r\n \r\n 3 amplios dormitorios y 2 baños completos (principal en suite).\n\n\r\n\n\r\n \r\n Salón-comedor con salida directa a terraza orientada al sur (gran luminosidad).\n\n\r\n\n\r\n \r\n Cocina independiente con terraza trasera / lavadero.\n\n\r\n\n\r\n \r\n Edificio Parque Marbella: Entorno tranquilo y consolidado con todos los servicios, comercios y restaurantes a un paso.\n\n\r\n\n\r\n \r\n Una propiedad versátil con un valor añadido excepcional, ideal como vivienda habitual, refugio vacacional o activo de alta rentabilidad. ¡Consúltenos para más información o una visita!",
+    "features": [
+      "Aire Acondicionado",
+      "Ascensor",
+      "Conserje",
+      "Jardin comunitario",
+      "Piscina comunitaria",
+      "Terraza"
+    ]
+  },
+  "coverImage": "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/10web.jpg",
+  "gallery": [
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/10web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/13web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/9web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/15web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/4web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/8web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/14web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/16web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/17web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/5web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/3web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/11web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/12web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/7web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/2web.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/11/1web.jpg"
+  ],
+  "legacyWpUrl": "https://inmobiliariaenmarbellaplaya.com/propiedad/piso-en-venta-en-alonso-de-bazan/"
+}

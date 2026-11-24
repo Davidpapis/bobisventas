@@ -1,0 +1,72 @@
+{
+  "slug": "apartamento-de-dos-dormitorios-totalmente-reformado-con-vistas-al-mar",
+  "refCode": "*AP253",
+  "isActive": true,
+  "featured": true,
+  "status": "available",
+  "priceEur": 650000,
+  "propertyType": "apartment",
+  "zone": "Marbella Centro",
+  "bedrooms": 2,
+  "bathrooms": 1,
+  "builtSqm": 60,
+  "terraceSqm": 0,
+  "plotSqm": 0,
+  "seaView": true,
+  "beachfront": false,
+  "hasPool": true,
+  "hasGarage": true,
+  "orientation": "",
+  "energyRating": "none",
+  "location": {
+    "address": "Marbella Centro, Marbella, Málaga",
+    "latitude": 36.5099,
+    "longitude": -4.8862
+  },
+  "contentEs": {
+    "title": "*AP253 Apartamento de dos dormitorios totalmente reformado con vistas al mar",
+    "summary": "Luminoso apartamento con espectaculares vistas al mar y acceso directo al paseo marítimo.",
+    "description": "Luminoso apartamento con espectaculares vistas al mar y acceso directo al paseo marítimo.\n\n\r\nLa vivienda está totalmente amueblada y equipada, listo para entrar a vivir o bien alquilar para larga o cortas temporadas.\r\n Dispone de unos 60 m², compuesto por un acogedor salón-comedor con acceso a la terraza orientada al sur con vistas al mar, 2 dormitorio con armarios empotrados, 1 cuarto de baño, cocina muy bien equipada con todos los electrodomésticos como frigorífico, horno, placa vitro-cerámica, microondas y lavadora.\n\n\r\n Suelos de gres, ventanas correderas con doble acristalamiento, persianas eléctricas y aire acondicionado.\n\n\r\n Dispone de un trastero en planta sótano incluido en el precio.\n\n\r\nLa urbanización Las fuentes de Marbella cuenta con 2 piscinas, jardines comunitarios, parking comunitario y acceso directo al paseo marítimo.\r\n\r\nUna ubicación inmejorable a pie de playa donde pueden disfrutar de una gran variedad de gastronomía y sus encantadores chiringuitos.\r\n A Pie de calle también pueden encontrar todo tipo de servicios como farmacia, supermercados, tiendas, bares, ocio para adultos, parques infantiles, etc. y a tan sólo unos minutos andando del puerto de Marbella y nuestro famoso Casco Antiguo con su Plaza De Los Naranjos donde se encuentra el Ayuntamiento de Marbella.",
+    "features": [
+      "Acceso Directo playa",
+      "Aire Acondicionado",
+      "Conserje",
+      "Jardin comunitario",
+      "Parking Comunitario",
+      "Piscina comunitaria",
+      "Terraza",
+      "Vistas al mar"
+    ]
+  },
+  "contentEn": {
+    "title": "*AP253 Apartamento de dos dormitorios totalmente reformado con vistas al mar",
+    "summary": "Luminoso apartamento con espectaculares vistas al mar y acceso directo al paseo marítimo.",
+    "description": "Luminoso apartamento con espectaculares vistas al mar y acceso directo al paseo marítimo.\n\n\r\nLa vivienda está totalmente amueblada y equipada, listo para entrar a vivir o bien alquilar para larga o cortas temporadas.\r\n Dispone de unos 60 m², compuesto por un acogedor salón-comedor con acceso a la terraza orientada al sur con vistas al mar, 2 dormitorio con armarios empotrados, 1 cuarto de baño, cocina muy bien equipada con todos los electrodomésticos como frigorífico, horno, placa vitro-cerámica, microondas y lavadora.\n\n\r\n Suelos de gres, ventanas correderas con doble acristalamiento, persianas eléctricas y aire acondicionado.\n\n\r\n Dispone de un trastero en planta sótano incluido en el precio.\n\n\r\nLa urbanización Las fuentes de Marbella cuenta con 2 piscinas, jardines comunitarios, parking comunitario y acceso directo al paseo marítimo.\r\n\r\nUna ubicación inmejorable a pie de playa donde pueden disfrutar de una gran variedad de gastronomía y sus encantadores chiringuitos.\r\n A Pie de calle también pueden encontrar todo tipo de servicios como farmacia, supermercados, tiendas, bares, ocio para adultos, parques infantiles, etc. y a tan sólo unos minutos andando del puerto de Marbella y nuestro famoso Casco Antiguo con su Plaza De Los Naranjos donde se encuentra el Ayuntamiento de Marbella.",
+    "features": [
+      "Acceso Directo playa",
+      "Aire Acondicionado",
+      "Conserje",
+      "Jardin comunitario",
+      "Parking Comunitario",
+      "Piscina comunitaria",
+      "Terraza",
+      "Vistas al mar"
+    ]
+  },
+  "coverImage": "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/10/fd15844c-948d-4f11-b8bb-82c106ec194e.jpg",
+  "gallery": [
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/10/fd15844c-948d-4f11-b8bb-82c106ec194e.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/10/ccf13c33-2651-452f-8cf5-173de3a9eef2.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/10/88561854-0cae-471b-b720-56219ee7d22a.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/10/31b57033-c1ed-4cda-80ee-d0a79a8fa419.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/10/464796e9-ede0-427f-931f-de9cada50af5.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/10/9e619c5f-c515-4597-9f21-2778f8608ac1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/10/ac0732d4-4f21-4b83-a3f7-29f20eebbdea.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/10/94a9a217-13af-423d-945d-680dd50060fe.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/10/73d94ad6-e419-46e0-b85f-33e297c1f3d8.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/10/8c86930d-2f2a-4f8f-a985-334a6fe6f8d8.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/10/0d302935-883a-4e57-ba0b-2af9c19b76ab.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/10/78b65b2a-fbfe-4834-adc0-5099eca7ed74.jpg"
+  ],
+  "legacyWpUrl": "https://inmobiliariaenmarbellaplaya.com/propiedad/apartamento-de-dos-dormitorios-totalmente-reformado-con-vistas-al-mar/"
+}

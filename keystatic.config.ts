@@ -185,10 +185,11 @@ export default config({
         propertyType: fields.select({
           label: 'Tipología',
           options: [
-            { label: 'Apartamento', value: 'apartment' },
-            { label: 'Ático', value: 'penthouse' },
+            { label: 'Apartamento / Piso', value: 'apartment' },
+            { label: 'Estudio', value: 'studio' },
+            { label: 'Ático / Ático-Dúplex', value: 'penthouse' },
             { label: 'Dúplex', value: 'duplex' },
-            { label: 'Villa', value: 'villa' },
+            { label: 'Villa / Chalet', value: 'villa' },
             { label: 'Casa Adosada', value: 'townhouse' },
             { label: 'Local / Comercial', value: 'commercial' },
           ],

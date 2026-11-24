@@ -12,3 +12,8 @@ dist/
 # Sistema
 .DS_Store
 *.log
+
+# Datos privados y copias de WordPress (NUNCA subir a GitHub)
+web antigua copia/
+private-data/
+

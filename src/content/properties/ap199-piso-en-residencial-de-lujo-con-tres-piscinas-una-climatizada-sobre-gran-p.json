@@ -1,0 +1,72 @@
+{
+  "slug": "ap199-piso-en-residencial-de-lujo-con-tres-piscinas-una-climatizada-sobre-gran-p",
+  "refCode": "AP199",
+  "isActive": true,
+  "featured": false,
+  "status": "available",
+  "priceEur": 199500,
+  "propertyType": "apartment",
+  "zone": "Marbella Centro",
+  "bedrooms": 2,
+  "bathrooms": 2,
+  "builtSqm": 92,
+  "terraceSqm": 0,
+  "plotSqm": 12,
+  "seaView": false,
+  "beachfront": false,
+  "hasPool": true,
+  "hasGarage": true,
+  "orientation": "",
+  "energyRating": "none",
+  "location": {
+    "address": "Marbella Centro, Marbella, Málaga",
+    "latitude": 36.5099,
+    "longitude": -4.8862
+  },
+  "contentEs": {
+    "title": "AP199 \"PISO EN RESIDENCIAL DE LUJO\" con tres piscinas ( una climatizada), sobre gran parcela con jardines tropicales, y vistas al campo de G",
+    "summary": "Moderno piso de dos dormitorios con dos baños, uno de ellos en suite. Totalmente reformado con altas calidades y diseño innovador.",
+    "description": "Moderno piso de dos dormitorios con dos baños, uno de ellos en suite. Totalmente reformado con altas calidades y diseño innovador.\n\n\r\n\r\n\r\n\r\n Tiene una gran terraza con hermosas vistas al Campo de Golf y mucha intimidad. La cocina es independiente. El piso tiene aire acondicionado, suelos de tarima, puertas nuevas, electrodomésticos nuevos, etc.\n\n\r\n\r\n\r\n\r\n La plaza de garaje es muy grande con capacidad para un coche y dos motos o varias bicicletas.\n\n\r\n\r\n\r\n\r\n Se ubica en un Residencial de Lujo junto al Campo de Golf, con amplios jardines y zonas de ocio, Bar Restaurante abierto todo el año, dos canchas de tenis, dos canchas de pádel, canastas y porterías, dos piscinas exteriores y una cubierta, climatizada para el invierno.\n\n\r\n\r\n\r\n\r\n Se encuentra a 5 minutos de la AP7 y de la A7. A diez minutos de la playa. Con todos los servicios cercanos, hoteles, supermercados, restaurantes, cafeterías, etc.\n\n\r\n\r\n\r\n\r\n Ideal como inversión.",
+    "features": [
+      "Aire Acondicionado",
+      "Conserje",
+      "Garaje",
+      "Jardin comunitario",
+      "Parking",
+      "Piscina climatizada",
+      "Piscina comunitaria",
+      "pista de tenis",
+      "pistas de pádel",
+      "Terraza"
+    ]
+  },
+  "contentEn": {
+    "title": "AP199 \"PISO EN RESIDENCIAL DE LUJO\" con tres piscinas ( una climatizada), sobre gran parcela con jardines tropicales, y vistas al campo de G",
+    "summary": "Moderno piso de dos dormitorios con dos baños, uno de ellos en suite. Totalmente reformado con altas calidades y diseño innovador.",
+    "description": "Moderno piso de dos dormitorios con dos baños, uno de ellos en suite. Totalmente reformado con altas calidades y diseño innovador.\n\n\r\n\r\n\r\n\r\n Tiene una gran terraza con hermosas vistas al Campo de Golf y mucha intimidad. La cocina es independiente. El piso tiene aire acondicionado, suelos de tarima, puertas nuevas, electrodomésticos nuevos, etc.\n\n\r\n\r\n\r\n\r\n La plaza de garaje es muy grande con capacidad para un coche y dos motos o varias bicicletas.\n\n\r\n\r\n\r\n\r\n Se ubica en un Residencial de Lujo junto al Campo de Golf, con amplios jardines y zonas de ocio, Bar Restaurante abierto todo el año, dos canchas de tenis, dos canchas de pádel, canastas y porterías, dos piscinas exteriores y una cubierta, climatizada para el invierno.\n\n\r\n\r\n\r\n\r\n Se encuentra a 5 minutos de la AP7 y de la A7. A diez minutos de la playa. Con todos los servicios cercanos, hoteles, supermercados, restaurantes, cafeterías, etc.\n\n\r\n\r\n\r\n\r\n Ideal como inversión.",
+    "features": [
+      "Aire Acondicionado",
+      "Conserje",
+      "Garaje",
+      "Jardin comunitario",
+      "Parking",
+      "Piscina climatizada",
+      "Piscina comunitaria",
+      "pista de tenis",
+      "pistas de pádel",
+      "Terraza"
+    ]
+  },
+  "coverImage": "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2020/08/Ap199-Inmobiliaria-Bobis-Riviera-del-Sol-Mijas-piscina.jpg",
+  "gallery": [
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2020/08/Ap199-Inmobiliaria-Bobis-Riviera-del-Sol-Mijas-piscina.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2020/08/Ap199-Inmobiliaria-Bobis-Riviera-del-Sol-Mijas-dormitorio.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2020/08/Ap199-Inmobiliaria-Bobis-Riviera-del-Sol-Mijas-comedor.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2020/08/Ap199-Inmobiliaria-Bobis-Riviera-del-Sol-Mijas-salon-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2020/08/Ap199-Inmobiliaria-Bobis-Riviera-del-Sol-Mijas-salon.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2020/08/Ap199-Inmobiliaria-Bobis-Riviera-del-Sol-Mijas-baño.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2020/08/Ap199-Inmobiliaria-Bobis-Riviera-del-Sol-Mijas-dormitorio-2.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2020/08/Ap199-Inmobiliaria-Bobis-Riviera-del-Sol-Mijas-terraza.jpg"
+  ],
+  "legacyWpUrl": "https://inmobiliariaenmarbellaplaya.com/propiedad/ap199-piso-en-residencial-de-lujo-con-tres-piscinas-una-climatizada-sobre-gran-parcela-con-jardines-tropicales-y-vistas-al-campo-de-golf/"
+}

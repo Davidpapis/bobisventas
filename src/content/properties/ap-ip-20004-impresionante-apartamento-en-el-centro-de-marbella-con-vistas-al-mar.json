@@ -1,0 +1,81 @@
+{
+  "slug": "ap-ip-20004-impresionante-apartamento-en-el-centro-de-marbella-con-vistas-al-mar",
+  "refCode": "AP375",
+  "isActive": true,
+  "featured": true,
+  "status": "available",
+  "priceEur": 750000,
+  "propertyType": "apartment",
+  "zone": "Marbella Centro",
+  "bedrooms": 2,
+  "bathrooms": 2,
+  "builtSqm": 93,
+  "terraceSqm": 0,
+  "plotSqm": 0,
+  "seaView": true,
+  "beachfront": false,
+  "hasPool": true,
+  "hasGarage": true,
+  "orientation": "",
+  "energyRating": "none",
+  "location": {
+    "address": "Marbella Centro, Marbella, Málaga",
+    "latitude": 36.5099,
+    "longitude": -4.8862
+  },
+  "contentEs": {
+    "title": "Ap375  Apartamento en el centro de Marbella, con vistas al mar",
+    "summary": "Exclusivo apartamento de 2 dormitorios en el corazón de Marbella, a pasos del mar\r",
+    "description": "Exclusivo apartamento de 2 dormitorios en el corazón de Marbella, a pasos del mar\r\n\r\nUbicado en un edificio de alto standing en pleno centro de Marbella, este magnífico apartamento de dos dormitorios y dos baños ofrece una combinación perfecta de elegancia, confort y ubicación privilegiada.\r\n\r\nLa vivienda destaca por sus acabados de calidad, amplios espacios y una distribución pensada para la vida moderna. El luminoso salón se abre a una agradable terraza ideal para disfrutar del clima mediterráneo, mientras que la cocina, totalmente equipada, combina diseño y funcionalidad.\r\n\r\nAmbos dormitorios son amplios, tranquilos y cuentan con armarios empotrados, siendo el principal en suite.\r\n\r\nEl edificio ofrece acceso directo al paseo marítimo, permitiéndote disfrutar del mar a solo unos pasos. Además, estarás rodeado de todos los servicios: supermercados, restaurantes, boutiques, transporte público y todo lo necesario para una vida cómoda sin necesidad de coche.\r\n\r\nUna propiedad ideal tanto como residencia habitual, segunda vivienda o inversión de alto rendimiento en una de las zonas más demandadas de la Costa del Sol.",
+    "features": [
+      "02 Destacados",
+      "Acceso Directo playa",
+      "Aire Acondicionado",
+      "Ascensor",
+      "Caja Fuerte",
+      "Conserje",
+      "Garaje",
+      "Jardin comunitario",
+      "Parking",
+      "Piscina comunitaria",
+      "Terraza",
+      "Vistas al mar"
+    ]
+  },
+  "contentEn": {
+    "title": "Ap375  Apartamento en el centro de Marbella, con vistas al mar",
+    "summary": "Exclusivo apartamento de 2 dormitorios en el corazón de Marbella, a pasos del mar\r",
+    "description": "Exclusivo apartamento de 2 dormitorios en el corazón de Marbella, a pasos del mar\r\n\r\nUbicado en un edificio de alto standing en pleno centro de Marbella, este magnífico apartamento de dos dormitorios y dos baños ofrece una combinación perfecta de elegancia, confort y ubicación privilegiada.\r\n\r\nLa vivienda destaca por sus acabados de calidad, amplios espacios y una distribución pensada para la vida moderna. El luminoso salón se abre a una agradable terraza ideal para disfrutar del clima mediterráneo, mientras que la cocina, totalmente equipada, combina diseño y funcionalidad.\r\n\r\nAmbos dormitorios son amplios, tranquilos y cuentan con armarios empotrados, siendo el principal en suite.\r\n\r\nEl edificio ofrece acceso directo al paseo marítimo, permitiéndote disfrutar del mar a solo unos pasos. Además, estarás rodeado de todos los servicios: supermercados, restaurantes, boutiques, transporte público y todo lo necesario para una vida cómoda sin necesidad de coche.\r\n\r\nUna propiedad ideal tanto como residencia habitual, segunda vivienda o inversión de alto rendimiento en una de las zonas más demandadas de la Costa del Sol.",
+    "features": [
+      "02 Destacados",
+      "Acceso Directo playa",
+      "Aire Acondicionado",
+      "Ascensor",
+      "Caja Fuerte",
+      "Conserje",
+      "Garaje",
+      "Jardin comunitario",
+      "Parking",
+      "Piscina comunitaria",
+      "Terraza",
+      "Vistas al mar"
+    ]
+  },
+  "coverImage": "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/07/IMG_0970.jpg",
+  "gallery": [
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/07/IMG_0970.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/07/IMG_0969.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/07/IMG_0966-HDR.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/07/IMG_0968.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/07/IMG_0955-HDR.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/07/IMG_0972.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/07/IMG_0957.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/07/IMG_0949.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/07/IMG_0952.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/07/IMG_0964.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/07/IMG_0965.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/07/Dormitorio-cama-vestida-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/07/IMG_0950.jpg"
+  ],
+  "legacyWpUrl": "https://inmobiliariaenmarbellaplaya.com/propiedad/ap-ip-20004-impresionante-apartamento-en-el-centro-de-marbella-con-vistas-al-mar/"
+}

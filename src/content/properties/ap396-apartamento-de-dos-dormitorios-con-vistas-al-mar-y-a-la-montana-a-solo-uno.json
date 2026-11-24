@@ -1,0 +1,64 @@
+{
+  "slug": "ap396-apartamento-de-dos-dormitorios-con-vistas-al-mar-y-a-la-montana-a-solo-uno",
+  "refCode": "*AP396",
+  "isActive": true,
+  "featured": true,
+  "status": "available",
+  "priceEur": 375000,
+  "propertyType": "apartment",
+  "zone": "Marbella Centro",
+  "bedrooms": 2,
+  "bathrooms": 1,
+  "builtSqm": 63,
+  "terraceSqm": 0,
+  "plotSqm": 0,
+  "seaView": true,
+  "beachfront": false,
+  "hasPool": false,
+  "hasGarage": false,
+  "orientation": "",
+  "energyRating": "none",
+  "location": {
+    "address": "Marbella Centro, Marbella, Málaga",
+    "latitude": 36.5099,
+    "longitude": -4.8862
+  },
+  "contentEs": {
+    "title": "*AP396 Apartamento de dos dormitorios con vistas al mar y a la montaña a solo unos pasos del paseo marítimo de Marbella",
+    "summary": "Soleado y moderno apartamento de dos dormitorios con vistas al mar y a la montaña a solo unos pasos del\r",
+    "description": "Soleado y moderno apartamento de dos dormitorios con vistas al mar y a la montaña a solo unos pasos del\r\npaseo marítimo de Marbella, en una de las calles más codiciadas de la ciudad, de carretera playa, en una\r\nplanta alta del edificio en que se encuentra, que dispone de cámara de seguridad. Todos los servicios y\r\nzonas de ocio están a la mano, lo que evita tener que coger el coche. Se compone de hall de entrada,\r\namplio salón comedor con cocina abierta, dos dormitorios, cuarto de baño con ducha y terraza soleada de\r\nunos 6 m² con vistas al mar y la montaña. Ideal para parejas o como inversión en arrendamiento de larga\r\ntemporada. El apartamento está necesitado de reformas. No apto para licencia turística.",
+    "features": [
+      "01 Prioritarias",
+      "Ascensor",
+      "Terraza",
+      "Vistas al mar"
+    ]
+  },
+  "contentEn": {
+    "title": "*AP396 Apartamento de dos dormitorios con vistas al mar y a la montaña a solo unos pasos del paseo marítimo de Marbella",
+    "summary": "Soleado y moderno apartamento de dos dormitorios con vistas al mar y a la montaña a solo unos pasos del\r",
+    "description": "Soleado y moderno apartamento de dos dormitorios con vistas al mar y a la montaña a solo unos pasos del\r\npaseo marítimo de Marbella, en una de las calles más codiciadas de la ciudad, de carretera playa, en una\r\nplanta alta del edificio en que se encuentra, que dispone de cámara de seguridad. Todos los servicios y\r\nzonas de ocio están a la mano, lo que evita tener que coger el coche. Se compone de hall de entrada,\r\namplio salón comedor con cocina abierta, dos dormitorios, cuarto de baño con ducha y terraza soleada de\r\nunos 6 m² con vistas al mar y la montaña. Ideal para parejas o como inversión en arrendamiento de larga\r\ntemporada. El apartamento está necesitado de reformas. No apto para licencia turística.",
+    "features": [
+      "01 Prioritarias",
+      "Ascensor",
+      "Terraza",
+      "Vistas al mar"
+    ]
+  },
+  "coverImage": "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/01/AP396-centro-marbella11.jpg",
+  "gallery": [
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/01/AP396-centro-marbella11.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/01/AP396-centro-marbella04.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/01/AP396-centro-marbella09.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/01/AP396-centro-marbella10.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/01/AP396-centro-marbella06.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/01/AP396-centro-marbella05.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/01/AP396-centro-marbella07.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/01/AP396-centro-marbella08.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/01/AP396-centro-marbella02.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/01/AP396-centro-marbella03.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/01/AP396-centro-marbella01.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/01/AP396-centro-marbella12.jpg"
+  ],
+  "legacyWpUrl": "https://inmobiliariaenmarbellaplaya.com/propiedad/ap396-apartamento-de-dos-dormitorios-con-vistas-al-mar-y-a-la-montana-a-solo-unos-pasos-del-paseo-maritimo-de-marbella/"
+}

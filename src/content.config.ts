@@ -13,7 +13,7 @@ const properties = defineCollection({
     status: z.enum(['available', 'reserved', 'sold']).default('available'),
     priceEur: z.number().int().min(0).default(0),
     propertyType: z
-      .enum(['apartment', 'penthouse', 'duplex', 'villa', 'townhouse', 'commercial'])
+      .enum(['apartment', 'studio', 'penthouse', 'duplex', 'villa', 'townhouse', 'commercial'])
       .default('apartment'),
     zone: z.string().min(2).default('Marbella Centro'),
     bedrooms: z.number().int().min(0).max(15).default(2),

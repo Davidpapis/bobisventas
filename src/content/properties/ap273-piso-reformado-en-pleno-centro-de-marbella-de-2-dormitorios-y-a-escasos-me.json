@@ -1,0 +1,60 @@
+{
+  "slug": "ap273-piso-reformado-en-pleno-centro-de-marbella-de-2-dormitorios-y-a-escasos-me",
+  "refCode": "AP273",
+  "isActive": true,
+  "featured": false,
+  "status": "available",
+  "priceEur": 350000,
+  "propertyType": "apartment",
+  "zone": "Marbella Centro",
+  "bedrooms": 2,
+  "bathrooms": 2,
+  "builtSqm": 65,
+  "terraceSqm": 0,
+  "plotSqm": 0,
+  "seaView": false,
+  "beachfront": false,
+  "hasPool": false,
+  "hasGarage": false,
+  "orientation": "",
+  "energyRating": "none",
+  "location": {
+    "address": "Marbella Centro, Marbella, Málaga",
+    "latitude": 36.5099,
+    "longitude": -4.8862
+  },
+  "contentEs": {
+    "title": "AP273 Piso reformado en pleno Centro de Marbella de 2 dormitorios y a escasos metros del Puerto Deportivo y de la playa",
+    "summary": "Piso completamente reformadado de 65 m2 construidos , en pleno corazon del centro de Marbella \r",
+    "description": "Piso completamente reformadado de 65 m2 construidos , en pleno corazon del centro de Marbella \r\n\r\n Consta de salón con cocina americana y equipada , con 2 dormitorios con 2 baños completos , con una terraza pequeña muy agradable y en un edificio emblemático muy bien comunicado \r\n\r\n A tan solo 2 minutos del casco antiguo y de la playa, es una propiedad con un alto potencial de alquiler como inversión",
+    "features": [
+      "Aire Acondicionado",
+      "Ascensor",
+      "Terraza"
+    ]
+  },
+  "contentEn": {
+    "title": "AP273 Piso reformado en pleno Centro de Marbella de 2 dormitorios y a escasos metros del Puerto Deportivo y de la playa",
+    "summary": "Piso completamente reformadado de 65 m2 construidos , en pleno corazon del centro de Marbella \r",
+    "description": "Piso completamente reformadado de 65 m2 construidos , en pleno corazon del centro de Marbella \r\n\r\n Consta de salón con cocina americana y equipada , con 2 dormitorios con 2 baños completos , con una terraza pequeña muy agradable y en un edificio emblemático muy bien comunicado \r\n\r\n A tan solo 2 minutos del casco antiguo y de la playa, es una propiedad con un alto potencial de alquiler como inversión",
+    "features": [
+      "Aire Acondicionado",
+      "Ascensor",
+      "Terraza"
+    ]
+  },
+  "coverImage": "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2023/01/2-1.jpg",
+  "gallery": [
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2023/01/2-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2023/01/9-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2023/01/6-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2023/01/7-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2023/01/5-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2023/01/4-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2023/01/3-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2023/01/8-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2023/01/10-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2023/01/1-1.jpg"
+  ],
+  "legacyWpUrl": "https://inmobiliariaenmarbellaplaya.com/propiedad/ap273-piso-reformado-en-pleno-centro-de-marbella-de-2-dormitorios-y-a-escasos-metros-del-puerto-deportivo/"
+}

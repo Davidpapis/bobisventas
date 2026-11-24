@@ -1,0 +1,61 @@
+{
+  "slug": "ap264-apartamento-de-un-dormitorio-reformado-en-pleno-centro-de-marbella-muy-bie",
+  "refCode": "AP264",
+  "isActive": true,
+  "featured": false,
+  "status": "available",
+  "priceEur": 242000,
+  "propertyType": "apartment",
+  "zone": "Marbella Centro",
+  "bedrooms": 1,
+  "bathrooms": 1,
+  "builtSqm": 76,
+  "terraceSqm": 0,
+  "plotSqm": 0,
+  "seaView": false,
+  "beachfront": false,
+  "hasPool": false,
+  "hasGarage": false,
+  "orientation": "",
+  "energyRating": "none",
+  "location": {
+    "address": "Marbella Centro, Marbella, Málaga",
+    "latitude": 36.5099,
+    "longitude": -4.8862
+  },
+  "contentEs": {
+    "title": "AP264 Apartamento de un dormitorio reformado en pleno centro de Marbella , muy bien comunicado a solo 5 minutos de la playa y del casco anti",
+    "summary": "Apartamento  de 76 m2 reformado en el centro de Marbella muy bien comunicado , cerca de todos los servicios , tiendas , bus  y a solo 5 minutos de la playa y del casco antiguo\r",
+    "description": "Apartamento  de 76 m2 reformado en el centro de Marbella muy bien comunicado , cerca de todos los servicios , tiendas , bus  y a solo 5 minutos de la playa y del casco antiguo\r\n\r\nConsta de un salón amplio con terraza (acristalada y cerrada ) con a/c , cocina equipada ,  baño completo  ,suelos de parquet , el piso ha sido totalmente reformado .\r\n\r\nTiene un dormitorio muy amplio  con armario empotrado y que comunica también con la otra terraza  cerrada con orientación norte .\r\n\r\nEs una gran inversión para alquiler a largo plazo o turítico",
+    "features": [
+      "Aire Acondicionado",
+      "Conserje",
+      "Terraza"
+    ]
+  },
+  "contentEn": {
+    "title": "AP264 Apartamento de un dormitorio reformado en pleno centro de Marbella , muy bien comunicado a solo 5 minutos de la playa y del casco anti",
+    "summary": "Apartamento  de 76 m2 reformado en el centro de Marbella muy bien comunicado , cerca de todos los servicios , tiendas , bus  y a solo 5 minutos de la playa y del casco antiguo\r",
+    "description": "Apartamento  de 76 m2 reformado en el centro de Marbella muy bien comunicado , cerca de todos los servicios , tiendas , bus  y a solo 5 minutos de la playa y del casco antiguo\r\n\r\nConsta de un salón amplio con terraza (acristalada y cerrada ) con a/c , cocina equipada ,  baño completo  ,suelos de parquet , el piso ha sido totalmente reformado .\r\n\r\nTiene un dormitorio muy amplio  con armario empotrado y que comunica también con la otra terraza  cerrada con orientación norte .\r\n\r\nEs una gran inversión para alquiler a largo plazo o turítico",
+    "features": [
+      "Aire Acondicionado",
+      "Conserje",
+      "Terraza"
+    ]
+  },
+  "coverImage": "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2022/09/1-1.jpg",
+  "gallery": [
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2022/09/1-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2022/09/IMG_7650.jpeg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2022/09/IMG_7662.jpeg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2022/09/IMG_7657.jpeg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2022/09/IMG_7655.jpeg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2022/09/IMG_7659.jpeg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2022/09/IMG_7666.jpeg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2022/09/IMG_7671.jpeg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2022/09/IMG_7667.jpeg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2022/09/IMG_7649.jpeg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2022/09/IMG_7647.jpeg"
+  ],
+  "legacyWpUrl": "https://inmobiliariaenmarbellaplaya.com/propiedad/ap264-apartamento-de-un-dormitorio-reformado-en-pleno-centro-de-marbella-muy-bien-comunicado-a-solo-5-minutos-de-la-playa-y-del-casco-antiguo/"
+}

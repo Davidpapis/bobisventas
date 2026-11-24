@@ -1,0 +1,61 @@
+{
+  "slug": "ap500-increible-apartamento-de-lujo-en-san-pedro-de-alcantara",
+  "refCode": "*AP500",
+  "isActive": true,
+  "featured": true,
+  "status": "available",
+  "priceEur": 458850,
+  "propertyType": "apartment",
+  "zone": "Marbella Centro",
+  "bedrooms": 3,
+  "bathrooms": 2,
+  "builtSqm": 124,
+  "terraceSqm": 0,
+  "plotSqm": 0,
+  "seaView": false,
+  "beachfront": false,
+  "hasPool": false,
+  "hasGarage": true,
+  "orientation": "",
+  "energyRating": "none",
+  "location": {
+    "address": "Marbella Centro, Marbella, Málaga",
+    "latitude": 36.5099,
+    "longitude": -4.8862
+  },
+  "contentEs": {
+    "title": "*Ap500 Apartamento de 3 dormitorios en San Pedro de Alcántara",
+    "summary": "Vivo, moderno, efervescente. Mañanas luminosas, tardes con mar de fondo y la sensación de que todo está en su sitio.",
+    "description": "Vivo, moderno, efervescente. Mañanas luminosas, tardes con mar de fondo y la sensación de que todo está en su sitio.\n\n\r\n En la Costa del Sol, cerca de  playas idílicas y un entorno vibrante, nace una promoción de 21 apartamentos con lo mejor de hoy y pensando en mañana. Materiales naturales, tecnología, calor bajo los pies, seguridad, eficiencia energética y el silencio como huésped permanente — todo en una misma dirección: tu comodidad .\n\n\r\n Desde €458 850 hasta €829 500 , con disponibilidad limitada y entrega prevista para diciembre de 2025.",
+    "features": [
+      "01 Prioritarias",
+      "Aire Acondicionado",
+      "Ascensor",
+      "Garaje",
+      "Parking"
+    ]
+  },
+  "contentEn": {
+    "title": "*Ap500 Apartamento de 3 dormitorios en San Pedro de Alcántara",
+    "summary": "Vivo, moderno, efervescente. Mañanas luminosas, tardes con mar de fondo y la sensación de que todo está en su sitio.",
+    "description": "Vivo, moderno, efervescente. Mañanas luminosas, tardes con mar de fondo y la sensación de que todo está en su sitio.\n\n\r\n En la Costa del Sol, cerca de  playas idílicas y un entorno vibrante, nace una promoción de 21 apartamentos con lo mejor de hoy y pensando en mañana. Materiales naturales, tecnología, calor bajo los pies, seguridad, eficiencia energética y el silencio como huésped permanente — todo en una misma dirección: tu comodidad .\n\n\r\n Desde €458 850 hasta €829 500 , con disponibilidad limitada y entrega prevista para diciembre de 2025.",
+    "features": [
+      "01 Prioritarias",
+      "Aire Acondicionado",
+      "Ascensor",
+      "Garaje",
+      "Parking"
+    ]
+  },
+  "coverImage": "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/09/foto2.png",
+  "gallery": [
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/09/foto2.png",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/09/foto5-1.png",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/09/foto4-1.png",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/09/foto3-1.png",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/09/foto2-1.png",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/09/bloque-1.png",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/09/3-bedroom.png"
+  ],
+  "legacyWpUrl": "https://inmobiliariaenmarbellaplaya.com/propiedad/ap500-increible-apartamento-de-lujo-en-san-pedro-de-alcantara/"
+}

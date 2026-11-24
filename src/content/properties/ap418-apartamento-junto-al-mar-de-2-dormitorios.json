@@ -1,0 +1,56 @@
+{
+  "slug": "ap418-apartamento-junto-al-mar-de-2-dormitorios",
+  "refCode": "AP418",
+  "isActive": true,
+  "featured": true,
+  "status": "available",
+  "priceEur": 420000,
+  "propertyType": "apartment",
+  "zone": "Marbella Centro",
+  "bedrooms": 2,
+  "bathrooms": 2,
+  "builtSqm": 0,
+  "terraceSqm": 0,
+  "plotSqm": 0,
+  "seaView": false,
+  "beachfront": false,
+  "hasPool": false,
+  "hasGarage": false,
+  "orientation": "",
+  "energyRating": "none",
+  "location": {
+    "address": "Marbella Centro, Marbella, Málaga",
+    "latitude": 36.5099,
+    "longitude": -4.8862
+  },
+  "contentEs": {
+    "title": "*Ap418 Apartamento junto al Mar de 2 Dormitorios",
+    "summary": "Luminoso apartamento de esquina con vistas laterales al mar en Marbella ",
+    "description": "Luminoso apartamento de esquina con vistas laterales al mar en Marbella \n\n\r\n Apartamento de 45 m² ubicado en una posición privilegiada de esquina dentro de un emblemático edificio de estilo mediterráneo en Marbella. Gracias a su orientación y distribución en esquina, la propiedad disfruta de abundante luz natural durante todo el día y de unas agradables vistas laterales al mar.\n\n\r\n\r\n \r\n \r\n Distribución: 2 dormitorios, 1 baño completo y salón-comedor con cocina integrados en un espacio funcional y bien aprovechado.\n\n\r\n\n\r\n \r\n Ubicación & Estilo: Un refugio con el auténtico carácter andaluz-mediterráneo, ideal tanto como residencia vacacional, inversión para alquiler o primera vivienda junto al mar.",
+    "features": [
+      "01 Prioritarias",
+      "Ascensor"
+    ]
+  },
+  "contentEn": {
+    "title": "*Ap418 Apartamento junto al Mar de 2 Dormitorios",
+    "summary": "Luminoso apartamento de esquina con vistas laterales al mar en Marbella ",
+    "description": "Luminoso apartamento de esquina con vistas laterales al mar en Marbella \n\n\r\n Apartamento de 45 m² ubicado en una posición privilegiada de esquina dentro de un emblemático edificio de estilo mediterráneo en Marbella. Gracias a su orientación y distribución en esquina, la propiedad disfruta de abundante luz natural durante todo el día y de unas agradables vistas laterales al mar.\n\n\r\n\r\n \r\n \r\n Distribución: 2 dormitorios, 1 baño completo y salón-comedor con cocina integrados en un espacio funcional y bien aprovechado.\n\n\r\n\n\r\n \r\n Ubicación & Estilo: Un refugio con el auténtico carácter andaluz-mediterráneo, ideal tanto como residencia vacacional, inversión para alquiler o primera vivienda junto al mar.",
+    "features": [
+      "01 Prioritarias",
+      "Ascensor"
+    ]
+  },
+  "coverImage": "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/10/WhatsApp-Image-2026-09-30ee-at-12.10.19.jpg",
+  "gallery": [
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/10/WhatsApp-Image-2026-09-30ee-at-12.10.19.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/10/WhatsApp-Image-2026-09-w0-at-12.10.19.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/10/WhatsApp-Image-2026-09e-30-at-12.10.18.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/10/WhatsApp-Image-2026-09-30-at-12w.10.18.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/10/WhatsApp-Image-2026-09-30-at-12.10.18.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/10/WhatsApp-Image-2026-09-30-at-12.10.17.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/10/WhatsApp-Image-2026-09-3we0-at-12.10.19.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/10/WhatsApp-Image-20we26-09-30-at-12.10.19.jpg"
+  ],
+  "legacyWpUrl": "https://inmobiliariaenmarbellaplaya.com/propiedad/ap418-apartamento-junto-al-mar-de-2-dormitorios/"
+}

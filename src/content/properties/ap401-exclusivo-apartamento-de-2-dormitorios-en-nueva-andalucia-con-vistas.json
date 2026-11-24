@@ -1,0 +1,72 @@
+{
+  "slug": "ap401-exclusivo-apartamento-de-2-dormitorios-en-nueva-andalucia-con-vistas",
+  "refCode": "AP401",
+  "isActive": true,
+  "featured": false,
+  "status": "available",
+  "priceEur": 349000,
+  "propertyType": "apartment",
+  "zone": "Marbella Centro",
+  "bedrooms": 2,
+  "bathrooms": 2,
+  "builtSqm": 77,
+  "terraceSqm": 0,
+  "plotSqm": 0,
+  "seaView": true,
+  "beachfront": false,
+  "hasPool": true,
+  "hasGarage": true,
+  "orientation": "",
+  "energyRating": "none",
+  "location": {
+    "address": "Marbella Centro, Marbella, Málaga",
+    "latitude": 36.5099,
+    "longitude": -4.8862
+  },
+  "contentEs": {
+    "title": "AP401 Exclusivo apartamento de 2 dormitorios en Nueva Andalucia con vistas",
+    "summary": "El Apartamento es una vivienda reformada en  una de las zonas más consolidadas de Nueva Andalucía, Marbella. Este moderno apartamento de dos dormitorios y dos baños combina diseño contemporáneo mediterráneo con comodidad y practicidad, en una ubicación pr",
+    "description": "El Apartamento es una vivienda reformada en  una de las zonas más consolidadas de Nueva Andalucía, Marbella. Este moderno apartamento de dos dormitorios y dos baños combina diseño contemporáneo mediterráneo con comodidad y practicidad, en una ubicación privilegiada cerca de lo mejor del Triángulo de Oro de Marbella.\r\n\r\nConstruido en 1974 y totalmente renovado en 2020, el apartamento refleja un estilo escandinavo con líneas limpias, tonos cálidos y materiales naturales. Suelos de madera, detalles en piedra y mobiliario refinado crean un ambiente tranquilo y elegante.\r\n\r\nLa distribución conecta de manera fluida salón y cocina abierta equipada con electrodomésticos Ikea. Los dos dormitorios son en suite, ofreciendo privacidad y confort. Grandes ventanales amplían el espacio hacia dos balcones privados con vistas a las montañas y jardines comunitarios.\r\n\r\nLa propiedad incluye plaza de garaje cubierta, ascensor y acceso a piscina comunitaria rodeada de jardines maduros. La urbanización cerrada ofrece seguridad y tranquilidad, mientras que restaurantes, colegios internacionales, campos de golf y playas están a pocos minutos.\r\n\r\nApartamento Las Torres combina diseño, comodidad y ubicación, siendo ideal tanto como residencia habitual, segunda vivienda o inversión en la Costa del Sol.",
+    "features": [
+      "Aire Acondicionado",
+      "Parking",
+      "Piscina comunitaria",
+      "Terraza",
+      "Vistas al mar"
+    ]
+  },
+  "contentEn": {
+    "title": "AP401 Exclusivo apartamento de 2 dormitorios en Nueva Andalucia con vistas",
+    "summary": "El Apartamento es una vivienda reformada en  una de las zonas más consolidadas de Nueva Andalucía, Marbella. Este moderno apartamento de dos dormitorios y dos baños combina diseño contemporáneo mediterráneo con comodidad y practicidad, en una ubicación pr",
+    "description": "El Apartamento es una vivienda reformada en  una de las zonas más consolidadas de Nueva Andalucía, Marbella. Este moderno apartamento de dos dormitorios y dos baños combina diseño contemporáneo mediterráneo con comodidad y practicidad, en una ubicación privilegiada cerca de lo mejor del Triángulo de Oro de Marbella.\r\n\r\nConstruido en 1974 y totalmente renovado en 2020, el apartamento refleja un estilo escandinavo con líneas limpias, tonos cálidos y materiales naturales. Suelos de madera, detalles en piedra y mobiliario refinado crean un ambiente tranquilo y elegante.\r\n\r\nLa distribución conecta de manera fluida salón y cocina abierta equipada con electrodomésticos Ikea. Los dos dormitorios son en suite, ofreciendo privacidad y confort. Grandes ventanales amplían el espacio hacia dos balcones privados con vistas a las montañas y jardines comunitarios.\r\n\r\nLa propiedad incluye plaza de garaje cubierta, ascensor y acceso a piscina comunitaria rodeada de jardines maduros. La urbanización cerrada ofrece seguridad y tranquilidad, mientras que restaurantes, colegios internacionales, campos de golf y playas están a pocos minutos.\r\n\r\nApartamento Las Torres combina diseño, comodidad y ubicación, siendo ideal tanto como residencia habitual, segunda vivienda o inversión en la Costa del Sol.",
+    "features": [
+      "Aire Acondicionado",
+      "Parking",
+      "Piscina comunitaria",
+      "Terraza",
+      "Vistas al mar"
+    ]
+  },
+  "coverImage": "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/18-1.jpg",
+  "gallery": [
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/18-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/0-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/1-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/2-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/3-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/4-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/5-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/6-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/7-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/8-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/9-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/10-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/11-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/12-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/13-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/14-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/19-1.jpg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2026/02/16-1.jpg"
+  ],
+  "legacyWpUrl": "https://inmobiliariaenmarbellaplaya.com/propiedad/ap401-exclusivo-apartamento-de-2-dormitorios-en-nueva-andalucia-con-vistas/"
+}

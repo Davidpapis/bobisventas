@@ -1,0 +1,50 @@
+{
+  "slug": "ap378-apartamento-de-lujo-en-marbella-golden-mile-con-vistas-al-mar",
+  "refCode": "*AP378",
+  "isActive": true,
+  "featured": false,
+  "status": "available",
+  "priceEur": 1120000,
+  "propertyType": "apartment",
+  "zone": "Marbella",
+  "bedrooms": 2,
+  "bathrooms": 2,
+  "builtSqm": 112,
+  "terraceSqm": 0,
+  "plotSqm": 0,
+  "seaView": true,
+  "beachfront": false,
+  "hasPool": false,
+  "hasGarage": false,
+  "orientation": "",
+  "energyRating": "none",
+  "location": {
+    "address": "Marbella, Marbella, Málaga",
+    "latitude": 36.5099,
+    "longitude": -4.8862
+  },
+  "contentEs": {
+    "title": "*Ap378 Apartamento de 2 dormitorios en Marbella  con Vistas al Mar",
+    "summary": "Descubre Oasis 32 , un elegante apartamento totalmente renovado en la exclusiva Milla de Oro de Marbella . Con 112 m² construidos + 12 m² de terraza , esta vivienda ofrece 2 dormitorios, 2 baños , acabados de alta calidad y unas impresionantes vistas pano",
+    "description": "Descubre Oasis 32 , un elegante apartamento totalmente renovado en la exclusiva Milla de Oro de Marbella . Con 112 m² construidos + 12 m² de terraza , esta vivienda ofrece 2 dormitorios, 2 baños , acabados de alta calidad y unas impresionantes vistas panorámicas al mar .\n\n\r\n Ubicación privilegiada: a solo 300 m de la playa , a 900 m de Puente Romano y dentro de una comunidad cerrada con seguridad 24/7 . El hogar perfecto para quienes buscan lujo, comodidad y cercanía al mar en una de las zonas más codiciadas de la Costa del Sol.",
+    "features": [
+      "Ascensor"
+    ]
+  },
+  "contentEn": {
+    "title": "*Ap378 Apartamento de 2 dormitorios en Marbella  con Vistas al Mar",
+    "summary": "Descubre Oasis 32 , un elegante apartamento totalmente renovado en la exclusiva Milla de Oro de Marbella . Con 112 m² construidos + 12 m² de terraza , esta vivienda ofrece 2 dormitorios, 2 baños , acabados de alta calidad y unas impresionantes vistas pano",
+    "description": "Descubre Oasis 32 , un elegante apartamento totalmente renovado en la exclusiva Milla de Oro de Marbella . Con 112 m² construidos + 12 m² de terraza , esta vivienda ofrece 2 dormitorios, 2 baños , acabados de alta calidad y unas impresionantes vistas panorámicas al mar .\n\n\r\n Ubicación privilegiada: a solo 300 m de la playa , a 900 m de Puente Romano y dentro de una comunidad cerrada con seguridad 24/7 . El hogar perfecto para quienes buscan lujo, comodidad y cercanía al mar en una de las zonas más codiciadas de la Costa del Sol.",
+    "features": [
+      "Ascensor"
+    ]
+  },
+  "coverImage": "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/08/WhatsApp-Image-2025-08-27-at-14.44.38-2.jpeg",
+  "gallery": [
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/08/WhatsApp-Image-2025-08-27-at-14.44.38-2.jpeg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/08/WhatsApp-Image-2025-08-27-at-14.44.37.jpeg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/08/WhatsApp-Image-2025-08-27-at-14.44.38.jpeg",
+    "https://inmobiliariaenmarbellaplaya.com/wp-content/uploads/2025/08/WhatsApp-Image-2025-08-27-at-14.44.38-1.jpeg"
+  ],
+  "legacyWpUrl": "https://inmobiliariaenmarbellaplaya.com/propiedad/ap378-apartamento-de-lujo-en-marbella-golden-mile-con-vistas-al-mar/"
+}

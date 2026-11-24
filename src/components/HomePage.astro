@@ -1,0 +1,346 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PropertyCard from './PropertyCard.astro';
+import home from '../content/singletons/home.json';
+import siteSettings from '../content/singletons/site-settings.json';
+import { getZoneCounts, sortFeaturedProperties, toPropertyCard } from '../lib/properties';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const allProps = await getCollection('properties', ({ data }) => data.isActive);
+const sorted = sortFeaturedProperties(allProps);
+const featuredCards = sorted.slice(0, 6).map((p) => toPropertyCard(p, lang));
+const zones = getZoneCounts(allProps).slice(0, 6);
+const heroBg = sorted.find((p) => p.data.beachfront && p.data.coverImage)?.data.coverImage || sorted[0]?.data.coverImage || '';
+const faqs = (await getCollection('faqs', ({ data }) => data.section === 'sales')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const propsHref = lang === 'es' ? '/propiedades' : '/en/properties';
+const rentalsHref = lang === 'es' ? '/alquileres' : '/en/rentals';
+const contactHref = lang === 'es' ? '/contacto' : '/en/contact';
+const canonicalPath = lang === 'es' ? '/' : '/en';
+
+const schemas = [
+  {
+    '@type': 'RealEstateAgent',
+    name: siteSettings.brandName,
+    url: `${siteSettings.domain}${canonicalPath}`,
+    telephone: siteSettings.phoneOffice,
+    email: siteSettings.emailSales,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Edificio Imperator, Calle Camilo José Cela, 13',
+      addressLocality: 'Marbella',
+      addressRegion: 'Málaga',
+      postalCode: '29602',
+      addressCountry: 'ES',
+    },
+  },
+  {
+    '@type': 'WebSite',
+    name: siteSettings.brandName,
+    url: `${siteSettings.domain}/`,
+  },
+  ...(faqs.length > 0
+    ? [
+        {
+          '@type': 'FAQPage',
+          mainEntity: faqs.map((f) => ({
+            '@type': 'Question',
+            name: lang === 'es' ? f.data.questionEs : f.data.questionEn,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: lang === 'es' ? f.data.answerEs : f.data.answerEn,
+            },
+          })),
+        },
+      ]
+    : []),
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={lang === 'es' ? home.seo.titleEs : home.seo.titleEn}
+  description={lang === 'es' ? home.seo.descriptionEs : home.seo.descriptionEn}
+  canonicalPath={canonicalPath}
+  ogImage={heroBg || '/favicon.svg'}
+  schemas={schemas}
+>
+  <!-- 1. HERO EDITORIAL DE VENTAS CON BUSCADOR INTELIGENTE -->
+  <section class="relative overflow-hidden bg-navy-950 text-white">
+    {heroBg && (
+      <img
+        src={heroBg}
+        alt="Primera línea de playa en Marbella — Bobis Marbella Real Estate"
+        width="1600"
+        height="900"
+        fetchpriority="high"
+        class="absolute inset-0 h-full w-full object-cover opacity-35"
+      />
+    )}
+    <div class="absolute inset-0 bg-gradient-to-b from-navy-950/85 via-navy-900/75 to-navy-950/95"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+      <div class="mx-auto max-w-3xl text-center">
+        <p class="inline-flex items-center gap-2 rounded-full border border-gold/45 bg-gold/10 px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-gold uppercase">
+          {lang === 'es' ? home.hero.kickerEs : home.hero.kickerEn}
+        </p>
+        <h1 class="mt-6 font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
+          {lang === 'es' ? home.hero.headlineEs : home.hero.headlineEn}
+        </h1>
+        <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
+          {lang === 'es' ? home.hero.subheadlineEs : home.hero.subheadlineEn}
+        </p>
+      </div>
+
+      <!-- Buscador de Ventas conectado al catálogo -->
+      <form
+        action={propsHref}
+        method="get"
+        class="mx-auto mt-10 max-w-5xl rounded-2xl border border-gold/30 bg-navy-900/90 p-4 shadow-2xl backdrop-blur-md sm:p-5"
+      >
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <label class="flex flex-col gap-1.5 text-left">
+            <span class="text-[11px] font-semibold tracking-wider text-gold uppercase">
+              {lang === 'es' ? 'Zona' : 'Area'}
+            </span>
+            <select
+              name="zone"
+              class="min-h-[44px] rounded-lg border border-white/15 bg-navy-950 px-3 text-sm text-white"
+            >
+              <option value="">{lang === 'es' ? 'Todas las zonas' : 'All areas'}</option>
+              {zones.map((z) => (
+                <option value={z.zone}>{z.zone} ({z.count})</option>
+              ))}
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1.5 text-left">
+            <span class="text-[11px] font-semibold tracking-wider text-gold uppercase">
+              {lang === 'es' ? 'Tipología' : 'Type'}
+            </span>
+            <select
+              name="type"
+              class="min-h-[44px] rounded-lg border border-white/15 bg-navy-950 px-3 text-sm text-white"
+            >
+              <option value="">{lang === 'es' ? 'Todos los tipos' : 'All types'}</option>
+              <option value="apartment">{lang === 'es' ? 'Apartamento / Piso' : 'Apartment'}</option>
+              <option value="penthouse">{lang === 'es' ? 'Ático / Ático-Dúplex' : 'Penthouse'}</option>
+              <option value="villa">{lang === 'es' ? 'Villa / Chalet' : 'Villa'}</option>
+              <option value="townhouse">{lang === 'es' ? 'Casa Adosada' : 'Townhouse'}</option>
+              <option value="duplex">{lang === 'es' ? 'Dúplex' : 'Duplex'}</option>
+              <option value="studio">{lang === 'es' ? 'Estudio' : 'Studio'}</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1.5 text-left">
+            <span class="text-[11px] font-semibold tracking-wider text-gold uppercase">
+              {lang === 'es' ? 'Dormitorios' : 'Bedrooms'}
+            </span>
+            <select
+              name="beds"
+              class="min-h-[44px] rounded-lg border border-white/15 bg-navy-950 px-3 text-sm text-white"
+            >
+              <option value="">{lang === 'es' ? 'Cualquiera' : 'Any'}</option>
+              <option value="1">1+</option>
+              <option value="2">2+</option>
+              <option value="3">3+</option>
+              <option value="4">4+</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1.5 text-left">
+            <span class="text-[11px] font-semibold tracking-wider text-gold uppercase">
+              {lang === 'es' ? 'Precio Máx.' : 'Max Price'}
+            </span>
+            <select
+              name="maxPrice"
+              class="min-h-[44px] rounded-lg border border-white/15 bg-navy-950 px-3 text-sm text-white"
+            >
+              <option value="">{lang === 'es' ? 'Sin límite' : 'No limit'}</option>
+              <option value="500000">€ 500.000</option>
+              <option value="850000">€ 850.000</option>
+              <option value="1500000">€ 1.500.000</option>
+              <option value="3000000">€ 3.000.000</option>
+            </select>
+          </label>
+
+          <div class="flex items-end">
+            <button
+              type="submit"
+              class="btn-tactile min-h-[44px] w-full cursor-pointer rounded-lg bg-gold px-5 text-sm font-bold text-navy-950 hover:bg-gold-hover"
+            >
+              {lang === 'es' ? `Buscar (${allProps.length})` : `Search (${allProps.length})`}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. FRANJA DE CONFIANZA Y CIFRAS REALES -->
+  <section class="border-b border-ivory-200 bg-surface">
+    <div class="mx-auto grid max-w-7xl grid-cols-2 divide-y divide-ivory-200 px-4 sm:px-6 lg:grid-cols-4 lg:divide-x lg:divide-y-0 lg:px-8">
+      <div class="px-4 py-6 text-center">
+        <p class="font-display text-2xl font-bold text-navy-900 tabular-nums">{allProps.length}</p>
+        <p class="mt-1 text-xs font-semibold tracking-wider text-bronze uppercase">
+          {lang === 'es' ? 'Propiedades en Cartera' : 'Active Sales Portfolio'}
+        </p>
+      </div>
+      <div class="px-4 py-6 text-center">
+        <p class="font-display text-2xl font-bold text-navy-900">1ª Línea</p>
+        <p class="mt-1 text-xs font-semibold tracking-wider text-bronze uppercase">
+          {lang === 'es' ? 'Especialistas en Playa' : 'Beachfront Specialists'}
+        </p>
+      </div>
+      <div class="px-4 py-6 text-center">
+        <p class="font-display text-2xl font-bold text-navy-900">Ed. Imperator</p>
+        <p class="mt-1 text-xs font-semibold tracking-wider text-bronze uppercase">
+          {lang === 'es' ? 'Oficina en Marbella Centro' : 'Marbella Centre Office'}
+        </p>
+      </div>
+      <div class="px-4 py-6 text-center">
+        <p class="font-display text-2xl font-bold text-navy-900">360°</p>
+        <p class="mt-1 text-xs font-semibold tracking-wider text-bronze uppercase">
+          {lang === 'es' ? 'Gestión Legal y Notarial' : 'Full Legal Advisory'}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. COLECCIÓN DESTACADA EN VENTA -->
+  <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+    <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="text-xs font-semibold tracking-[0.22em] text-bronze uppercase">
+          {lang === 'es' ? 'Selección Privada · Ventas' : 'Curated Collection · Sales'}
+        </p>
+        <h2 class="mt-2 font-display text-3xl font-semibold text-navy-900 sm:text-4xl">
+          {lang === 'es' ? 'Propiedades Destacadas en Marbella' : 'Featured Properties in Marbella'}
+        </h2>
+      </div>
+      <a
+        href={propsHref}
+        class="btn-tactile inline-flex min-h-[44px] items-center rounded-lg border border-navy-900 px-5 text-sm font-semibold text-navy-900 hover:bg-navy-900 hover:text-gold"
+      >
+        {lang === 'es' ? `Ver las ${allProps.length} propiedades` : `View all ${allProps.length} properties`}
+      </a>
+    </div>
+
+    <div class="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+      {featuredCards.map((prop, idx) => (
+        <PropertyCard property={prop} lang={lang} priority={idx < 3} />
+      ))}
+    </div>
+  </section>
+
+  <!-- 4. EXPLORA POR ZONAS DE MARBELLA -->
+  <section class="border-y border-ivory-200 bg-ivory-100 py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="text-xs font-semibold tracking-[0.22em] text-bronze uppercase">
+          {lang === 'es' ? 'Ubicaciones Prime' : 'Prime Locations'}
+        </p>
+        <h2 class="mt-2 font-display text-3xl font-semibold text-navy-900 sm:text-4xl">
+          {lang === 'es' ? 'Explora Marbella por Zonas' : 'Explore Marbella by Area'}
+        </h2>
+      </div>
+
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {zones.map((z) => (
+          <a
+            href={`${propsHref}?zone=${encodeURIComponent(z.zone)}`}
+            class="group relative flex h-56 items-end overflow-hidden rounded-2xl bg-navy-900 p-6 shadow-xs"
+          >
+            {z.cover && (
+              <img
+                src={z.cover}
+                alt={`Propiedades en venta en ${z.zone}, Marbella`}
+                width="600"
+                height="400"
+                loading="lazy"
+                class="absolute inset-0 h-full w-full object-cover opacity-70 transition-transform duration-500 group-hover:scale-105"
+              />
+            )}
+            <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/35 to-transparent"></div>
+            <div class="relative z-10 flex w-full items-end justify-between gap-3">
+              <div>
+                <h3 class="font-display text-xl font-semibold text-white group-hover:text-gold">
+                  {z.zone}
+                </h3>
+                <p class="mt-1 text-xs font-medium text-white/80 tabular-nums">
+                  {z.count} {lang === 'es' ? (z.count === 1 ? 'propiedad en venta' : 'propiedades en venta') : 'properties for sale'}
+                </p>
+              </div>
+              <span class="rounded-full border border-gold/50 bg-navy-950/70 px-3 py-1 text-xs font-semibold text-gold">
+                →
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. PUENTE EDITORIAL A ALQUILERES + TASACIÓN PROPIETARIOS -->
+  <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+    <div class="grid gap-8 lg:grid-cols-2">
+      <!-- Bloque Alquileres (estética Bobis Alquileres Navy & Gold) -->
+      <div class="flex flex-col justify-between rounded-2xl border border-gold/30 bg-navy-900 p-8 text-white sm:p-10">
+        <div>
+          <p class="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
+            {lang === 'es' ? 'División Alquileres' : 'Rentals Division'}
+          </p>
+          <h2 class="mt-3 font-display text-2xl font-semibold sm:text-3xl">
+            {lang === 'es' ? '¿Buscas Alquiler Exclusivo en Marbella?' : 'Looking for Exclusive Rentals in Marbella?'}
+          </h2>
+          <p class="mt-4 text-sm leading-relaxed text-white/80">
+            {lang === 'es'
+              ? 'Disponemos de una sección dedicada a alquiler vacacional y de temporada en primera línea de playa y centro con servicio concierge 24/7.'
+              : 'Explore our dedicated holiday and seasonal beachfront rentals section with 24/7 concierge service.'}
+          </p>
+        </div>
+        <div class="mt-8">
+          <a
+            href={rentalsHref}
+            class="btn-tactile inline-flex min-h-[48px] items-center rounded-lg bg-gold px-6 text-sm font-bold text-navy-950 hover:bg-gold-hover"
+          >
+            {lang === 'es' ? 'Ir a la sección Alquileres' : 'Visit Rentals Section'}
+          </a>
+        </div>
+      </div>
+
+      <!-- Bloque Vendedores / Tasación -->
+      <div class="flex flex-col justify-between rounded-2xl border border-ivory-200 bg-surface p-8 sm:p-10">
+        <div>
+          <p class="text-xs font-semibold tracking-[0.2em] text-bronze uppercase">
+            {lang === 'es' ? 'Para Propietarios' : 'For Property Owners'}
+          </p>
+          <h2 class="mt-3 font-display text-2xl font-semibold text-navy-900 sm:text-3xl">
+            {lang === 'es' ? '¿Deseas Vender tu Vivienda en Marbella?' : 'Thinking of Selling Your Property in Marbella?'}
+          </h2>
+          <p class="mt-4 text-sm leading-relaxed text-ink-muted">
+            {lang === 'es'
+              ? 'Valoración realista de mercado, reportaje fotográfico profesional, comercialización internacional discreta y cartera activa de compradores cualificados.'
+              : 'Accurate market valuation, professional photography, discreet international marketing, and an active portfolio of qualified buyers.'}
+          </p>
+        </div>
+        <div class="mt-8">
+          <a
+            href={contactHref}
+            class="btn-tactile inline-flex min-h-[48px] items-center rounded-lg bg-navy-900 px-6 text-sm font-semibold text-white hover:bg-navy-800"
+          >
+            {lang === 'es' ? 'Solicitar valoración confidencial' : 'Request confidential valuation'}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

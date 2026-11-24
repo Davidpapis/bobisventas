@@ -1,0 +1,270 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PropertyCard from './PropertyCard.astro';
+import PropertyGallery from './islands/PropertyGallery';
+import siteSettings from '../content/singletons/site-settings.json';
+import { formatPriceEur, type Lang } from '../lib/i18n';
+import {
+  getPropertyTypeLabel,
+  getWhatsAppPropertyUrl,
+  toPropertyCard,
+  type PropertyEntry,
+} from '../lib/properties';
+
+interface Props {
+  property: PropertyEntry;
+  lang: Lang;
+}
+
+const { property, lang } = Astro.props;
+const d = property.data;
+const localized = lang === 'es' ? d.contentEs : d.contentEn;
+const listHref = lang === 'es' ? '/propiedades' : '/en/properties';
+const canonicalPath = lang === 'es' ? `/propiedades/${d.slug}` : `/en/properties/${d.slug}`;
+const priceFormatted = formatPriceEur(d.priceEur, lang);
+const typeLabel = getPropertyTypeLabel(d.propertyType, lang);
+const whatsappUrl = getWhatsAppPropertyUrl(d.refCode, localized.title, lang);
+
+const images = d.gallery.length > 0 ? d.gallery : d.coverImage ? [d.coverImage] : [];
+const paragraphs = localized.description
+  .split(/\n+/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+
+// Propiedades similares sugeridas (misma zona / tipología / dormitorios)
+const allActive = await getCollection('properties', ({ data }) => data.isActive && data.slug !== d.slug);
+const suggested = allActive
+  .map((item) => {
+    let score = 0;
+    if (item.data.zone === d.zone) score += 4;
+    if (item.data.propertyType === d.propertyType) score += 3;
+    if (item.data.bedrooms === d.bedrooms) score += 2;
+    if (item.data.beachfront === d.beachfront) score += 1;
+    return { item, score };
+  })
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 3)
+  .map(({ item }) => toPropertyCard(item, lang));
+
+const seoTitle = `${d.refCode} · ${localized.title}`.slice(0, 60);
+const seoDesc = (
+  localized.summary ||
+  (lang === 'es'
+    ? `${typeLabel} en venta en ${d.zone}, Marbella (${d.refCode}). ${d.bedrooms} dormitorios, ${d.bathrooms} baños, ${d.builtSqm} m².`
+    : `${typeLabel} for sale in ${d.zone}, Marbella (${d.refCode}). ${d.bedrooms} bedrooms, ${d.bathrooms} bathrooms, ${d.builtSqm} m².`)
+).slice(0, 160);
+
+const schemas = [
+  {
+    '@type': 'RealEstateListing',
+    name: localized.title,
+    url: `${siteSettings.domain}${canonicalPath}`,
+    image: images.slice(0, 5),
+    offers:
+      d.priceEur > 0
+        ? {
+            '@type': 'Offer',
+            price: d.priceEur,
+            priceCurrency: 'EUR',
+            availability: 'https://schema.org/InStock',
+          }
+        : undefined,
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: siteSettings.brandName, item: `${siteSettings.domain}${lang === 'es' ? '/' : '/en'}` },
+      { '@type': 'ListItem', position: 2, name: lang === 'es' ? 'Propiedades' : 'Properties', item: `${siteSettings.domain}${listHref}` },
+      { '@type': 'ListItem', position: 3, name: d.refCode, item: `${siteSettings.domain}${canonicalPath}` },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={seoTitle}
+  description={seoDesc}
+  canonicalPath={canonicalPath}
+  ogImage={images[0] || '/favicon.svg'}
+  schemas={schemas}
+>
+  <article class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <!-- Breadcrumb y barra superior -->
+    <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
+      <div class="flex items-center gap-2">
+        <a href={lang === 'es' ? '/' : '/en'} class="hover:text-bronze">
+          {lang === 'es' ? 'Inicio' : 'Home'}
+        </a>
+        <span>/</span>
+        <a href={listHref} class="hover:text-bronze">
+          {lang === 'es' ? 'Propiedades en Venta' : 'Properties for Sale'}
+        </a>
+        <span>/</span>
+        <span class="font-mono font-semibold text-navy-900">{d.refCode}</span>
+      </div>
+
+      <!-- Gancho preparado para el módulo privado de propietarios (Fase 3) -->
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-ivory-300 bg-surface px-3 py-1 font-mono text-[11px] text-ink-muted">
+        REF {d.refCode}
+      </span>
+    </nav>
+
+    <!-- Cabecera editorial -->
+    <div class="flex flex-col justify-between gap-4 pb-6 lg:flex-row lg:items-end">
+      <div class="max-w-3xl">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="rounded-md bg-navy-900 px-2.5 py-1 font-semibold tracking-wider text-gold uppercase">
+            {d.zone}
+          </span>
+          <span class="rounded-md border border-ivory-300 bg-surface px-2.5 py-1 font-medium text-ink">
+            {typeLabel}
+          </span>
+          {d.beachfront && (
+            <span class="rounded-md border border-gold/50 bg-gold-soft px-2.5 py-1 font-semibold text-bronze-dark">
+              {lang === 'es' ? 'Primera Línea de Playa' : 'Beachfront'}
+            </span>
+          )}
+          {d.seaView && (
+            <span class="rounded-md border border-ivory-300 bg-surface px-2.5 py-1 font-medium text-navy-900">
+              {lang === 'es' ? 'Vistas al Mar' : 'Sea Views'}
+            </span>
+          )}
+        </div>
+        <h1 class="mt-3 font-display text-3xl font-semibold leading-tight text-navy-900 sm:text-4xl">
+          {localized.title}
+        </h1>
+      </div>
+
+      <div class="lg:text-right">
+        <p class="text-xs font-semibold tracking-wider text-bronze uppercase">
+          {lang === 'es' ? 'Precio de Venta' : 'Asking Price'}
+        </p>
+        <p class="mt-1 font-sans text-3xl font-bold text-navy-900 tabular-nums sm:text-4xl">
+          {priceFormatted}
+        </p>
+      </div>
+    </div>
+
+    <!-- Galería interactiva -->
+    <PropertyGallery images={images} title={localized.title} lang={lang} client:load />
+
+    <!-- Contenido principal + Sidebar sticky de consulta -->
+    <div class="mt-10 grid gap-10 lg:grid-cols-3">
+      <div class="space-y-8 lg:col-span-2">
+        <!-- Especificaciones clave -->
+        <dl class="grid grid-cols-2 gap-4 rounded-2xl border border-ivory-200 bg-surface p-6 sm:grid-cols-4">
+          <div>
+            <dt class="text-xs text-ink-muted">{lang === 'es' ? 'Dormitorios' : 'Bedrooms'}</dt>
+            <dd class="mt-1 font-display text-2xl font-semibold text-navy-900 tabular-nums">{d.bedrooms}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-ink-muted">{lang === 'es' ? 'Baños' : 'Bathrooms'}</dt>
+            <dd class="mt-1 font-display text-2xl font-semibold text-navy-900 tabular-nums">{d.bathrooms}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-ink-muted">{lang === 'es' ? 'Construidos' : 'Built Area'}</dt>
+            <dd class="mt-1 font-display text-2xl font-semibold text-navy-900 tabular-nums">
+              {d.builtSqm > 0 ? `${d.builtSqm} m²` : '—'}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs text-ink-muted">{lang === 'es' ? 'Extras' : 'Extras'}</dt>
+            <dd class="mt-1 text-sm font-semibold text-navy-900">
+              {[d.hasPool ? (lang === 'es' ? 'Piscina' : 'Pool') : '', d.hasGarage ? (lang === 'es' ? 'Garaje' : 'Garage') : '']
+                .filter(Boolean)
+                .join(' · ') || '—'}
+            </dd>
+          </div>
+        </dl>
+
+        <!-- Descripción -->
+        <section>
+          <h2 class="font-display text-2xl font-semibold text-navy-900">
+            {lang === 'es' ? 'Descripción de la propiedad' : 'Property Description'}
+          </h2>
+          <div class="mt-4 space-y-4 text-base leading-relaxed text-ink-muted">
+            {paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+          </div>
+        </section>
+
+        <!-- Características -->
+        {localized.features.length > 0 && (
+          <section>
+            <h2 class="font-display text-2xl font-semibold text-navy-900">
+              {lang === 'es' ? 'Características y calidades' : 'Features & Amenities'}
+            </h2>
+            <ul class="mt-4 grid gap-2.5 sm:grid-cols-2">
+              {localized.features.map((feat) => (
+                <li class="flex items-center gap-2.5 rounded-xl border border-ivory-200 bg-surface px-4 py-3 text-sm text-ink">
+                  <span class="h-2 w-2 rounded-full bg-gold"></span>
+                  <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      <!-- Sidebar sticky de consulta privada -->
+      <aside class="lg:col-span-1">
+        <div class="sticky top-28 rounded-2xl border border-gold/35 bg-navy-900 p-6 text-white shadow-xl">
+          <p class="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
+            {lang === 'es' ? 'Asesoramiento Privado' : 'Private Advisory'}
+          </p>
+          <h2 class="mt-2 font-display text-2xl font-semibold text-white">
+            {lang === 'es' ? 'Solicitar Visita o Dossier' : 'Request Viewing or Brochure'}
+          </h2>
+          <p class="mt-2 text-sm text-white/75">
+            {lang === 'es'
+              ? `Referencia ${d.refCode} · Respuesta directa desde nuestra oficina en Edificio Imperator, Marbella.`
+              : `Reference ${d.refCode} · Direct response from our Marbella office at Edificio Imperator.`}
+          </p>
+
+          <div class="mt-6 space-y-3">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-tactile flex min-h-[48px] w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-bold text-navy-950 hover:bg-gold-hover"
+            >
+              {lang === 'es' ? 'Consultar por WhatsApp' : 'Inquire via WhatsApp'}
+            </a>
+            <a
+              href={`tel:${siteSettings.phoneOffice.replace(/\s+/g, '')}`}
+              class="btn-tactile flex min-h-[48px] w-full items-center justify-center rounded-lg border border-white/25 px-5 text-sm font-semibold text-white hover:border-gold hover:text-gold"
+            >
+              {lang === 'es' ? `Llamar ${siteSettings.phoneOffice}` : `Call ${siteSettings.phoneOffice}`}
+            </a>
+            <a
+              href={`mailto:${siteSettings.emailSales}?subject=${encodeURIComponent(`Consulta ${d.refCode} - ${localized.title}`)}`}
+              class="btn-tactile flex min-h-[48px] w-full items-center justify-center rounded-lg border border-white/15 bg-navy-800 px-5 text-sm font-medium text-white/90 hover:border-gold"
+            >
+              {siteSettings.emailSales}
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Propiedades similares -->
+    {suggested.length > 0 && (
+      <section class="mt-20 border-t border-ivory-200 pt-14">
+        <p class="text-xs font-semibold tracking-[0.22em] text-bronze uppercase">
+          {lang === 'es' ? 'También te puede interesar' : 'You may also like'}
+        </p>
+        <h2 class="mt-2 font-display text-2xl font-semibold text-navy-900 sm:text-3xl">
+          {lang === 'es' ? 'Propiedades Similares en Marbella' : 'Similar Properties in Marbella'}
+        </h2>
+        <div class="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+          {suggested.map((prop) => (
+            <PropertyCard property={prop} lang={lang} />
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+</BaseLayout>

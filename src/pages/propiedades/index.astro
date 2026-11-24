@@ -1,32 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-
-const properties = await getCollection('properties', ({ data }) => data.isActive);
+import PropertiesPage from '../../components/PropertiesPage.astro';
 ---
 
-<BaseLayout
-  lang="es"
-  title="Propiedades en Venta en Marbella | Bobis Marbella"
-  description="Explora nuestra selección de apartamentos, áticos y villas en venta en Marbella centro, primera línea de playa y Milla de Oro."
-  canonicalPath="/propiedades"
->
-  <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-    <p class="text-xs font-semibold tracking-[0.2em] text-bronze uppercase">Catálogo de Ventas</p>
-    <h1 class="mt-2 font-display text-3xl font-semibold text-navy-900 sm:text-4xl">
-      Propiedades en Venta en Marbella
-    </h1>
-    {properties.length === 0 ? (
-      <div class="mt-10 rounded-2xl border border-ivory-200 bg-surface p-10 text-center">
-        <p class="text-base font-medium text-navy-900">
-          Todavía no hay propiedades cargadas en el catálogo.
-        </p>
-        <p class="mt-2 text-sm text-ink-muted">
-          Puedes añadir propiedades desde <a href="/keystatic" class="font-semibold text-bronze underline">/keystatic</a> o importarlas desde WordPress en la Fase 3.
-        </p>
-      </div>
-    ) : (
-      <p class="mt-4 text-sm text-ink-muted">{properties.length} propiedades activas.</p>
-    )}
-  </section>
-</BaseLayout>
+<PropertiesPage lang="es" />

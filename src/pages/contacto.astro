@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import contactPage from '../content/singletons/contact-page.json';
+import siteSettings from '../content/singletons/site-settings.json';
+---
+
+<BaseLayout
+  lang="es"
+  title="Contacto y Tasación en Marbella | Bobis Marbella"
+  description="Contacta con Bobis Marbella en Edificio Imperator, C/ Camilo José Cela 13, Marbella. Asesoramiento en compra y venta de inmuebles."
+  canonicalPath="/contacto"
+>
+  <section class="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+    <p class="text-xs font-semibold tracking-[0.2em] text-bronze uppercase">Oficina en Marbella</p>
+    <h1 class="mt-2 font-display text-3xl font-semibold text-navy-900 sm:text-4xl">{contactPage.titleEs}</h1>
+    <p class="mt-4 max-w-2xl text-base text-ink-muted">{contactPage.subtitleEs}</p>
+
+    <div class="mt-10 grid gap-6 sm:grid-cols-3">
+      <div class="rounded-xl border border-ivory-200 bg-surface p-6">
+        <p class="text-xs font-semibold tracking-wider text-bronze uppercase">Dirección</p>
+        <p class="mt-2 text-sm text-ink">{siteSettings.address}</p>
+      </div>
+      <div class="rounded-xl border border-ivory-200 bg-surface p-6">
+        <p class="text-xs font-semibold tracking-wider text-bronze uppercase">Teléfono</p>
+        <p class="mt-2 text-sm text-ink">{siteSettings.phoneOffice}</p>
+      </div>
+      <div class="rounded-xl border border-ivory-200 bg-surface p-6">
+        <p class="text-xs font-semibold tracking-wider text-bronze uppercase">Email Ventas</p>
+        <p class="mt-2 text-sm text-ink">{siteSettings.emailSales}</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

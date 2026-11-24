@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /keystatic/
+Disallow: /api/
+Disallow: /privado/
+
+Sitemap: https://www.bobismarbella.com/sitemap-index.xml

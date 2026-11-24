@@ -1,0 +1,14 @@
+# Dependencias y build
+node_modules/
+dist/
+.astro/
+.vercel/
+
+# Variables de entorno
+.env
+.env.local
+.env.*.local
+
+# Sistema
+.DS_Store
+*.log

@@ -1,0 +1,74 @@
+---
+import siteSettings from '../content/singletons/site-settings.json';
+import { getAlternatePath, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  currentPath: string;
+}
+
+const { lang, currentPath } = Astro.props;
+const altLang: Lang = lang === 'es' ? 'en' : 'es';
+const altPath = getAlternatePath(currentPath, altLang);
+
+const navItems =
+  lang === 'es'
+    ? [
+        { label: 'Propiedades en Venta', href: '/propiedades' },
+        { label: 'Alquileres', href: '/alquileres' },
+        { label: 'Contacto', href: '/contacto' },
+      ]
+    : [
+        { label: 'Properties for Sale', href: '/en/properties' },
+        { label: 'Rentals', href: '/en/rentals' },
+        { label: 'Contact', href: '/en/contact' },
+      ];
+
+const homeHref = lang === 'es' ? '/' : '/en';
+const cleanCurrent = currentPath === '/' ? '/' : currentPath.replace(/\/$/, '');
+---
+
+<header class="sticky top-0 z-50 border-b border-gold/20 bg-navy-900/95 text-white backdrop-blur-md">
+  <div class="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <a href={homeHref} class="flex flex-col leading-none focus-visible:outline-gold">
+      <span class="font-display text-2xl font-bold tracking-[0.22em] text-gold">BOBIS</span>
+      <span class="mt-1 text-[10px] font-medium tracking-[0.26em] text-white/80 uppercase">
+        Marbella Real Estate
+      </span>
+    </a>
+
+    <nav aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'} class="hidden items-center gap-8 md:flex">
+      {navItems.map((item) => {
+        const isActive = cleanCurrent === item.href;
+        return (
+          <a
+            href={item.href}
+            aria-current={isActive ? 'page' : undefined}
+            class:list={[
+              'text-sm font-medium transition-colors',
+              isActive ? 'text-gold' : 'text-white/90 hover:text-gold',
+            ]}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a
+        href={altPath}
+        aria-label={lang === 'es' ? 'Switch to English' : 'Cambiar a Español'}
+        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-white/20 px-3 text-xs font-semibold tracking-wider text-white/90 uppercase transition-colors hover:border-gold hover:text-gold"
+      >
+        {altLang.toUpperCase()}
+      </a>
+      <a
+        href={`tel:${siteSettings.phoneOffice.replace(/\s+/g, '')}`}
+        class="btn-tactile hidden min-h-[44px] items-center rounded-lg bg-gold px-4 text-sm font-semibold text-navy-950 hover:bg-gold-hover sm:inline-flex"
+      >
+        {siteSettings.phoneOffice}
+      </a>
+    </div>
+  </div>
+</header>

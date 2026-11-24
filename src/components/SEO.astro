@@ -1,0 +1,71 @@
+---
+import siteSettings from '../content/singletons/site-settings.json';
+import { getAlternatePath, type Lang } from '../lib/i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  lang?: Lang;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  schemas?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  lang = 'es',
+  ogImage = '/favicon.svg',
+  ogType = 'website',
+  noindex = false,
+  schemas = [],
+} = Astro.props;
+
+const baseUrl = siteSettings.domain.replace(/\/$/, '');
+const normalizedPath = canonicalPath === '/' ? '' : canonicalPath.replace(/\/$/, '');
+const canonicalUrl = `${baseUrl}${normalizedPath || '/'}`;
+const esPath = getAlternatePath(canonicalPath, 'es');
+const enPath = getAlternatePath(canonicalPath, 'en');
+const esUrl = `${baseUrl}${esPath === '/' ? '/' : esPath}`;
+const enUrl = `${baseUrl}${enPath}`;
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${baseUrl}${ogImage}`;
+const robotsContent = noindex ? 'noindex, follow' : 'index, follow';
+const ogLocale = lang === 'es' ? 'es_ES' : 'en_GB';
+
+const jsonLdPayload =
+  schemas.length > 0
+    ? JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': schemas,
+      })
+    : null;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={robotsContent} />
+<link rel="canonical" href={canonicalUrl} />
+<link rel="alternate" hreflang="es" href={esUrl} />
+<link rel="alternate" hreflang="en" href={enUrl} />
+<link rel="alternate" hreflang="x-default" href={esUrl} />
+
+<!-- Open Graph -->
+<meta property="og:type" content={ogType} />
+<meta property="og:locale" content={ogLocale} />
+<meta property="og:site_name" content={siteSettings.brandName} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:alt" content={title} />
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+
+{jsonLdPayload && <script type="application/ld+json" set:html={jsonLdPayload} />}

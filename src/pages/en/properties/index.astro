@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const properties = await getCollection('properties', ({ data }) => data.isActive);
+---
+
+<BaseLayout
+  lang="en"
+  title="Properties for Sale in Marbella | Bobis Marbella"
+  description="Explore our curated collection of beachfront apartments, penthouses, and villas for sale in Marbella and the Golden Mile."
+  canonicalPath="/en/properties"
+>
+  <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <p class="text-xs font-semibold tracking-[0.2em] text-bronze uppercase">Sales Catalogue</p>
+    <h1 class="mt-2 font-display text-3xl font-semibold text-navy-900 sm:text-4xl">
+      Properties for Sale in Marbella
+    </h1>
+    <p class="mt-4 text-sm text-ink-muted">
+      {properties.length === 0
+        ? 'No properties published yet. Add them in /keystatic or import from WordPress in Phase 3.'
+        : `${properties.length} active properties.`}
+    </p>
+  </section>
+</BaseLayout>

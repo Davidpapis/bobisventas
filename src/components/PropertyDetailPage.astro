@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PropertyCard from './PropertyCard.astro';
 import PropertyGallery from './islands/PropertyGallery';
+import OwnerPrivateDrawer from './islands/OwnerPrivateDrawer';
 import siteSettings from '../content/singletons/site-settings.json';
 import { formatPriceEur, type Lang } from '../lib/i18n';
 import {
@@ -105,10 +106,13 @@ const schemas = [
         <span class="font-mono font-semibold text-navy-900">{d.refCode}</span>
       </div>
 
-      <!-- Gancho preparado para el módulo privado de propietarios (Fase 3) -->
-      <span class="inline-flex items-center gap-1.5 rounded-full border border-ivory-300 bg-surface px-3 py-1 font-mono text-[11px] text-ink-muted">
-        REF {d.refCode}
-      </span>
+      <!-- Acceso discreto protegido por contraseña para ver/editar propietario -->
+      <OwnerPrivateDrawer
+        propertySlug={d.slug}
+        refCode={d.refCode}
+        propertyTitle={localized.title}
+        client:idle
+      />
     </nav>
 
     <!-- Cabecera editorial -->

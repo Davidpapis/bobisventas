@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OwnersDashboard, { type PropertySummaryRow } from '../components/islands/OwnersDashboard';
+import { formatPriceEur } from '../lib/i18n';
+import { sortFeaturedProperties } from '../lib/properties';
+
+const allProps = sortFeaturedProperties(await getCollection('properties', ({ data }) => data.isActive));
+const rows: PropertySummaryRow[] = allProps.map((p) => ({
+  slug: p.data.slug,
+  refCode: p.data.refCode,
+  title: p.data.contentEs.title,
+  zone: p.data.zone,
+  priceFormatted: formatPriceEur(p.data.priceEur, 'es'),
+  href: `/propiedades/${p.data.slug}`,
+}));
+---
+
+<BaseLayout
+  lang="es"
+  title="Panel Privado de Propietarios | Bobis Marbella"
+  description="Acceso interno protegido por contraseña para consultar y gestionar propietarios de Bobis Marbella."
+  canonicalPath="/privado"
+  noindex={true}
+>
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="mb-8">
+      <p class="font-mono text-xs font-semibold tracking-[0.2em] text-bronze uppercase">
+        Uso Interno · Protegido por Contraseña
+      </p>
+      <h1 class="mt-2 font-display text-3xl font-semibold text-navy-900">
+        Gestión Privada de Propietarios
+      </h1>
+    </div>
+
+    <OwnersDashboard properties={rows} client:load />
+  </section>
+</BaseLayout>

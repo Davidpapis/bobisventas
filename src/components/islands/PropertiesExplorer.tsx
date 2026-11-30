@@ -190,22 +190,20 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
             <button
               type="button"
               onClick={() => setOnlyPersonal((v) => !v)}
-              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${
-                onlyPersonal
-                  ? 'btn-brand-gold'
-                  : 'border-gold/50 bg-gold-soft text-bronze-dark hover:border-gold'
-              }`}
+              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${onlyPersonal
+                ? 'btn-brand-gold'
+                : 'border-gold/50 bg-gold-soft text-bronze-dark hover:border-gold'
+                }`}
             >
               ★ {lang === 'es' ? 'Destacadas Bobis' : 'Bobis Featured'}
             </button>
             <button
               type="button"
               onClick={() => setOnlyBeachfront((v) => !v)}
-              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
-                onlyBeachfront
-                  ? 'border-navy-900 bg-navy-900 text-gold'
-                  : 'border-ivory-300 bg-ivory-50 text-ink hover:border-gold'
-              }`}
+              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${onlyBeachfront
+                ? 'border-navy-900 bg-navy-900 text-gold'
+                : 'border-ivory-300 bg-ivory-50 text-ink hover:border-gold'
+                }`}
             >
               <Waves className="h-3.5 w-3.5" />
               {lang === 'es' ? 'Primera Línea' : 'Beachfront'}
@@ -213,11 +211,10 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
             <button
               type="button"
               onClick={() => setOnlySeaView((v) => !v)}
-              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
-                onlySeaView
-                  ? 'border-navy-900 bg-navy-900 text-gold'
-                  : 'border-ivory-300 bg-ivory-50 text-ink hover:border-gold'
-              }`}
+              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${onlySeaView
+                ? 'border-navy-900 bg-navy-900 text-gold'
+                : 'border-ivory-300 bg-ivory-50 text-ink hover:border-gold'
+                }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
               {lang === 'es' ? 'Vistas al Mar' : 'Sea Views'}
@@ -225,22 +222,20 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
             <button
               type="button"
               onClick={() => setOnlyPool((v) => !v)}
-              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
-                onlyPool
-                  ? 'border-navy-900 bg-navy-900 text-gold'
-                  : 'border-ivory-300 bg-ivory-50 text-ink hover:border-gold'
-              }`}
+              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${onlyPool
+                ? 'border-navy-900 bg-navy-900 text-gold'
+                : 'border-ivory-300 bg-ivory-50 text-ink hover:border-gold'
+                }`}
             >
               {lang === 'es' ? 'Piscina' : 'Pool'}
             </button>
             <button
               type="button"
               onClick={() => setOnlyGarage((v) => !v)}
-              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
-                onlyGarage
-                  ? 'border-navy-900 bg-navy-900 text-gold'
-                  : 'border-ivory-300 bg-ivory-50 text-ink hover:border-gold'
-              }`}
+              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${onlyGarage
+                ? 'border-navy-900 bg-navy-900 text-gold'
+                : 'border-ivory-300 bg-ivory-50 text-ink hover:border-gold'
+                }`}
             >
               <Car className="h-3.5 w-3.5" />
               {lang === 'es' ? 'Garaje' : 'Garage'}
@@ -313,13 +308,18 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
             {visible.map((p) => (
               <article
                 key={p.slug}
-                className={`group flex flex-col overflow-hidden rounded-2xl border bg-surface shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
-                  p.source === 'personal'
-                    ? 'border-gold/55 ring-1 ring-gold/20 hover:border-gold'
-                    : 'border-ivory-200 hover:border-gold/60'
-                }`}
+                className={`group relative flex h-full flex-col rounded-2xl border bg-surface shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${p.source === 'personal'
+                  ? 'border-gold/45 hover:border-gold'
+                  : 'border-ivory-200 hover:border-gold/60'
+                  }`}
               >
-                <a href={p.href} className="relative block aspect-[4/3] overflow-hidden bg-navy-900">
+                {p.source === 'personal' && (
+                  <span className="ribbon-destacado pointer-events-none absolute -top-2.5 left-0 z-20 inline-flex items-center py-1.5 pr-5 pl-3.5 text-xs font-semibold tracking-wide text-white shadow-md">
+                    {lang === 'es' ? 'Destacado' : 'Featured'}
+                  </span>
+                )}
+
+                <a href={p.href} className="relative block aspect-[4/3] shrink-0 overflow-hidden rounded-t-2xl bg-navy-900">
                   {p.coverImage ? (
                     <img
                       src={p.coverImage}
@@ -335,34 +335,37 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
                       Bobis Marbella
                     </div>
                   )}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-950/75 via-transparent to-navy-950/25" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/15" />
+
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <span className="draw-frame-btn">
+                      <span className="draw-frame-sides" aria-hidden="true" />
+                      {lang === 'es' ? 'Ver propiedad' : 'View property'}
+                    </span>
+                  </div>
 
                   <div className="absolute top-3 right-3 z-10">
                     <FavoriteButton slug={p.slug} lang={lang} />
                   </div>
 
-                  <div className="absolute top-3 left-3 flex max-w-[78%] flex-wrap gap-1.5">
-                    {p.source === 'personal' && (
-                      <span className="btn-brand-gold inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold tracking-wide uppercase shadow-sm">
-                        ★ {lang === 'es' ? 'Destacada' : 'Featured'}
-                      </span>
-                    )}
-                    <span className="rounded-md bg-navy-900/90 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-gold-light">
-                      {p.refCode}
-                    </span>
-                    {p.beachfront && (
-                      <span className="rounded-md border border-gold/50 bg-navy-900/85 px-2.5 py-1 text-[11px] font-semibold text-white">
-                        {lang === 'es' ? 'Primera Línea' : 'Beachfront'}
-                      </span>
-                    )}
-                  </div>
-
                   <div className="absolute right-3 bottom-3 left-3 flex items-end justify-between gap-2">
-                    <p className="font-sans text-xl font-bold tracking-tight text-white tabular-nums">
-                      {p.priceFormatted}
-                    </p>
+                    <div>
+                      <div className="mb-1 flex flex-wrap gap-1.5">
+                        <span className="rounded bg-[#1D1B19]/80 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-gold-light">
+                          {p.refCode}
+                        </span>
+                        {p.beachfront && (
+                          <span className="rounded border border-white/30 bg-[#1D1B19]/75 px-2 py-0.5 text-[10px] font-semibold text-white">
+                            {lang === 'es' ? 'Primera Línea' : 'Beachfront'}
+                          </span>
+                        )}
+                      </div>
+                      <p className="font-sans text-xl font-bold tracking-tight text-white tabular-nums">
+                        {p.priceFormatted}
+                      </p>
+                    </div>
                     {p.photoCount > 0 && (
-                      <span className="rounded-md bg-navy-950/75 px-2 py-0.5 text-[11px] font-medium text-white/90 tabular-nums">
+                      <span className="rounded bg-[#1D1B19]/75 px-2 py-0.5 text-[11px] font-medium text-white/90 tabular-nums">
                         {p.photoCount} {lang === 'es' ? 'fotos' : 'photos'}
                       </span>
                     )}
@@ -371,48 +374,68 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
 
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold tracking-wider text-bronze uppercase">{p.zone}</span>
+                    <span className="inline-flex items-center gap-1 font-semibold tracking-wider text-bronze uppercase">
+                      <svg className="h-3.5 w-3.5 text-gold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+                      </svg>
+                      {p.zone}
+                    </span>
                     <span className="text-ink-muted">{p.typeLabel}</span>
                   </div>
-                  <h2 className="mt-2 line-clamp-2 font-display text-lg font-semibold leading-snug text-navy-900 group-hover:text-bronze-dark">
+                  <h2 className="mt-2 line-clamp-2 min-h-[3.25rem] font-display text-lg font-semibold leading-snug text-navy-900 group-hover:text-bronze-dark">
                     <a href={p.href}>{p.title}</a>
                   </h2>
-                  {p.summary && (
-                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted">{p.summary}</p>
-                  )}
+                  <p className="mt-2 line-clamp-2 min-h-[2.6rem] text-sm leading-relaxed text-ink-muted">{p.summary}</p>
 
-                  <dl className="mt-4 grid grid-cols-3 gap-2 border-y border-ivory-200 py-3 text-center text-xs">
-                    <div>
-                      <dt className="text-ink-muted">{lang === 'es' ? 'Dorms.' : 'Beds'}</dt>
-                      <dd className="mt-0.5 font-semibold text-navy-900 tabular-nums">{p.bedrooms}</dd>
-                    </div>
-                    <div className="border-x border-ivory-200">
-                      <dt className="text-ink-muted">{lang === 'es' ? 'Baños' : 'Baths'}</dt>
-                      <dd className="mt-0.5 font-semibold text-navy-900 tabular-nums">{p.bathrooms}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-ink-muted">{lang === 'es' ? 'Sup.' : 'Built'}</dt>
-                      <dd className="mt-0.5 font-semibold text-navy-900 tabular-nums">
-                        {p.builtSqm > 0 ? `${p.builtSqm} m²` : '—'}
-                      </dd>
-                    </div>
-                  </dl>
+                  <div className="mt-auto pt-4">
+                    <dl className="grid grid-cols-3 gap-2 border-y border-ivory-200 py-3 text-center text-xs">
+                      <div className="flex flex-col items-center gap-0.5">
+                        <dt className="inline-flex items-center gap-1 text-ink-muted">
+                          <svg className="h-3.5 w-3.5 text-gold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M7 13c1.66 0 3-1.34 3-3S8.66 7 7 7s-3 1.34-3 3 1.34 3 3 3zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9a4 4 0 0 0-4-4z" />
+                          </svg>
+                          <span>{lang === 'es' ? 'Dorms.' : 'Beds'}</span>
+                        </dt>
+                        <dd className="font-semibold text-navy-900 tabular-nums">{p.bedrooms}</dd>
+                      </div>
+                      <div className="flex flex-col items-center gap-0.5 border-x border-ivory-200">
+                        <dt className="inline-flex items-center gap-1 text-ink-muted">
+                          <svg className="h-3.5 w-3.5 text-gold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M7 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm13 6H4v-2a3 3 0 0 1 3-3h1v2H7a1 1 0 0 0-1 1v1h14a2 2 0 0 1 2 2v2a4 4 0 0 1-3 3.87V21h-2v-1H7v1H5v-1.13A4 4 0 0 1 2 16v-2a1 1 0 0 1 1-1h17z" />
+                          </svg>
+                          <span>{lang === 'es' ? 'Baños' : 'Baths'}</span>
+                        </dt>
+                        <dd className="font-semibold text-navy-900 tabular-nums">{p.bathrooms}</dd>
+                      </div>
+                      <div className="flex flex-col items-center gap-0.5">
+                        <dt className="inline-flex items-center gap-1 text-ink-muted">
+                          <svg className="h-3.5 w-3.5 text-gold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M3 5v14a2 2 0 0 0 2 2h14v-4h-3v-2h3v-3h-2v-2h2V7h-3V5h3V3H5a2 2 0 0 0-2 2zm4 2h2v2H7V7zm0 4h2v2H7v-2zm0 4h2v2H7v-2z" />
+                          </svg>
+                          <span>{lang === 'es' ? 'Sup.' : 'Built'}</span>
+                        </dt>
+                        <dd className="font-semibold text-navy-900 tabular-nums">
+                          {p.builtSqm > 0 ? `${p.builtSqm} m²` : '—'}
+                        </dd>
+                      </div>
+                    </dl>
 
-                  <div className="mt-4 flex items-center gap-2 pt-1">
-                    <a
-                      href={p.href}
-                      className="btn-tactile btn-brand-gold inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg px-4 text-sm font-bold"
-                    >
-                      {lang === 'es' ? 'Ver propiedad' : 'View property'}
-                    </a>
-                    <a
-                      href={p.whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg border border-ivory-300 bg-ivory-50 px-3.5 text-sm font-semibold text-bronze hover:border-gold hover:bg-gold-soft"
-                    >
-                      WhatsApp
-                    </a>
+                    <div className="mt-4 flex items-center gap-2">
+                      <a
+                        href={p.href}
+                        className="btn-tactile btn-brand-gold inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg px-4 text-sm font-bold"
+                      >
+                        {lang === 'es' ? 'Ver propiedad' : 'View property'}
+                      </a>
+                      <a
+                        href={p.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg border border-ivory-300 bg-ivory-50 px-3.5 text-sm font-semibold text-bronze hover:border-gold hover:bg-gold-soft"
+                      >
+                        WhatsApp
+                      </a>
+                    </div>
                   </div>
                 </div>
               </article>

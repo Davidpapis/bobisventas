@@ -6,30 +6,32 @@ import { formatPriceEur } from '../lib/i18n';
 import { sortFeaturedProperties } from '../lib/properties';
 
 const allProps = sortFeaturedProperties(await getCollection('properties', ({ data }) => data.isActive));
-const rows: PropertySummaryRow[] = allProps.map((p) => ({
+const rows: PropertySummaryRow[] = allProps.map((p, idx) => ({
   slug: p.data.slug,
   refCode: p.data.refCode,
   title: p.data.contentEs.title,
   zone: p.data.zone,
   priceFormatted: formatPriceEur(p.data.priceEur, 'es'),
   href: `/propiedades/${p.data.slug}`,
+  coverImage: p.data.coverImage || p.data.gallery[0] || '',
+  sortOrder: p.data.sortOrder ?? (idx + 1) * 10,
 }));
 ---
 
 <BaseLayout
   lang="es"
-  title="Panel Privado de Propietarios | Bobis Marbella"
-  description="Acceso interno protegido por contraseña para consultar y gestionar propietarios de Bobis Marbella."
+  title="Panel Privado de Gestión y Propietarios | Inmobiliaria F. Bobis"
+  description="Acceso interno protegido por contraseña para dar de alta propiedades personales, ordenar el catálogo y consultar propietarios."
   canonicalPath="/privado"
   noindex={true}
 >
   <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
     <div class="mb-8">
       <p class="font-mono text-xs font-semibold tracking-[0.2em] text-bronze uppercase">
-        Uso Interno · Protegido por Contraseña
+        Panel Interno de Agencia · Protegido por Contraseña
       </p>
       <h1 class="mt-2 font-display text-3xl font-semibold text-navy-900">
-        Gestión Privada de Propietarios
+        Gestión de Propiedades, Orden y Propietarios
       </h1>
     </div>
 

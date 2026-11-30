@@ -5,9 +5,10 @@ import type { Lang } from '../../lib/i18n';
 
 interface Props {
   lang: Lang;
+  variant?: 'topbar' | 'light';
 }
 
-export default function FavoritesNavBadge({ lang }: Props) {
+export default function FavoritesNavBadge({ lang, variant = 'topbar' }: Props) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -22,6 +23,21 @@ export default function FavoritesNavBadge({ lang }: Props) {
   }, []);
 
   const href = lang === 'es' ? '/favoritos' : '/en/favorites';
+
+  if (variant === 'topbar') {
+    return (
+      <a
+        href={href}
+        aria-label={lang === 'es' ? `Mis favoritos (${count})` : `My favorites (${count})`}
+        title={lang === 'es' ? 'Mis propiedades favoritas' : 'My favorite properties'}
+        className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white/90 transition-colors hover:bg-white/20 hover:text-gold-light"
+      >
+        <Heart className={`h-3.5 w-3.5 ${count > 0 ? 'fill-gold-light text-gold-light' : 'text-gold-light/85'}`} />
+        <span className="hidden sm:inline">{lang === 'es' ? 'Favoritos' : 'Favorites'}</span>
+        {count > 0 && <span className="font-mono text-[11px] font-semibold text-gold-light tabular-nums">({count})</span>}
+      </a>
+    );
+  }
 
   return (
     <a

@@ -9,6 +9,7 @@ const properties = defineCollection({
     slug: z.string().min(2),
     refCode: z.string().min(2).max(40),
     source: z.enum(['personal', 'resales']).default('personal'),
+    sortOrder: z.number().int().default(100),
     isActive: z.boolean().default(true),
     featured: z.boolean().default(false),
     status: z.enum(['available', 'reserved', 'sold']).default('available'),

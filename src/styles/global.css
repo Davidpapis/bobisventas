@@ -1,46 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  /* Tipografía Editorial Mediterránea — Bobis Marbella */
-  --font-display: "Cinzel", Georgia, Cambria, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Tipografía Arquitectónica de Lujo estilo Engel & Völkers (Outfit + Inter) */
+  --font-display: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Paleta Luminosa Mediterráneo · Golf · Playa */
-  --color-navy-950: #102840;
-  /* Azul Mediterráneo profundo (sustituye negros) */
-  --color-navy-900: #163A5F;
-  /* Azul Marbella elegante para botones y titulares */
-  --color-navy-800: #1F4E79;
-  /* Azul costero hover */
-  --color-navy-700: #2C6494;
+  /* Paleta Neutra Arquitectónica + Dorado Corporativo Bobis (CERO azul en cromos) */
+  --color-navy-950: #1D1B19;
+  --color-navy-900: #282522;
+  --color-navy-800: #3B3732;
+  --color-navy-700: #524D47;
 
-  --color-ivory-50: #FCFBF8;
-  /* Blanco sol mediterráneo */
-  --color-ivory-100: #F5F1E8;
-  /* Arena clara cálida para bandas alternas */
-  --color-ivory-200: #E8E1D3;
-  /* Bordes finos arena */
-  --color-ivory-300: #D6CBB7;
-  /* Bordes acentuados */
+  --color-ivory-50: #FCFBF9;
+  --color-ivory-100: #F4F1EB;
+  --color-ivory-200: #E6E1D8;
+  --color-ivory-300: #D4CEC2;
   --color-surface: #FFFFFF;
-  /* Tarjetas blancas puras luminosas */
 
-  --color-ink: #132A40;
-  /* Texto principal azul marino cálido (> 13:1) */
-  --color-ink-muted: #4E6478;
-  /* Texto secundario (> 6:1) */
+  --color-ink: #1F1D1A;
+  --color-ink-muted: #5C5852;
 
   --color-gold: #C99D4E;
-  /* Dorado Corporativo exacto del logo Bobis */
   --color-gold-hover: #B48735;
   --color-gold-light: #E2C692;
-  /* Champagne luminoso del logo */
   --color-gold-soft: #FBF6E8;
-  /* Fondo dorado muy suave luminoso */
 
   --color-bronze: #8A6A16;
-  /* Oro Bronce WCAG AA (> 4.9:1 sobre blanco) */
   --color-bronze-dark: #6E5310;
 
   --color-golf: #1E5B45;
@@ -126,6 +112,168 @@
 .btn-brand-gold:hover {
   background: linear-gradient(135deg, #EAD1A3 0%, #D9B166 52%, #C69948 100%);
   box-shadow: 0 8px 20px -6px rgba(182, 137, 55, 0.6);
+}
+
+/* Etiqueta clásica Destacado con punta en flecha a la derecha (sobresaliendo arriba-izquierda) */
+.ribbon-destacado {
+  background: linear-gradient(135deg, #D9B46E 0%, #C99D4E 65%, #B88B3A 100%);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+}
+
+/* Recuadro blanco que se dibuja dinámicamente alrededor de "Ver propiedad" al hacer hover (GPU-only) */
+.draw-frame-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.75rem;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  background: transparent;
+}
+
+.draw-frame-btn::before,
+.draw-frame-btn::after,
+.draw-frame-btn .draw-frame-sides::before,
+.draw-frame-btn .draw-frame-sides::after {
+  content: "";
+  position: absolute;
+  background-color: rgba(255, 255, 255, 0.95);
+  pointer-events: none;
+  transition: transform 280ms var(--ease-out);
+}
+
+/* Borde superior (izq -> der) y borde inferior (der -> izq) */
+.draw-frame-btn::before {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.draw-frame-btn::after {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition-delay: 80ms;
+}
+
+/* Borde derecho (arriba -> abajo) y borde izquierdo (abajo -> arriba) */
+.draw-frame-btn .draw-frame-sides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.draw-frame-btn .draw-frame-sides::before {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1.5px;
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition-delay: 140ms;
+}
+
+.draw-frame-btn .draw-frame-sides::after {
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 1.5px;
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition-delay: 200ms;
+}
+
+.group:hover .draw-frame-btn::before,
+.group:hover .draw-frame-btn::after {
+  transform: scaleX(1);
+}
+
+.group:hover .draw-frame-btn .draw-frame-sides::before,
+.group:hover .draw-frame-btn .draw-frame-sides::after {
+  transform: scaleY(1);
+}
+
+/* Pin animado pulsante dorado "Estamos aquí · Inmobiliaria F. Bobis" en el plano de Contacto */
+@keyframes bobis-radar-ping {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.85;
+  }
+  75%,
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes bobis-label-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.bobis-beacon-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.bobis-beacon-pill {
+  white-space: nowrap;
+  background: linear-gradient(135deg, #282522 0%, #1D1B19 100%);
+  color: #E2C692;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  border: 1.5px solid #C99D4E;
+  box-shadow: 0 10px 24px -6px rgba(29, 27, 25, 0.55);
+  animation: bobis-label-bob 2.4s ease-in-out infinite;
+}
+
+.bobis-beacon-dot-wrap {
+  position: relative;
+  margin-top: 6px;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bobis-beacon-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: #C99D4E;
+  animation: bobis-radar-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.bobis-beacon-core {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #E2C692, #B88B3A);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(29, 27, 25, 0.45);
 }
 
 /* Destello metálico periódico enmascarado exactamente sobre el logo oficial Bobis */

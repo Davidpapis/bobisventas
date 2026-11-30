@@ -169,6 +169,11 @@ export default config({
           ],
           defaultValue: 'personal',
         }),
+        sortOrder: fields.integer({
+          label: 'Orden de aparición (1 = primera en portada y catálogo)',
+          description: 'Número más bajo sale primero. Por defecto 100.',
+          defaultValue: 100,
+        }),
         isActive: fields.checkbox({
           label: 'Publicada en la web',
           defaultValue: true,

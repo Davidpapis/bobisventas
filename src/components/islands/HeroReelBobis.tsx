@@ -87,8 +87,8 @@ export default function HeroReelBobis({
             />
           </div>
         ))}
-        {/* Velo luminoso suave: mantiene el cielo azul y el sol vivos con texto 100% legible */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0E2842]/50 via-[#0E2842]/22 to-[#0E2842]/68" />
+        {/* Velo neutro luminoso: mantiene el sol y el cielo vivos con texto 100% legible */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#1D1B19]/45 via-[#1D1B19]/20 to-[#1D1B19]/65" />
       </div>
 
       {/* Bloque central editorial */}

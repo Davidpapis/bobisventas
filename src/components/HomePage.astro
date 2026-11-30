@@ -141,8 +141,139 @@ const schemas = [
     </div>
   </section>
 
-  <!-- 4. EXPLORA POR ZONAS DE MARBELLA -->
-  <section class="border-y border-ivory-200 bg-ivory-100 py-20">
+  <!-- 4. BANNER EDITORIAL ESTILO ENGEL & VÖLKERS: VIVIR EN EL CENTRO DE MARBELLA Y PRIMERA LÍNEA -->
+  <section class="border-y border-ivory-200 bg-surface py-20">
+    <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+      <div>
+        <div class="flex items-center gap-3">
+          <span class="h-[1px] w-10 bg-gold"></span>
+          <p class="text-xs font-semibold tracking-[0.24em] text-bronze uppercase">
+            {lang === 'es' ? 'Guía de Estilo de Vida · Marbella' : 'Lifestyle Guide · Marbella'}
+          </p>
+        </div>
+        <h2 class="mt-4 font-display text-3xl font-medium tracking-tight text-navy-900 sm:text-4xl">
+          {lang === 'es'
+            ? 'El Privilegio de Vivir en Marbella Centro y su Primera Línea de Playa'
+            : 'The Privilege of Living in Marbella Centre & Beachfront'}
+        </h2>
+        <p class="mt-5 text-base leading-relaxed text-ink-muted">
+          {lang === 'es'
+            ? 'Desde el emblemático Paseo Marítimo y la Playa de la Fontanilla hasta el encanto peatonal del Casco Antiguo y la Milla de Oro, el centro de Marbella permite disfrutar del Mediterráneo, restaurantes, puertos deportivos y campos de golf a pocos minutos, sin depender del coche.'
+            : 'From the iconic Paseo Marítimo and Playa de la Fontanilla to the Old Town and the Golden Mile, central Marbella offers Mediterranean beachfront living, fine dining, marinas, and championship golf minutes away.'}
+        </p>
+
+        <div class="mt-8 divide-y divide-ivory-200 border-y border-ivory-200">
+          <div class="flex items-baseline justify-between gap-4 py-3.5 text-sm">
+            <span class="font-semibold text-navy-900">
+              {lang === 'es' ? '01 · Primera Línea & Paseo Marítimo' : '01 · Beachfront & Promenade'}
+            </span>
+            <span class="text-right text-ink-muted">
+              {lang === 'es' ? 'Edificios emblemáticos frente al mar' : 'Iconic seafront residences'}
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-4 py-3.5 text-sm">
+            <span class="font-semibold text-navy-900">
+              {lang === 'es' ? '02 · Vida Urbana & Gastronomía' : '02 · Walkable Lifestyle & Dining'}
+            </span>
+            <span class="text-right text-ink-muted">
+              {lang === 'es' ? 'Todo a pie: playas, comercios y ocio' : 'Beaches, boutiques & dining on foot'}
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-4 py-3.5 text-sm">
+            <span class="font-semibold text-navy-900">
+              {lang === 'es' ? '03 · Golf & Valor Patrimonial' : '03 · Golf & Long-Term Value'}
+            </span>
+            <span class="text-right text-ink-muted">
+              {lang === 'es' ? 'Alta demanda internacional todo el año' : 'Year-round international demand'}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative">
+        <div class="overflow-hidden rounded-2xl border border-ivory-200 shadow-lg">
+          <img
+            src="/images/hero/paseo-maritimo.jpg"
+            alt="Paseo Marítimo y Centro de Marbella — Inmobiliaria F. Bobis"
+            width="900"
+            height="640"
+            loading="lazy"
+            class="aspect-[4/3] h-full w-full object-cover"
+          />
+        </div>
+        <div class="mt-4 flex items-center justify-between border-t border-ivory-200 pt-3 text-xs text-ink-muted">
+          <span>{lang === 'es' ? 'Paseo Marítimo · Playa de la Fontanilla, Marbella' : 'Seafront Promenade · Marbella'}</span>
+          <a href={propsHref} class="font-semibold text-bronze hover:underline">
+            {lang === 'es' ? 'Explorar viviendas →' : 'Explore homes →'}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. BANNER EDITORIAL: NUESTRA EXPERIENCIA DESDE 1975 -->
+  <section class="border-b border-ivory-200 bg-ivory-100 py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <div class="flex items-center justify-center gap-3">
+          <span class="h-[1px] w-10 bg-gold"></span>
+          <p class="text-xs font-semibold tracking-[0.24em] text-bronze uppercase">
+            {lang === 'es' ? 'Trayectoria · Desde 1975' : 'Heritage · Since 1975'}
+          </p>
+          <span class="h-[1px] w-10 bg-gold"></span>
+        </div>
+        <h2 class="mt-4 font-display text-3xl font-medium tracking-tight text-navy-900 sm:text-4xl">
+          {lang === 'es'
+            ? 'Cinco Décadas Conectando Propietarios y Compradores en Marbella'
+            : 'Five Decades Connecting Owners & Buyers in Marbella'}
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-ink-muted">
+          {lang === 'es'
+            ? 'Con sede en el Edificio Imperator (C/ Camilo José Cela, 13), Inmobiliaria F. Bobis combina el conocimiento directo edificio por edificio del centro de Marbella con una red internacional de compradores y agencias colaboradoras.'
+            : 'Headquartered at Edificio Imperator in Marbella Centre, Inmobiliaria F. Bobis blends building-by-building local mastery with an international network of qualified buyers.'}
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-8 border-y border-ivory-300 py-10 md:grid-cols-3 md:divide-x md:divide-ivory-300">
+        <div class="md:px-6">
+          <p class="font-mono text-xs font-semibold text-bronze">01</p>
+          <h3 class="mt-2 font-display text-xl font-medium text-navy-900">
+            {lang === 'es' ? 'Especialistas en Primera Línea' : 'Beachfront Specialists'}
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+            {lang === 'es'
+              ? 'Conocemos cada comunidad, orientación, reforma y precio real cerrado en los edificios más demandados de Marbella.'
+              : 'Deep knowledge of every seafront building, orientation, and real market transaction in central Marbella.'}
+          </p>
+        </div>
+        <div class="md:px-6">
+          <p class="font-mono text-xs font-semibold text-bronze">02</p>
+          <h3 class="mt-2 font-display text-xl font-medium text-navy-900">
+            {lang === 'es' ? 'Cartera Propia + Red Resales' : 'Direct Portfolio + MLS Network'}
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+            {lang === 'es'
+              ? 'Acceso prioritario a propiedades directas destacadas y a miles de oportunidades seleccionadas en toda la Costa del Sol.'
+              : 'Priority access to our featured direct listings plus curated opportunities across the entire Costa del Sol.'}
+          </p>
+        </div>
+        <div class="md:px-6">
+          <p class="font-mono text-xs font-semibold text-bronze">03</p>
+          <h3 class="mt-2 font-display text-xl font-medium text-navy-900">
+            {lang === 'es' ? 'Trato Personal y Rigor Jurídico' : 'Bespoke Advisory & Legal Rigour'}
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+            {lang === 'es'
+              ? 'Desde la valoración inicial y el reportaje fotográfico gratuito hasta la coordinación con abogados y notaría.'
+              : 'From initial valuation and complimentary photography to seamless coordination with lawyers and notaries.'}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. EXPLORA POR ZONAS DE MARBELLA -->
+  <section class="border-b border-ivory-200 bg-surface py-20">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="max-w-2xl">
         <p class="text-xs font-semibold tracking-[0.22em] text-bronze uppercase">

@@ -104,6 +104,8 @@ export function sortFeaturedProperties(entries: PropertyEntry[]): PropertyEntry[
   return [...entries].sort((a, b) => {
     const personalDiff = Number((b.data.source ?? 'personal') === 'personal') - Number((a.data.source ?? 'personal') === 'personal');
     if (personalDiff !== 0) return personalDiff;
+    const orderDiff = (a.data.sortOrder ?? 100) - (b.data.sortOrder ?? 100);
+    if (orderDiff !== 0) return orderDiff;
     const featDiff = Number(b.data.featured) - Number(a.data.featured);
     if (featDiff !== 0) return featDiff;
     const beachDiff = Number(b.data.beachfront) - Number(a.data.beachfront);

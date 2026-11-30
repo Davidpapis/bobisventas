@@ -22,6 +22,7 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
   const [onlySeaView, setOnlySeaView] = useState(false);
   const [onlyPool, setOnlyPool] = useState(false);
   const [onlyGarage, setOnlyGarage] = useState(false);
+  const [onlyPersonal, setOnlyPersonal] = useState(false);
   const [sortBy, setSortBy] = useState<SortKey>('featured');
   const [visibleCount, setVisibleCount] = useState(18);
 
@@ -50,6 +51,7 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
       if (onlySeaView && !p.seaView) return false;
       if (onlyPool && !p.hasPool) return false;
       if (onlyGarage && !p.hasGarage) return false;
+      if (onlyPersonal && p.source !== 'personal') return false;
       if (q) {
         const hay = `${p.refCode} ${p.title} ${p.zone} ${p.typeLabel} ${p.summary}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -67,10 +69,10 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
       return [...list].sort((a, b) => b.builtSqm - a.builtSqm);
     }
     return list;
-  }, [properties, query, zone, type, minBeds, maxPrice, onlyBeachfront, onlySeaView, onlyPool, onlyGarage, sortBy]);
+  }, [properties, query, zone, type, minBeds, maxPrice, onlyBeachfront, onlySeaView, onlyPool, onlyGarage, onlyPersonal, sortBy]);
 
   const hasActiveFilters = Boolean(
-    query || zone || type || minBeds || maxPrice || onlyBeachfront || onlySeaView || onlyPool || onlyGarage
+    query || zone || type || minBeds || maxPrice || onlyBeachfront || onlySeaView || onlyPool || onlyGarage || onlyPersonal
   );
 
   function resetFilters() {
@@ -83,6 +85,7 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
     setOnlySeaView(false);
     setOnlyPool(false);
     setOnlyGarage(false);
+    setOnlyPersonal(false);
     setVisibleCount(18);
   }
 
@@ -184,6 +187,17 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
         {/* Toggles rápidos + ordenación */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ivory-200 pt-4">
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setOnlyPersonal((v) => !v)}
+              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${
+                onlyPersonal
+                  ? 'btn-brand-gold'
+                  : 'border-gold/50 bg-gold-soft text-bronze-dark hover:border-gold'
+              }`}
+            >
+              ★ {lang === 'es' ? 'Destacadas Bobis' : 'Bobis Featured'}
+            </button>
             <button
               type="button"
               onClick={() => setOnlyBeachfront((v) => !v)}
@@ -299,7 +313,11 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
             {visible.map((p) => (
               <article
                 key={p.slug}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-ivory-200 bg-surface shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-xl"
+                className={`group flex flex-col overflow-hidden rounded-2xl border bg-surface shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
+                  p.source === 'personal'
+                    ? 'border-gold/55 ring-1 ring-gold/20 hover:border-gold'
+                    : 'border-ivory-200 hover:border-gold/60'
+                }`}
               >
                 <a href={p.href} className="relative block aspect-[4/3] overflow-hidden bg-navy-900">
                   {p.coverImage ? (
@@ -324,7 +342,12 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
                   </div>
 
                   <div className="absolute top-3 left-3 flex max-w-[78%] flex-wrap gap-1.5">
-                    <span className="rounded-md bg-navy-900/90 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-gold">
+                    {p.source === 'personal' && (
+                      <span className="btn-brand-gold inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold tracking-wide uppercase shadow-sm">
+                        ★ {lang === 'es' ? 'Destacada' : 'Featured'}
+                      </span>
+                    )}
+                    <span className="rounded-md bg-navy-900/90 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-gold-light">
                       {p.refCode}
                     </span>
                     {p.beachfront && (
@@ -378,7 +401,7 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
                   <div className="mt-4 flex items-center gap-2 pt-1">
                     <a
                       href={p.href}
-                      className="btn-tactile inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-navy-900 px-4 text-sm font-semibold text-white hover:bg-navy-800"
+                      className="btn-tactile btn-brand-gold inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg px-4 text-sm font-bold"
                     >
                       {lang === 'es' ? 'Ver propiedad' : 'View property'}
                     </a>

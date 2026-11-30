@@ -71,36 +71,36 @@ const testimonials =
   canonicalPath={canonicalPath}
   ogImage="/images/vender/hero.png"
 >
-  <!-- 1. HERO FULL-BLEED CON FOTO ORIGINAL (home.png) Y FORMULARIO DIRECTO ARRIBA -->
-  <section id="servicios" class="relative overflow-hidden bg-[#262B31] py-20 text-white lg:py-28">
+  <!-- 1. HERO FULL-BLEED LUMINOSO CON FOTO ORIGINAL (home.png) Y FORMULARIO DIRECTO ARRIBA -->
+  <section id="servicios" class="relative overflow-hidden bg-navy-900 py-20 text-white lg:py-28">
     <img
       src="/images/vender/hero.png"
       alt="Valoración gratuita de propiedades en Marbella — Bobis Marbella"
       width="1600"
       height="900"
       fetchpriority="high"
-      class="absolute inset-0 h-full w-full object-cover opacity-40"
+      class="absolute inset-0 h-full w-full object-cover"
     />
-    <div class="absolute inset-0 bg-gradient-to-b from-[#262B31]/80 via-navy-950/75 to-navy-950/90"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-navy-950/55 via-navy-900/35 to-navy-950/65"></div>
 
     <div class="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-      <h1 class="font-display text-4xl font-semibold leading-tight text-white sm:text-5xl lg:text-6xl">
+      <h1 class="font-display text-4xl font-semibold leading-tight text-white drop-shadow-md sm:text-5xl lg:text-6xl">
         {lang === 'es'
           ? 'Valoración Gratuita de su Propiedad en Marbella'
           : 'Free Valuation of Your Property in Marbella'}
       </h1>
-      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/90 sm:text-xl">
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/95 drop-shadow-xs sm:text-xl">
         {lang === 'es'
           ? 'Obtenga una valoración precisa, sin compromiso, para vender su vivienda en la Costa del Sol.'
           : 'Get an accurate, no-obligation valuation to sell your home on the Costa del Sol.'}
       </p>
 
-      <!-- Formulario de 4 campos exactos directo en el Hero (tal cual en Elementor) -->
+      <!-- Formulario de 4 campos exactos directo en el Hero (cristal blanco luminoso) -->
       <form
         action="mailto:captaciones@bobismarbella.com"
         method="post"
         enctype="text/plain"
-        class="mx-auto mt-10 max-w-2xl rounded-2xl border border-gold/40 bg-navy-900/90 p-6 text-left shadow-2xl backdrop-blur-md sm:p-8"
+        class="mx-auto mt-10 max-w-2xl rounded-2xl border border-ivory-200 bg-white/95 p-6 text-left shadow-2xl backdrop-blur-md sm:p-8"
       >
         <div class="grid gap-4 sm:grid-cols-2">
           <label class="flex flex-col gap-1.5">
@@ -147,7 +147,7 @@ const testimonials =
 
         <button
           type="submit"
-          class="btn-tactile mt-5 min-h-[52px] w-full cursor-pointer rounded-lg bg-gold px-6 text-base font-bold text-navy-950 shadow-lg hover:bg-gold-hover"
+          class="btn-tactile btn-shimmer btn-brand-gold mt-5 min-h-[52px] w-full cursor-pointer rounded-lg px-6 text-base font-bold"
         >
           {lang === 'es' ? 'Solicitar Valoración Gratuita' : 'Request Free Valuation'}
         </button>

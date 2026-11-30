@@ -46,6 +46,7 @@ export interface PropertyCardData {
   slug: string;
   href: string;
   refCode: string;
+  source: 'personal' | 'resales';
   title: string;
   summary: string;
   zone: string;
@@ -75,6 +76,7 @@ export function toPropertyCard(entry: PropertyEntry, lang: Lang): PropertyCardDa
     slug: d.slug,
     href: getPropertyHref(d.slug, lang),
     refCode: d.refCode,
+    source: d.source ?? 'personal',
     title: localized.title,
     summary: localized.summary,
     zone: d.zone,
@@ -100,6 +102,8 @@ export function toPropertyCard(entry: PropertyEntry, lang: Lang): PropertyCardDa
 
 export function sortFeaturedProperties(entries: PropertyEntry[]): PropertyEntry[] {
   return [...entries].sort((a, b) => {
+    const personalDiff = Number((b.data.source ?? 'personal') === 'personal') - Number((a.data.source ?? 'personal') === 'personal');
+    if (personalDiff !== 0) return personalDiff;
     const featDiff = Number(b.data.featured) - Number(a.data.featured);
     if (featDiff !== 0) return featDiff;
     const beachDiff = Number(b.data.beachfront) - Number(a.data.beachfront);

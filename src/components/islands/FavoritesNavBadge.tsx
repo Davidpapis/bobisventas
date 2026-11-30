@@ -27,10 +27,10 @@ export default function FavoritesNavBadge({ lang }: Props) {
     <a
       href={href}
       aria-label={lang === 'es' ? `Mis favoritos (${count})` : `My favorites (${count})`}
-      className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/20 px-2.5 text-xs font-semibold text-white/90 transition-colors hover:border-gold hover:text-gold"
+      className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-ivory-300 bg-ivory-50 px-2.5 text-xs font-semibold text-navy-900 transition-colors hover:border-gold hover:text-bronze"
     >
-      <Heart className={`h-4 w-4 ${count > 0 ? 'fill-gold text-gold' : ''}`} />
-      {count > 0 && <span className="font-mono text-xs text-gold tabular-nums">{count}</span>}
+      <Heart className={`h-4 w-4 ${count > 0 ? 'fill-gold text-bronze' : ''}`} />
+      {count > 0 && <span className="font-mono text-xs text-bronze tabular-nums">{count}</span>}
     </a>
   );
 }

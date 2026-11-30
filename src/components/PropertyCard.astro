@@ -10,9 +10,15 @@ interface Props {
 }
 
 const { property, lang, priority = false } = Astro.props;
+const isPersonal = property.source === 'personal';
 ---
 
-<article class="group flex flex-col overflow-hidden rounded-2xl border border-ivory-200 bg-surface shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-xl">
+<article
+  class:list={[
+    'group flex flex-col overflow-hidden rounded-2xl border bg-surface shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-xl',
+    isPersonal ? 'border-gold/55 ring-1 ring-gold/20 hover:border-gold' : 'border-ivory-200 hover:border-gold/60',
+  ]}
+>
   <a href={property.href} class="relative block aspect-[4/3] overflow-hidden bg-navy-900">
     {property.coverImage ? (
       <img
@@ -37,16 +43,21 @@ const { property, lang, priority = false } = Astro.props;
       <FavoriteButton slug={property.slug} lang={lang} client:idle />
     </div>
     <div class="absolute top-3 left-3 flex max-w-[78%] flex-wrap gap-1.5">
-      <span class="rounded-md bg-navy-900/90 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-gold backdrop-blur-xs">
+      {isPersonal && (
+        <span class="btn-brand-gold inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold tracking-wide uppercase shadow-sm">
+          ★ {lang === 'es' ? 'Destacada' : 'Featured'}
+        </span>
+      )}
+      <span class="rounded-md bg-navy-900/90 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-gold-light backdrop-blur-xs">
         {property.refCode}
       </span>
       {property.beachfront && (
-        <span class="rounded-md border border-gold/50 bg-navy-900/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+        <span class="rounded-md border border-white/35 bg-navy-900/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
           {lang === 'es' ? 'Primera Línea' : 'Beachfront'}
         </span>
       )}
       {!property.beachfront && property.seaView && (
-        <span class="rounded-md border border-white/25 bg-navy-900/80 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
+        <span class="rounded-md border border-white/25 bg-navy-900/75 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
           {lang === 'es' ? 'Vistas al Mar' : 'Sea Views'}
         </span>
       )}
@@ -101,7 +112,7 @@ const { property, lang, priority = false } = Astro.props;
     <div class="mt-4 flex items-center gap-2 pt-1">
       <a
         href={property.href}
-        class="btn-tactile inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-navy-900 px-4 text-sm font-semibold text-white hover:bg-navy-800"
+        class="btn-tactile btn-brand-gold inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg px-4 text-sm font-bold"
       >
         {lang === 'es' ? 'Ver propiedad' : 'View property'}
       </a>

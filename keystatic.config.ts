@@ -160,6 +160,15 @@ export default config({
           description: 'Código público de la propiedad para búsquedas y WhatsApp',
           validation: { isRequired: true, length: { min: 2, max: 40 } },
         }),
+        source: fields.select({
+          label: 'Origen de la propiedad',
+          description: 'Las propiedades personales llevan la etiqueta dorada Destacada de Bobis; las de Resales aparecen en formato estándar.',
+          options: [
+            { label: 'Cartera Personal Bobis (Destacada)', value: 'personal' },
+            { label: 'Red Resales Online (Estándar)', value: 'resales' },
+          ],
+          defaultValue: 'personal',
+        }),
         isActive: fields.checkbox({
           label: 'Publicada en la web',
           defaultValue: true,

@@ -120,7 +120,12 @@ const schemas = [
     <div class="flex flex-col justify-between gap-4 pb-6 lg:flex-row lg:items-end">
       <div class="max-w-3xl">
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="rounded-md bg-navy-900 px-2.5 py-1 font-semibold tracking-wider text-gold uppercase">
+          {(d.source ?? 'personal') === 'personal' && (
+            <span class="btn-brand-gold inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-bold tracking-wide uppercase shadow-xs">
+              ★ {lang === 'es' ? 'Destacada · Cartera Directa Bobis' : 'Featured · Bobis Direct'}
+            </span>
+          )}
+          <span class="rounded-md bg-navy-900 px-2.5 py-1 font-semibold tracking-wider text-gold-light uppercase">
             {d.zone}
           </span>
           <span class="rounded-md border border-ivory-300 bg-surface px-2.5 py-1 font-medium text-ink">
@@ -214,16 +219,16 @@ const schemas = [
         )}
       </div>
 
-      <!-- Sidebar sticky de consulta privada -->
+      <!-- Sidebar sticky de consulta privada (luminosa mediterránea) -->
       <aside class="lg:col-span-1">
-        <div class="sticky top-28 rounded-2xl border border-gold/35 bg-navy-900 p-6 text-white shadow-xl">
-          <p class="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
+        <div class="sticky top-28 rounded-2xl border border-gold/45 bg-surface p-6 text-ink shadow-lg">
+          <p class="text-xs font-semibold tracking-[0.2em] text-bronze uppercase">
             {lang === 'es' ? 'Asesoramiento Privado' : 'Private Advisory'}
           </p>
-          <h2 class="mt-2 font-display text-2xl font-semibold text-white">
+          <h2 class="mt-2 font-display text-2xl font-semibold text-navy-900">
             {lang === 'es' ? 'Solicitar Visita o Dossier' : 'Request Viewing or Brochure'}
           </h2>
-          <p class="mt-2 text-sm text-white/75">
+          <p class="mt-2 text-sm text-ink-muted">
             {lang === 'es'
               ? `Referencia ${d.refCode} · Respuesta directa desde nuestra oficina en Edificio Imperator, Marbella.`
               : `Reference ${d.refCode} · Direct response from our Marbella office at Edificio Imperator.`}
@@ -234,30 +239,30 @@ const schemas = [
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="btn-tactile flex min-h-[48px] w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-bold text-navy-950 hover:bg-gold-hover"
+              class="btn-tactile btn-shimmer btn-brand-gold flex min-h-[48px] w-full items-center justify-center rounded-lg px-5 text-sm font-bold"
             >
               {lang === 'es' ? 'Consultar por WhatsApp' : 'Inquire via WhatsApp'}
             </a>
             <a
               href={`tel:${siteSettings.phoneOffice.replace(/\s+/g, '')}`}
-              class="btn-tactile flex min-h-[48px] w-full items-center justify-center rounded-lg border border-white/25 px-5 text-sm font-semibold text-white hover:border-gold hover:text-gold"
+              class="btn-tactile flex min-h-[48px] w-full items-center justify-center rounded-lg bg-navy-900 px-5 text-sm font-semibold text-white hover:bg-navy-800"
             >
               {lang === 'es' ? `Llamar ${siteSettings.phoneOffice}` : `Call ${siteSettings.phoneOffice}`}
             </a>
             <a
               href={`mailto:${siteSettings.emailSales}?subject=${encodeURIComponent(`Consulta ${d.refCode} - ${localized.title}`)}`}
-              class="btn-tactile flex min-h-[48px] w-full items-center justify-center rounded-lg border border-white/15 bg-navy-800 px-5 text-sm font-medium text-white/90 hover:border-gold"
+              class="btn-tactile flex min-h-[48px] w-full items-center justify-center rounded-lg border border-ivory-300 bg-ivory-50 px-5 text-sm font-medium text-navy-900 hover:border-gold"
             >
               {siteSettings.emailSales}
             </a>
           </div>
 
           <!-- Favoritos + Window Card PDF (Con Logo / Sin Logo) -->
-          <div class="mt-6 space-y-2.5 border-t border-white/15 pt-5">
+          <div class="mt-6 space-y-2.5 border-t border-ivory-200 pt-5">
             <div class="flex justify-stretch">
               <FavoriteButton slug={d.slug} lang={lang} variant="button" client:load />
             </div>
-            <p class="pt-2 font-mono text-[10px] font-semibold tracking-widest text-gold uppercase">
+            <p class="pt-2 font-mono text-[10px] font-semibold tracking-widest text-bronze uppercase">
               {lang === 'es' ? 'Window Card · Ficha Escaparate A4' : 'Window Card · A4 Printable Sheet'}
             </p>
             <div class="grid grid-cols-2 gap-2">
@@ -265,7 +270,7 @@ const schemas = [
                 href={`/window-card/${d.slug}?logo=1`}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn-tactile inline-flex min-h-[42px] items-center justify-center rounded-lg border border-gold/50 bg-gold/10 px-3 text-center text-xs font-semibold text-gold hover:bg-gold hover:text-navy-950"
+                class="btn-tactile inline-flex min-h-[42px] items-center justify-center rounded-lg border border-gold bg-gold-soft px-3 text-center text-xs font-semibold text-bronze-dark hover:bg-gold hover:text-white"
               >
                 {lang === 'es' ? 'Con Logo' : 'With Logo'}
               </a>
@@ -273,7 +278,7 @@ const schemas = [
                 href={`/window-card/${d.slug}?logo=0`}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn-tactile inline-flex min-h-[42px] items-center justify-center rounded-lg border border-white/25 bg-navy-950/60 px-3 text-center text-xs font-semibold text-white/90 hover:border-gold hover:text-gold"
+                class="btn-tactile inline-flex min-h-[42px] items-center justify-center rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-center text-xs font-semibold text-navy-900 hover:border-gold hover:text-bronze"
               >
                 {lang === 'es' ? 'Sin Logo' : 'No Logo'}
               </a>

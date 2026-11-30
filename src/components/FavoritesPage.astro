@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FavoritesView from './islands/FavoritesView';
+import siteSettings from '../content/singletons/site-settings.json';
+import { sortFeaturedProperties, toPropertyCard } from '../lib/properties';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const allProps = await getCollection('properties', ({ data }) => data.isActive);
+const cards = sortFeaturedProperties(allProps).map((p) => toPropertyCard(p, lang));
+const canonicalPath = lang === 'es' ? '/favoritos' : '/en/favorites';
+---
+
+<BaseLayout
+  lang={lang}
+  title={lang === 'es' ? 'Mis Propiedades Favoritas | Bobis Marbella' : 'My Favorite Properties | Bobis Marbella'}
+  description={
+    lang === 'es'
+      ? 'Consulta tu selección personal de propiedades favoritas en venta en Marbella y envíala por WhatsApp a Bobis Marbella.'
+      : 'Review your personal shortlist of favorite properties for sale in Marbella and send it via WhatsApp to Bobis Marbella.'
+  }
+  canonicalPath={canonicalPath}
+  noindex={true}
+>
+  <section class="bg-navy-900 py-14 text-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <p class="text-xs font-semibold tracking-[0.22em] text-gold uppercase">
+        {lang === 'es' ? 'Selección Personal' : 'Personal Shortlist'}
+      </p>
+      <h1 class="mt-2 font-display text-3xl font-semibold sm:text-5xl">
+        {lang === 'es' ? 'Mis Propiedades Favoritas' : 'My Favorite Properties'}
+      </h1>
+      <p class="mt-3 max-w-2xl text-sm text-white/80 sm:text-base">
+        {lang === 'es'
+          ? 'Guarda las viviendas que más te interesen, descarga su ficha PDF o envíanos tu lista completa por WhatsApp.'
+          : 'Save the homes you love, download their PDF window card, or send us your full shortlist via WhatsApp.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <FavoritesView
+      properties={cards}
+      whatsappNumber={siteSettings.whatsappNumber}
+      lang={lang}
+      client:load
+    />
+  </section>
+</BaseLayout>

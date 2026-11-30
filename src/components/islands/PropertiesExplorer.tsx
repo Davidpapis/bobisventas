@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search, SlidersHorizontal, Waves, Car, Sparkles, X } from 'lucide-react';
+import FavoriteButton from './FavoriteButton';
 import type { PropertyCardData } from '../../lib/properties';
 import type { Lang } from '../../lib/i18n';
 
@@ -318,7 +319,11 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
                   )}
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-950/75 via-transparent to-navy-950/25" />
 
-                  <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                  <div className="absolute top-3 right-3 z-10">
+                    <FavoriteButton slug={p.slug} lang={lang} />
+                  </div>
+
+                  <div className="absolute top-3 left-3 flex max-w-[78%] flex-wrap gap-1.5">
                     <span className="rounded-md bg-navy-900/90 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-gold">
                       {p.refCode}
                     </span>

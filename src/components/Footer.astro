@@ -31,6 +31,11 @@ const year = new Date().getFullYear();
           </a>
         </li>
         <li>
+          <a href={lang === 'es' ? '/quieres-vender-tu-casa-en-marbella' : '/en/sell-your-property'} class="hover:text-gold">
+            {lang === 'es' ? '¿Quieres vender tu casa?' : 'Sell Your Property'}
+          </a>
+        </li>
+        <li>
           <a href={lang === 'es' ? '/alquileres' : '/en/rentals'} class="hover:text-gold">
             {lang === 'es' ? 'Alquileres Exclusivos' : 'Exclusive Rentals'}
           </a>

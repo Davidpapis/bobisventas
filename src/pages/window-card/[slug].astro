@@ -1,0 +1,312 @@
+---
+import { getCollection } from 'astro:content';
+import siteSettings from '../../content/singletons/site-settings.json';
+import { formatPriceEur } from '../../lib/i18n';
+import { getPropertyTypeLabel } from '../../lib/properties';
+import '../../styles/global.css';
+
+export async function getStaticPaths() {
+  const properties = await getCollection('properties', ({ data }) => data.isActive);
+  return properties.map((property) => ({
+    params: { slug: property.data.slug },
+    props: { property },
+  }));
+}
+
+const { property } = Astro.props;
+const d = property.data;
+const title = d.contentEs.title;
+const summary = d.contentEs.summary || d.contentEs.description.slice(0, 320);
+const descriptionClean = d.contentEs.description.replace(/\s+/g, ' ').trim().slice(0, 520);
+const priceFormatted = formatPriceEur(d.priceEur, 'es');
+const typeLabel = getPropertyTypeLabel(d.propertyType, 'es');
+const mainImg = d.coverImage || d.gallery[0] || '';
+const extraImgs = d.gallery.filter((img) => img !== mainImg).slice(0, 3);
+const features = d.contentEs.features.slice(0, 8);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Window Card · {d.refCode} · {title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      @media print {
+        html,
+        body {
+          background: #ffffff !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .a4-sheet {
+          box-shadow: none !important;
+          margin: 0 !important;
+          border-radius: 0 !important;
+          width: 210mm !important;
+          height: 297mm !important;
+        }
+      }
+      .a4-sheet {
+        width: 210mm;
+        min-height: 297mm;
+        max-height: 297mm;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-slate-200 py-6 text-ink">
+    <!-- Barra flotante de control (se oculta al imprimir/PDF) -->
+    <div class="no-print mx-auto mb-5 flex max-w-[210mm] flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/40 bg-navy-900 px-5 py-3 text-white shadow-lg">
+      <div class="flex items-center gap-3">
+        <a
+          href={`/propiedades/${d.slug}`}
+          class="rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/90 hover:border-gold hover:text-gold"
+        >
+          ← Volver a la ficha
+        </a>
+        <span class="font-mono text-xs text-gold">WINDOW CARD · {d.refCode}</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btn-with-logo"
+          type="button"
+          class="cursor-pointer rounded-lg border border-gold bg-gold px-3.5 py-2 text-xs font-bold text-navy-950"
+        >
+          Con Logo Bobis
+        </button>
+        <button
+          id="btn-without-logo"
+          type="button"
+          class="cursor-pointer rounded-lg border border-white/25 bg-transparent px-3.5 py-2 text-xs font-semibold text-white hover:border-gold"
+        >
+          Sin Logo (Marca Blanca)
+        </button>
+        <button
+          id="btn-print"
+          type="button"
+          class="ml-2 cursor-pointer rounded-lg bg-white px-4 py-2 text-xs font-bold text-navy-950 hover:bg-ivory-100"
+        >
+          Imprimir / Guardar PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Hoja A4 Exacta (210mm x 297mm) -->
+    <main class="a4-sheet mx-auto flex flex-col bg-white shadow-2xl">
+      <!-- Cabecera CON LOGO (visible por defecto cuando logo=1) -->
+      <header
+        id="header-with-logo"
+        class="flex items-center justify-between border-b-2 border-gold bg-navy-900 px-8 py-4 text-white"
+      >
+        <div class="flex items-center gap-4">
+          <img
+            src="/images/logo-bobis.png"
+            alt="Bobis Marbella Real Estate"
+            class="h-12 w-auto object-contain"
+            onerror="this.style.display='none'"
+          />
+          <div>
+            <p class="font-display text-xl font-bold tracking-[0.2em] text-gold">BOBIS MARBELLA</p>
+            <p class="text-[10px] tracking-[0.22em] text-white/75 uppercase">Real Estate · Desde 1975</p>
+          </div>
+        </div>
+        <div class="text-right text-xs leading-snug text-white/90">
+          <p class="font-semibold text-gold">{siteSettings.phoneOffice}</p>
+          <p>{siteSettings.emailSales}</p>
+          <p class="text-[11px] text-white/70">www.bobismarbella.com</p>
+        </div>
+      </header>
+
+      <!-- Cabecera SIN LOGO (Marca blanca para agencias colaboradoras, logo=0) -->
+      <header
+        id="header-without-logo"
+        class="hidden items-center justify-between border-b-2 border-gold bg-ivory-50 px-8 py-4 text-navy-900"
+      >
+        <div>
+          <p class="text-[10px] font-semibold tracking-[0.26em] text-bronze uppercase">
+            Exclusive Real Estate · Marbella
+          </p>
+          <p class="font-display text-lg font-semibold text-navy-900">{d.zone}, Marbella</p>
+        </div>
+        <span class="rounded-md bg-navy-900 px-3 py-1 font-mono text-xs font-bold tracking-wider text-gold">
+          REF {d.refCode}
+        </span>
+      </header>
+
+      <!-- Cuerpo A4 -->
+      <div class="flex flex-1 flex-col justify-between px-8 py-5">
+        <!-- Foto principal + strip de 3 fotos -->
+        <div>
+          <div class="relative overflow-hidden rounded-xl bg-navy-900" style="height: 98mm;">
+            {mainImg && (
+              <img src={mainImg} alt={title} class="h-full w-full object-cover" />
+            )}
+            <div class="absolute top-3 left-3 flex gap-2">
+              <span class="rounded bg-navy-900/90 px-2.5 py-1 font-mono text-xs font-bold text-gold">
+                REF {d.refCode}
+              </span>
+              {d.beachfront && (
+                <span class="rounded border border-gold/60 bg-navy-900/90 px-2.5 py-1 text-xs font-semibold text-white">
+                  Primera Línea de Playa
+                </span>
+              )}
+              {!d.beachfront && d.seaView && (
+                <span class="rounded bg-navy-900/85 px-2.5 py-1 text-xs font-semibold text-white">
+                  Vistas al Mar
+                </span>
+              )}
+            </div>
+            <div class="absolute right-4 bottom-3 rounded-lg border border-gold/60 bg-navy-950/90 px-4 py-1.5">
+              <p class="font-sans text-2xl font-bold text-white tabular-nums">{priceFormatted}</p>
+            </div>
+          </div>
+
+          {extraImgs.length > 0 && (
+            <div class="mt-2.5 grid grid-cols-3 gap-2.5" style="height: 36mm;">
+              {extraImgs.map((img, i) => (
+                <div class="overflow-hidden rounded-lg bg-navy-900">
+                  <img src={img} alt={`${title} ${i + 2}`} class="h-full w-full object-cover" />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <!-- Título y Especificaciones -->
+        <div class="mt-4">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold tracking-[0.18em] text-bronze uppercase">{d.zone} · Marbella</span>
+            <span class="font-medium text-ink-muted">{typeLabel}</span>
+          </div>
+          <h1 class="mt-1 line-clamp-2 font-display text-2xl font-bold leading-snug text-navy-900">
+            {title}
+          </h1>
+
+          <dl class="mt-3 grid grid-cols-4 gap-3 rounded-xl border border-ivory-200 bg-ivory-50 px-4 py-3 text-center">
+            <div>
+              <dt class="text-[10px] font-semibold tracking-wider text-bronze uppercase">Dormitorios</dt>
+              <dd class="mt-0.5 font-display text-xl font-bold text-navy-900 tabular-nums">{d.bedrooms}</dd>
+            </div>
+            <div class="border-l border-ivory-200">
+              <dt class="text-[10px] font-semibold tracking-wider text-bronze uppercase">Baños</dt>
+              <dd class="mt-0.5 font-display text-xl font-bold text-navy-900 tabular-nums">{d.bathrooms}</dd>
+            </div>
+            <div class="border-l border-ivory-200">
+              <dt class="text-[10px] font-semibold tracking-wider text-bronze uppercase">Construidos</dt>
+              <dd class="mt-0.5 font-display text-xl font-bold text-navy-900 tabular-nums">
+                {d.builtSqm > 0 ? `${d.builtSqm} m²` : '—'}
+              </dd>
+            </div>
+            <div class="border-l border-ivory-200">
+              <dt class="text-[10px] font-semibold tracking-wider text-bronze uppercase">Extras</dt>
+              <dd class="mt-1 text-xs font-semibold text-navy-900">
+                {[d.hasPool ? 'Piscina' : '', d.hasGarage ? 'Garaje' : '', d.seaView ? 'Mar' : '']
+                  .filter(Boolean)
+                  .join(' · ') || 'Exclusiva'}
+              </dd>
+            </div>
+          </dl>
+
+          <p class="mt-3 line-clamp-4 text-xs leading-relaxed text-ink-muted">
+            {descriptionClean || summary}
+          </p>
+
+          {features.length > 0 && (
+            <div class="mt-3 flex flex-wrap gap-1.5">
+              {features.map((f) => (
+                <span class="rounded-full border border-ivory-300 bg-ivory-50 px-2.5 py-0.5 text-[10px] font-medium text-navy-900">
+                  • {f}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <!-- Pie de página A4 (cambia según Con Logo / Sin Logo) -->
+        <footer
+          id="footer-with-logo"
+          class="mt-4 flex items-center justify-between border-t border-gold/40 pt-3 text-[11px] text-ink-muted"
+        >
+          <span>{siteSettings.address}</span>
+          <span class="font-semibold text-navy-900">
+            {siteSettings.phoneOffice} · {siteSettings.emailSales}
+          </span>
+        </footer>
+
+        <footer
+          id="footer-without-logo"
+          class="mt-4 hidden items-center justify-between border-t border-ivory-200 pt-3 text-[11px] text-ink-muted"
+        >
+          <span>Ref. {d.refCode} · {d.zone}, Marbella</span>
+          <span>Información orientativa no contractual · Sujeta a disponibilidad</span>
+        </footer>
+      </div>
+    </main>
+
+    <script is:inline>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var showLogo = params.get('logo') !== '0';
+
+        var hWith = document.getElementById('header-with-logo');
+        var hWithout = document.getElementById('header-without-logo');
+        var fWith = document.getElementById('footer-with-logo');
+        var fWithout = document.getElementById('footer-without-logo');
+        var btnWith = document.getElementById('btn-with-logo');
+        var btnWithout = document.getElementById('btn-without-logo');
+        var btnPrint = document.getElementById('btn-print');
+
+        function applyMode(withLogo) {
+          hWith.classList.toggle('hidden', !withLogo);
+          hWith.classList.toggle('flex', withLogo);
+          hWithout.classList.toggle('hidden', withLogo);
+          hWithout.classList.toggle('flex', !withLogo);
+
+          fWith.classList.toggle('hidden', !withLogo);
+          fWith.classList.toggle('flex', withLogo);
+          fWithout.classList.toggle('hidden', withLogo);
+          fWithout.classList.toggle('flex', !withLogo);
+
+          if (withLogo) {
+            btnWith.className = 'cursor-pointer rounded-lg border border-gold bg-gold px-3.5 py-2 text-xs font-bold text-navy-950';
+            btnWithout.className = 'cursor-pointer rounded-lg border border-white/25 bg-transparent px-3.5 py-2 text-xs font-semibold text-white hover:border-gold';
+          } else {
+            btnWithout.className = 'cursor-pointer rounded-lg border border-gold bg-gold px-3.5 py-2 text-xs font-bold text-navy-950';
+            btnWith.className = 'cursor-pointer rounded-lg border border-white/25 bg-transparent px-3.5 py-2 text-xs font-semibold text-white hover:border-gold';
+          }
+        }
+
+        applyMode(showLogo);
+        btnWith.addEventListener('click', function () {
+          applyMode(true);
+          window.history.replaceState(null, '', '?logo=1');
+        });
+        btnWithout.addEventListener('click', function () {
+          applyMode(false);
+          window.history.replaceState(null, '', '?logo=0');
+        });
+        btnPrint.addEventListener('click', function () {
+          window.print();
+        });
+      })();
+    </script>
+  </body>
+</html>

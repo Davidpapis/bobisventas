@@ -1,0 +1,263 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const canonicalPath = lang === 'es' ? '/quieres-vender-tu-casa-en-marbella' : '/en/sell-your-property';
+
+const includedItems =
+  lang === 'es'
+    ? [
+        'Análisis detallado del mercado actual en Marbella y alrededores.',
+        'Estimación precisa del valor de mercado de tu propiedad.',
+        'Guía exclusiva para preparar tu vivienda para la venta.',
+        'Consejos de expertos para maximizar tu retorno de inversión.',
+      ]
+    : [
+        'Detailed analysis of the current Marbella and Costa del Sol market.',
+        'Accurate market value estimate for your property.',
+        'Exclusive guide to preparing your home for sale.',
+        'Expert advice to maximize your return on investment.',
+      ];
+
+const testimonials =
+  lang === 'es'
+    ? [
+        {
+          quote: 'Gracias a la valoración gratuita, vendí mi apartamento en Puerto Banús en solo 3 semanas.',
+          author: 'Laura G., Marbella',
+        },
+        {
+          quote: 'El informe fue muy detallado y la guía de venta me ayudó a preparar mi villa a la perfección.',
+          author: 'Carlos M., Estepona',
+        },
+        {
+          quote: 'Conseguimos un precio 12% por encima de nuestras expectativas. ¡Altamente recomendado!',
+          author: 'Ana R., Benahavís',
+        },
+      ]
+    : [
+        {
+          quote: 'Thanks to the free valuation, I sold my Puerto Banús apartment in just 3 weeks.',
+          author: 'Laura G., Marbella',
+        },
+        {
+          quote: 'The report was thorough and the selling guide helped me prepare my villa perfectly.',
+          author: 'Carlos M., Estepona',
+        },
+        {
+          quote: 'We achieved a price 12% above our expectations. Highly recommended!',
+          author: 'Ana R., Benahavís',
+        },
+      ];
+---
+
+<BaseLayout
+  lang={lang}
+  title={
+    lang === 'es'
+      ? 'Valoración Gratuita de su Propiedad en Marbella | Bobis'
+      : 'Free Property Valuation in Marbella | Bobis Marbella'
+  }
+  description={
+    lang === 'es'
+      ? 'Obtenga una valoración precisa, sin compromiso, para vender su vivienda en Marbella y la Costa del Sol. Incluye reportaje fotográfico profesional gratis.'
+      : 'Get an accurate, no-obligation valuation to sell your home in Marbella and the Costa del Sol. Includes a free professional photoshoot.'
+  }
+  canonicalPath={canonicalPath}
+  ogImage="/images/vender/hero.png"
+>
+  <!-- 1. HERO FULL-BLEED CON FOTO ORIGINAL (home.png) Y FORMULARIO DIRECTO ARRIBA -->
+  <section id="servicios" class="relative overflow-hidden bg-[#262B31] py-20 text-white lg:py-28">
+    <img
+      src="/images/vender/hero.png"
+      alt="Valoración gratuita de propiedades en Marbella — Bobis Marbella"
+      width="1600"
+      height="900"
+      fetchpriority="high"
+      class="absolute inset-0 h-full w-full object-cover opacity-40"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-[#262B31]/80 via-navy-950/75 to-navy-950/90"></div>
+
+    <div class="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+      <h1 class="font-display text-4xl font-semibold leading-tight text-white sm:text-5xl lg:text-6xl">
+        {lang === 'es'
+          ? 'Valoración Gratuita de su Propiedad en Marbella'
+          : 'Free Valuation of Your Property in Marbella'}
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/90 sm:text-xl">
+        {lang === 'es'
+          ? 'Obtenga una valoración precisa, sin compromiso, para vender su vivienda en la Costa del Sol.'
+          : 'Get an accurate, no-obligation valuation to sell your home on the Costa del Sol.'}
+      </p>
+
+      <!-- Formulario de 4 campos exactos directo en el Hero (tal cual en Elementor) -->
+      <form
+        action="mailto:captaciones@bobismarbella.com"
+        method="post"
+        enctype="text/plain"
+        class="mx-auto mt-10 max-w-2xl rounded-2xl border border-gold/40 bg-navy-900/90 p-6 text-left shadow-2xl backdrop-blur-md sm:p-8"
+      >
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="flex flex-col gap-1.5">
+            <span class="sr-only">{lang === 'es' ? 'Nombre' : 'Name'}</span>
+            <input
+              type="text"
+              name="name"
+              required
+              placeholder={lang === 'es' ? 'Nombre *' : 'Name *'}
+              class="min-h-[48px] rounded-lg border border-white/20 bg-white px-4 text-sm text-navy-950 placeholder:text-slate-500"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="sr-only">{lang === 'es' ? 'Teléfono' : 'Phone'}</span>
+            <input
+              type="tel"
+              name="telefono"
+              required
+              placeholder={lang === 'es' ? 'Teléfono *' : 'Phone *'}
+              class="min-h-[48px] rounded-lg border border-white/20 bg-white px-4 text-sm text-navy-950 placeholder:text-slate-500"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="sr-only">{lang === 'es' ? 'Dirección o Ref Catastral' : 'Address or Cadastral Ref.'}</span>
+            <input
+              type="text"
+              name="field_ref"
+              required
+              placeholder={lang === 'es' ? 'Dirección o Ref Catastral *' : 'Address or Cadastral Ref. *'}
+              class="min-h-[48px] rounded-lg border border-white/20 bg-white px-4 text-sm text-navy-950 placeholder:text-slate-500"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="sr-only">E-mail</span>
+            <input
+              type="email"
+              name="email"
+              required
+              placeholder="E-mail *"
+              class="min-h-[48px] rounded-lg border border-white/20 bg-white px-4 text-sm text-navy-950 placeholder:text-slate-500"
+            />
+          </label>
+        </div>
+
+        <button
+          type="submit"
+          class="btn-tactile mt-5 min-h-[52px] w-full cursor-pointer rounded-lg bg-gold px-6 text-base font-bold text-navy-950 shadow-lg hover:bg-gold-hover"
+        >
+          {lang === 'es' ? 'Solicitar Valoración Gratuita' : 'Request Free Valuation'}
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. ¿QUÉ INCLUYE TU VALORACIÓN? (2 columnas: lista izquierda + home-2.png derecha) -->
+  <section class="bg-surface py-20">
+    <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+      <div>
+        <h2 class="font-display text-3xl font-semibold text-navy-900 sm:text-4xl">
+          {lang === 'es' ? '¿Qué incluye tu valoración?' : 'What does your valuation include?'}
+        </h2>
+        <ul class="mt-8 space-y-4">
+          {includedItems.map((item) => (
+            <li class="flex items-start gap-3.5 text-base leading-relaxed text-ink">
+              <span class="mt-1.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy-900 text-xs font-bold text-gold">
+                ✓
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="overflow-hidden rounded-2xl shadow-xl">
+        <img
+          src="/images/vender/01.png"
+          alt="Análisis y valoración de viviendas en Marbella"
+          width="1024"
+          height="574"
+          loading="lazy"
+          class="h-full w-full object-cover"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. UN REGALO EXCLUSIVO PARA TU PROPIEDAD (centrado en columna, tal cual Elementor) -->
+  <section class="border-y border-ivory-200 bg-ivory-100 py-20">
+    <div class="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+      <h2 class="font-display text-3xl font-semibold text-navy-900 sm:text-4xl">
+        {lang === 'es' ? 'Un Regalo Exclusivo Para Tu Propiedad' : 'An Exclusive Gift For Your Property'}
+      </h2>
+      <p class="mt-3 text-lg text-ink-muted">
+        {lang === 'es'
+          ? 'Reportaje fotográfico profesional totalmente gratis.'
+          : 'Professional photography shoot completely free of charge.'}
+      </p>
+
+      <div class="mx-auto mt-8 max-w-2xl overflow-hidden rounded-2xl border border-ivory-200 bg-surface shadow-xl">
+        <img
+          src="/images/vender/02.png"
+          alt="Reportaje fotográfico profesional totalmente gratis"
+          width="921"
+          height="677"
+          loading="lazy"
+          class="h-auto w-full object-cover"
+        />
+      </div>
+
+      <div class="mt-8">
+        <a
+          href="#servicios"
+          class="btn-tactile inline-flex min-h-[50px] items-center rounded-lg bg-navy-900 px-8 text-sm font-bold tracking-wide text-gold uppercase shadow-md hover:bg-navy-800"
+        >
+          {lang === 'es' ? 'Haz clic aquí' : 'Click here'}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. LO QUE DICEN NUESTROS CLIENTES (3 columnas limpias con 5 estrellas) -->
+  <section class="bg-surface py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <h2 class="text-center font-display text-3xl font-semibold text-navy-900 sm:text-4xl">
+        {lang === 'es' ? 'Lo que dicen nuestros clientes' : 'What our clients say'}
+      </h2>
+
+      <div class="mt-12 grid gap-6 md:grid-cols-3">
+        {testimonials.map((t) => (
+          <figure class="flex flex-col justify-between rounded-2xl border border-ivory-200 bg-ivory-50 p-7 shadow-xs">
+            <div>
+              <p class="text-lg tracking-widest text-gold" aria-label="5 de 5 estrellas">★★★★★</p>
+              <blockquote class="mt-4 text-sm leading-relaxed text-ink">“{t.quote}”</blockquote>
+            </div>
+            <figcaption class="mt-6 text-sm font-semibold text-navy-900">— {t.author}</figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <!-- Línea directa del departamento de captaciones (sin duplicar el footer global) -->
+      <div class="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ivory-200 bg-ivory-50 px-6 py-5 text-sm">
+        <div>
+          <p class="text-xs font-semibold tracking-wider text-bronze uppercase">
+            {lang === 'es' ? 'Contacto Directo Captaciones' : 'Direct Listings Contact'}
+          </p>
+          <p class="mt-1 text-ink-muted">
+            {lang === 'es'
+              ? 'Marbella · Marbella Centro · Puerto Banús · Estepona'
+              : 'Marbella · Marbella Centre · Puerto Banús · Estepona'}
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 font-semibold text-navy-900">
+          <a href="tel:+34652918061" class="hover:text-bronze">+34 652 91 80 61</a>
+          <span class="text-ivory-300">|</span>
+          <a href="mailto:captaciones@bobismarbella.com" class="hover:text-bronze">captaciones@bobismarbella.com</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

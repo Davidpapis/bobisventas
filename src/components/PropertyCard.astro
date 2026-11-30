@@ -1,6 +1,7 @@
 ---
 import type { PropertyCardData } from '../lib/properties';
 import type { Lang } from '../lib/i18n';
+import FavoriteButton from './islands/FavoriteButton';
 
 interface Props {
   property: PropertyCardData;
@@ -31,8 +32,11 @@ const { property, lang, priority = false } = Astro.props;
 
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-950/75 via-transparent to-navy-950/25"></div>
 
-    <!-- Badges superiores -->
-    <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+    <!-- Badges superiores + botón favoritos -->
+    <div class="absolute top-3 right-3 z-10">
+      <FavoriteButton slug={property.slug} lang={lang} client:idle />
+    </div>
+    <div class="absolute top-3 left-3 flex max-w-[78%] flex-wrap gap-1.5">
       <span class="rounded-md bg-navy-900/90 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-gold backdrop-blur-xs">
         {property.refCode}
       </span>

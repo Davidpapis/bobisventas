@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import rentalsPage from '../content/singletons/rentals-page.json';
+import RentalsTabsGallery from './islands/RentalsTabsGallery';
 import siteSettings from '../content/singletons/site-settings.json';
 import type { Lang } from '../lib/i18n';
 
@@ -15,16 +15,16 @@ const waDigits = siteSettings.whatsappNumber.replace(/[^\d]/g, '') || '349527757
 const pillars =
   lang === 'es'
     ? [
-        { title: 'Primera Línea', desc: 'Acceso directo al mar y Paseo Marítimo' },
-        { title: 'Servicio 24/7', desc: 'Atención personalizada durante toda tu estancia' },
-        { title: 'Garantía Total', desc: 'Propiedades verificadas y reserva directa segura' },
-        { title: 'Llave en Mano', desc: 'Check-in VIP y gestión integral de propietarios' },
+        { title: 'Primera Línea', desc: 'Acceso directo al mar' },
+        { title: 'Servicio VIP', desc: 'Atención personalizada' },
+        { title: 'Garantía Total', desc: 'Reserva directa y verificada' },
+        { title: 'Llave en Mano', desc: 'Check-in premium VIP' },
       ]
     : [
-        { title: 'Beachfront', desc: 'Direct access to the sea and Marbella promenade' },
-        { title: '24/7 Service', desc: 'Personal concierge throughout your entire stay' },
-        { title: 'Verified Homes', desc: 'Direct, secure booking with zero middlemen' },
-        { title: 'Turnkey Stay', desc: 'VIP check-in and full owner management' },
+        { title: 'Beachfront', desc: 'Direct access to the sea' },
+        { title: 'VIP Service', desc: 'Personalised attention' },
+        { title: 'Total Guarantee', desc: 'Direct verified booking' },
+        { title: 'Turnkey Stay', desc: 'VIP premium check-in' },
       ];
 
 const services =
@@ -32,37 +32,37 @@ const services =
     ? [
         {
           title: 'Gestión Integral de Alquiler',
-          desc: 'Para propietarios: comercialización, reservas, mantenimiento y máxima rentabilidad anual.',
+          desc: 'Para propietarios: nos encargamos del mantenimiento, la atención a huéspedes y la máxima rentabilidad.',
         },
         {
-          title: 'Traslados VIP & Transfers',
-          desc: 'Recogida privada en el aeropuerto de Málaga o Gibraltar con chófer exclusivo.',
+          title: 'Frente a Paseo Marítimo de Marbella',
+          desc: 'Completamente equipados. Centro de Marbella. Garaje. TV Satélite. Caja Fuerte. Piscina con acceso directo a la playa.',
         },
         {
-          title: 'Chef Privado & Concierge',
-          desc: 'Reservas en beach clubs, alta gastronomía a domicilio y experiencias náuticas en Marbella.',
+          title: 'El cliente es nuestra máxima prioridad',
+          desc: 'Trabajamos arduamente para asegurarnos de que cada huésped tenga una estancia cómoda y agradable.',
         },
         {
-          title: 'Limpieza & Lencería Hotelera',
-          desc: 'Servicio diario o periódico de limpieza premium y cambio de ropa de cama 5 estrellas.',
+          title: 'Limpieza & Mantenimiento',
+          desc: 'Servicio de limpieza a la entrada y salida, opcional durante estancia. Cambio de ropa de cama de calidad hotelera 5 estrellas.',
         },
       ]
     : [
         {
           title: 'Full Rental Management',
-          desc: 'For owners: marketing, bookings, maintenance, and maximum annual yield.',
+          desc: 'For owners: we handle maintenance, guest care, and maximum profitability.',
         },
         {
-          title: 'VIP Airport Transfers',
-          desc: 'Private chauffeur pickup from Málaga or Gibraltar airport straight to your residence.',
+          title: 'On Marbella Seafront Promenade',
+          desc: 'Fully equipped. Marbella Centre. Garage. Satellite TV. Safe. Pool with direct beach access.',
         },
         {
-          title: 'Private Chef & Concierge',
-          desc: 'Beach club reservations, private dining, and yacht experiences in Marbella.',
+          title: 'Our Guests Come First',
+          desc: 'We work tirelessly to ensure every guest enjoys a comfortable and memorable stay.',
         },
         {
-          title: '5-Star Housekeeping',
-          desc: 'Premium cleaning and hotel-grade linen service tailored to your stay.',
+          title: 'Housekeeping & Maintenance',
+          desc: 'Check-in and check-out cleaning included, optional mid-stay cleaning and 5-star hotel linens.',
         },
       ];
 ---
@@ -74,156 +74,230 @@ const services =
       ? 'Alquileres Exclusivos en Marbella | Bobis Marbella'
       : 'Exclusive Rentals in Marbella | Bobis Marbella'
   }
-  description={lang === 'es' ? rentalsPage.subtitleEs : rentalsPage.subtitleEn}
+  description={
+    lang === 'es'
+      ? 'Disfrute de una estancia inolvidable en las propiedades más codiciadas de la Costa del Sol en primera línea de playa y centro de Marbella con atención VIP.'
+      : 'Enjoy an unforgettable stay in the most sought-after beachfront properties in Marbella with VIP concierge attention.'
+  }
   canonicalPath={canonicalPath}
+  ogImage="/images/rentals/2-dormitorios/01.jpg"
 >
-  <!-- Hero fiel al diseño Bobis Alquileres -->
-  <section class="relative bg-navy-950 py-24 text-white">
-    <div class="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+  <!-- 1. HERO ALQUILERES (fiel a inmobiliariaenmarbellaplaya.com/alquiler/) -->
+  <section class="relative overflow-hidden bg-navy-950 py-24 text-white lg:py-28">
+    <img
+      src="/images/rentals/2-dormitorios/01.jpg"
+      alt="Alquileres Exclusivos en Marbella — Primera Línea de Playa"
+      width="1600"
+      height="900"
+      fetchpriority="high"
+      class="absolute inset-0 h-full w-full object-cover opacity-35"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-navy-950/85 via-navy-900/75 to-navy-950/95"></div>
+
+    <div class="relative mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
       <p class="inline-block rounded-full border border-gold/50 bg-gold/10 px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-gold uppercase">
         {lang === 'es' ? 'Primera Línea de Playa & Centro' : 'Beachfront & Marbella Centre'}
       </p>
       <h1 class="mt-6 font-display text-4xl font-semibold sm:text-5xl lg:text-6xl">
-        {lang === 'es' ? rentalsPage.titleEs : rentalsPage.titleEn}
+        {lang === 'es' ? 'Alquileres Exclusivos en Marbella' : 'Exclusive Rentals in Marbella'}
       </h1>
-      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
-        {lang === 'es' ? rentalsPage.subtitleEs : rentalsPage.subtitleEn}
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
+        {lang === 'es'
+          ? 'Disfrute de una estancia inolvidable en las propiedades más codiciadas de la Costa del Sol con atención VIP.'
+          : 'Enjoy an unforgettable stay in the most sought-after properties on the Costa del Sol with VIP attention.'}
       </p>
       <div class="mt-10 flex flex-wrap justify-center gap-4">
         <a
-          href="#solicitud-alquiler"
+          href="#coleccion-alquiler"
           class="btn-tactile inline-flex min-h-[48px] items-center rounded-lg bg-gold px-6 text-sm font-bold text-navy-950 hover:bg-gold-hover"
         >
-          {lang === 'es' ? 'Solicitar Disponibilidad' : 'Request Availability'}
+          {lang === 'es' ? 'Ver Propiedades' : 'View Properties'}
         </a>
         <a
-          href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
-            lang === 'es'
-              ? 'Hola Bobis Marbella, me gustaría consultar disponibilidad de alquiler en Marbella.'
-              : 'Hello Bobis Marbella, I would like to inquire about rental availability in Marbella.'
-          )}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-tactile inline-flex min-h-[48px] items-center rounded-lg border border-white/30 px-6 text-sm font-semibold text-white hover:border-gold hover:text-gold"
+          href="#solicitud-alquiler"
+          class="btn-tactile inline-flex min-h-[48px] items-center rounded-lg border border-white/35 px-6 text-sm font-semibold text-white hover:border-gold hover:text-gold"
         >
-          WhatsApp Directo
+          {lang === 'es' ? 'Formulario de Solicitud' : 'Request Form'}
         </a>
       </div>
     </div>
   </section>
 
-  <!-- 4 Pilares VIP -->
+  <!-- 2. BARRA DE 4 PILARES -->
   <section class="border-b border-ivory-200 bg-surface">
-    <div class="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+    <div class="mx-auto grid max-w-7xl gap-5 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
       {pillars.map((item) => (
-        <div class="rounded-xl border border-ivory-200 bg-ivory-50 p-5">
-          <h2 class="font-display text-lg font-semibold text-navy-900">{item.title}</h2>
-          <p class="mt-1.5 text-sm text-ink-muted">{item.desc}</p>
+        <div class="rounded-xl border border-ivory-200 bg-ivory-50 p-5 text-center">
+          <p class="font-display text-lg font-semibold text-navy-900">{item.title}</p>
+          <p class="mt-1 text-sm text-ink-muted">{item.desc}</p>
         </div>
       ))}
     </div>
   </section>
 
-  <!-- Servicios Concierge & Gestión -->
-  <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+  <!-- 3. NUESTRA COLECCIÓN CON 3 PESTAÑAS (2 Dormitorios / Esquina / 1 Dormitorio) -->
+  <section id="coleccion-alquiler" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-2xl text-center">
       <p class="text-xs font-semibold tracking-[0.22em] text-bronze uppercase">
-        {lang === 'es' ? 'Experiencia Bobis' : 'The Bobis Experience'}
+        {lang === 'es' ? 'Nuestra Colección' : 'Our Collection'}
       </p>
       <h2 class="mt-2 font-display text-3xl font-semibold text-navy-900 sm:text-4xl">
-        {lang === 'es' ? 'Servicios Inmobiliarios y Concierge' : 'Real Estate & Concierge Services'}
+        {lang === 'es' ? 'Propiedades Destacadas en Alquiler' : 'Featured Rental Properties'}
       </h2>
+      <p class="mt-3 text-base text-ink-muted">
+        {lang === 'es'
+          ? 'Nuestras viviendas cuidadosamente seleccionadas en las mejores ubicaciones de Marbella.'
+          : 'Our carefully selected residences in the finest locations of Marbella.'}
+      </p>
     </div>
 
-    <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {services.map((s) => (
-        <div class="rounded-2xl border border-ivory-200 bg-surface p-6 shadow-xs transition-colors hover:border-gold/60">
-          <div class="h-1 w-10 rounded-full bg-gold"></div>
-          <h3 class="mt-4 font-display text-lg font-semibold text-navy-900">{s.title}</h3>
-          <p class="mt-2 text-sm leading-relaxed text-ink-muted">{s.desc}</p>
-        </div>
-      ))}
+    <div class="mt-10">
+      <RentalsTabsGallery lang={lang} client:load />
     </div>
   </section>
 
-  <!-- Solicitud de alquiler -->
+  <!-- 4. SERVICIOS INMOBILIARIOS DESDE 1975 -->
+  <section class="border-y border-ivory-200 bg-ivory-100 py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <p class="text-xs font-semibold tracking-[0.22em] text-bronze uppercase">
+          {lang === 'es' ? 'Experiencia Bobis' : 'The Bobis Experience'}
+        </p>
+        <h2 class="mt-2 font-display text-3xl font-semibold text-navy-900 sm:text-4xl">
+          {lang === 'es' ? 'Servicios Inmobiliarios Desde 1975' : 'Real Estate Services Since 1975'}
+        </h2>
+        <p class="mt-3 text-base text-ink-muted">
+          {lang === 'es'
+            ? 'Nos ocupamos de absolutamente todo para que tu estancia en Marbella sea inigualable. ¡Recuerde, facilitamos su estancia atendiendo todas sus necesidades!'
+            : 'We take care of everything so your stay in Marbella is truly unforgettable.'}
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {services.map((s) => (
+          <div class="rounded-2xl border border-ivory-200 bg-surface p-6 shadow-xs transition-colors hover:border-gold/60">
+            <div class="h-1 w-10 rounded-full bg-gold"></div>
+            <h3 class="mt-4 font-display text-lg font-semibold text-navy-900">{s.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-muted">{s.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ATENCIÓN PERSONALIZADA — FORMULARIO DE ALQUILER -->
   <section id="solicitud-alquiler" class="bg-navy-900 py-20 text-white">
     <div class="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
       <div>
-        <p class="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
-          {lang === 'es' ? 'Atención Personalizada' : 'Bespoke Advisory'}
+        <p class="inline-block rounded-full border border-gold/50 bg-gold/10 px-3.5 py-1 text-xs font-semibold tracking-[0.2em] text-gold uppercase">
+          {lang === 'es' ? 'Atención Personalizada' : 'Personalised Attention'}
         </p>
-        <h2 class="mt-3 font-display text-3xl font-semibold sm:text-4xl">
-          {lang === 'es' ? 'Solicita tu Estancia o Gestión de Alquiler' : 'Request Your Stay or Rental Management'}
+        <h2 class="mt-4 font-display text-3xl font-semibold sm:text-4xl">
+          {lang === 'es' ? 'Solicita tu Reserva o Consulta de Alquiler' : 'Request Your Booking or Rental Inquiry'}
         </h2>
         <p class="mt-4 text-sm leading-relaxed text-white/80">
           {lang === 'es'
-            ? 'Indícanos fechas aproximadas, zona deseada o si eres propietario y deseas rentabilizar tu vivienda con nuestra gestión integral.'
-            : 'Tell us your preferred dates, location, or let us know if you are an owner interested in full rental management.'}
+            ? 'Cuéntanos qué fechas buscas o qué tipo de propiedad necesitas y te responderemos con opciones exclusivas.'
+            : 'Tell us your preferred dates or the type of property you need and we will reply with exclusive options.'}
         </p>
         <ul class="mt-8 space-y-3 text-sm text-white/85">
           <li><strong>{lang === 'es' ? 'Teléfono:' : 'Phone:'}</strong> {siteSettings.phoneOffice}</li>
           <li><strong>Email:</strong> {siteSettings.emailRentals || siteSettings.emailSales}</li>
           <li><strong>{lang === 'es' ? 'Oficina:' : 'Office:'}</strong> {siteSettings.address}</li>
         </ul>
+        <div class="mt-6">
+          <a
+            href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
+              lang === 'es'
+                ? 'Hola Bobis Marbella, me gustaría consultar disponibilidad de alquiler en primera línea de playa.'
+                : 'Hello Bobis Marbella, I would like to check beachfront rental availability.'
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-tactile inline-flex min-h-[46px] items-center rounded-lg border border-gold/60 px-5 text-sm font-semibold text-gold hover:bg-gold hover:text-navy-950"
+          >
+            WhatsApp Directo
+          </a>
+        </div>
       </div>
 
       <form
         action={`mailto:${siteSettings.emailRentals || siteSettings.emailSales}`}
         method="post"
         enctype="text/plain"
-        class="space-y-4 rounded-2xl border border-gold/30 bg-navy-950/80 p-6 sm:p-8"
+        class="space-y-4 rounded-2xl border border-gold/30 bg-navy-950/85 p-6 sm:p-8"
       >
+        <h3 class="font-display text-xl font-semibold text-gold">
+          {lang === 'es' ? 'Formulario de Alquiler' : 'Rental Inquiry Form'}
+        </h3>
         <div class="grid gap-4 sm:grid-cols-2">
           <label class="flex flex-col gap-1.5 text-xs">
             <span class="font-semibold tracking-wider text-gold uppercase">
-              {lang === 'es' ? 'Nombre completo *' : 'Full name *'}
+              {lang === 'es' ? 'Nombre Completo *' : 'Full Name *'}
             </span>
-            <input
-              type="text"
-              name="nombre"
-              required
-              class="min-h-[44px] rounded-lg border border-white/15 bg-navy-900 px-3 text-sm text-white"
-            />
+            <input type="text" name="nombre" required class="min-h-[44px] rounded-lg border border-white/15 bg-navy-900 px-3 text-sm text-white" />
           </label>
           <label class="flex flex-col gap-1.5 text-xs">
             <span class="font-semibold tracking-wider text-gold uppercase">
               {lang === 'es' ? 'Teléfono / WhatsApp *' : 'Phone / WhatsApp *'}
             </span>
-            <input
-              type="tel"
-              name="telefono"
-              required
-              class="min-h-[44px] rounded-lg border border-white/15 bg-navy-900 px-3 text-sm text-white"
-            />
+            <input type="tel" name="telefono" required class="min-h-[44px] rounded-lg border border-white/15 bg-navy-900 px-3 text-sm text-white" />
           </label>
         </div>
         <label class="flex flex-col gap-1.5 text-xs">
           <span class="font-semibold tracking-wider text-gold uppercase">
-            {lang === 'es' ? 'Correo electrónico *' : 'Email *'}
+            {lang === 'es' ? 'Correo Electrónico *' : 'Email *'}
           </span>
-          <input
-            type="email"
-            name="email"
-            required
-            class="min-h-[44px] rounded-lg border border-white/15 bg-navy-900 px-3 text-sm text-white"
-          />
+          <input type="email" name="email" required class="min-h-[44px] rounded-lg border border-white/15 bg-navy-900 px-3 text-sm text-white" />
         </label>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="flex flex-col gap-1.5 text-xs">
+            <span class="font-semibold tracking-wider text-gold uppercase">
+              {lang === 'es' ? 'Fecha de Entrada' : 'Check-in Date'}
+            </span>
+            <input type="date" name="entrada" class="min-h-[44px] rounded-lg border border-white/15 bg-navy-900 px-3 text-sm text-white" />
+          </label>
+          <label class="flex flex-col gap-1.5 text-xs">
+            <span class="font-semibold tracking-wider text-gold uppercase">
+              {lang === 'es' ? 'Fecha de Salida' : 'Check-out Date'}
+            </span>
+            <input type="date" name="salida" class="min-h-[44px] rounded-lg border border-white/15 bg-navy-900 px-3 text-sm text-white" />
+          </label>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="flex flex-col gap-1.5 text-xs">
+            <span class="font-semibold tracking-wider text-gold uppercase">
+              {lang === 'es' ? 'Tipología' : 'Unit Type'}
+            </span>
+            <select name="tipologia" class="min-h-[44px] rounded-lg border border-white/15 bg-navy-900 px-3 text-sm text-white">
+              <option value="2-dormitorios">{lang === 'es' ? '2 Dormitorios' : '2 Bedrooms'}</option>
+              <option value="esquina">{lang === 'es' ? 'Esquina' : 'Corner Unit'}</option>
+              <option value="1-dormitorio">{lang === 'es' ? '1 Dormitorio' : '1 Bedroom'}</option>
+              <option value="propietario">{lang === 'es' ? 'Quiero alquilar mi propiedad' : 'I want to rent out my property'}</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1.5 text-xs">
+            <span class="font-semibold tracking-wider text-gold uppercase">
+              {lang === 'es' ? 'Huéspedes' : 'Guests'}
+            </span>
+            <select name="huespedes" class="min-h-[44px] rounded-lg border border-white/15 bg-navy-900 px-3 text-sm text-white">
+              <option value="1-2">1 - 2</option>
+              <option value="3-4">3 - 4</option>
+              <option value="5+">5+</option>
+            </select>
+          </label>
+        </div>
         <label class="flex flex-col gap-1.5 text-xs">
           <span class="font-semibold tracking-wider text-gold uppercase">
-            {lang === 'es' ? 'Fechas, zona o detalles' : 'Dates, area, or preferences'}
+            {lang === 'es' ? 'Mensaje / Preferencias' : 'Message / Preferences'}
           </span>
-          <textarea
-            name="mensaje"
-            rows={4}
-            class="rounded-lg border border-white/15 bg-navy-900 p-3 text-sm text-white"
-          ></textarea>
+          <textarea name="mensaje" rows={3} class="rounded-lg border border-white/15 bg-navy-900 p-3 text-sm text-white"></textarea>
         </label>
         <button
           type="submit"
           class="btn-tactile min-h-[48px] w-full cursor-pointer rounded-lg bg-gold px-6 text-sm font-bold text-navy-950 hover:bg-gold-hover"
         >
-          {lang === 'es' ? 'Enviar solicitud de alquiler' : 'Send rental inquiry'}
+          {lang === 'es' ? 'Enviar Solicitud de Reserva' : 'Send Rental Request'}
         </button>
       </form>
     </div>

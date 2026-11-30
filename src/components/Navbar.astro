@@ -1,5 +1,6 @@
 ---
 import siteSettings from '../content/singletons/site-settings.json';
+import FavoritesNavBadge from './islands/FavoritesNavBadge';
 import { getAlternatePath, type Lang } from '../lib/i18n';
 
 interface Props {
@@ -15,11 +16,13 @@ const navItems =
   lang === 'es'
     ? [
         { label: 'Propiedades en Venta', href: '/propiedades' },
+        { label: 'Vender tu casa', href: '/quieres-vender-tu-casa-en-marbella' },
         { label: 'Alquileres', href: '/alquileres' },
         { label: 'Contacto', href: '/contacto' },
       ]
     : [
         { label: 'Properties for Sale', href: '/en/properties' },
+        { label: 'Sell Your Home', href: '/en/sell-your-property' },
         { label: 'Rentals', href: '/en/rentals' },
         { label: 'Contact', href: '/en/contact' },
       ];
@@ -55,7 +58,8 @@ const cleanCurrent = currentPath === '/' ? '/' : currentPath.replace(/\/$/, '');
       })}
     </nav>
 
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2.5">
+      <FavoritesNavBadge lang={lang} client:load />
       <a
         href={altPath}
         aria-label={lang === 'es' ? 'Switch to English' : 'Cambiar a Español'}

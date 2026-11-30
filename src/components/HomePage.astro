@@ -23,7 +23,6 @@ const faqs = (await getCollection('faqs', ({ data }) => data.section === 'sales'
 
 const propsHref = lang === 'es' ? '/propiedades' : '/en/properties';
 const rentalsHref = lang === 'es' ? '/alquileres' : '/en/rentals';
-const contactHref = lang === 'es' ? '/contacto' : '/en/contact';
 const canonicalPath = lang === 'es' ? '/' : '/en';
 
 const schemas = [
@@ -334,10 +333,10 @@ const schemas = [
         </div>
         <div class="mt-8">
           <a
-            href={contactHref}
+            href={lang === 'es' ? '/quieres-vender-tu-casa-en-marbella' : '/en/sell-your-property'}
             class="btn-tactile inline-flex min-h-[48px] items-center rounded-lg bg-navy-900 px-6 text-sm font-semibold text-white hover:bg-navy-800"
           >
-            {lang === 'es' ? 'Solicitar valoración confidencial' : 'Request confidential valuation'}
+            {lang === 'es' ? 'Solicitar valoración gratuita' : 'Request free valuation'}
           </a>
         </div>
       </div>

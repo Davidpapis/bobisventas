@@ -1,8 +1,8 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PropertiesExplorer from './islands/PropertiesExplorer';
 import { getZoneCounts, sortFeaturedProperties, toPropertyCard } from '../lib/properties';
+import { getActiveProperties } from '../lib/properties-store';
 import type { Lang } from '../lib/i18n';
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const allProps = await getCollection('properties', ({ data }) => data.isActive);
+const allProps = await getActiveProperties();
 const cards = sortFeaturedProperties(allProps).map((p) => toPropertyCard(p, lang));
 const zones = getZoneCounts(allProps).map((z) => z.zone);
 const canonicalPath = lang === 'es' ? '/propiedades' : '/en/properties';

@@ -1,5 +1,8 @@
 ---
 import PropertiesPage from '../../../components/PropertiesPage.astro';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=300');
 ---
 
 <PropertiesPage lang="en" />

@@ -1,20 +1,20 @@
 ---
-import { getCollection } from 'astro:content';
 import WindowCardToolbar from '../../components/islands/WindowCardToolbar';
 import siteSettings from '../../content/singletons/site-settings.json';
 import { formatPriceEur } from '../../lib/i18n';
 import { getPropertyTypeLabel } from '../../lib/properties';
+import { getPropertyBySlug } from '../../lib/properties-store';
 import '../../styles/global.css';
 
-export async function getStaticPaths() {
-  const properties = await getCollection('properties', ({ data }) => data.isActive);
-  return properties.map((property) => ({
-    params: { slug: property.data.slug },
-    props: { property },
-  }));
+export const prerender = false;
+
+const slug = Astro.params.slug || '';
+const property = await getPropertyBySlug(slug);
+
+if (!property) {
+  return new Response(null, { status: 404, statusText: 'Propiedad no encontrada' });
 }
 
-const { property } = Astro.props;
 const d = property.data;
 const title = d.contentEs.title;
 const summary = d.contentEs.summary || d.contentEs.description.slice(0, 320);

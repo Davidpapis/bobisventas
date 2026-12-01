@@ -1,9 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FavoritesView from './islands/FavoritesView';
 import siteSettings from '../content/singletons/site-settings.json';
 import { sortFeaturedProperties, toPropertyCard } from '../lib/properties';
+import { getActiveProperties } from '../lib/properties-store';
 import type { Lang } from '../lib/i18n';
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const allProps = await getCollection('properties', ({ data }) => data.isActive);
+const allProps = await getActiveProperties();
 const cards = sortFeaturedProperties(allProps).map((p) => toPropertyCard(p, lang));
 const canonicalPath = lang === 'es' ? '/favoritos' : '/en/favorites';
 ---

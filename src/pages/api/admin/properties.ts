@@ -6,6 +6,15 @@ import {
   upsertOwnerRecord,
   verifySessionToken,
 } from '../../../lib/owners-store';
+import {
+  createPropertyWithOwnerInSupabase,
+  deletePropertyInSupabase,
+  getPropertyBySlug,
+  isSupabasePropertiesEnabled,
+  removePropertyPhotosFromSupabase,
+  updatePropertyInSupabase,
+  uploadPropertyPhotoToSupabase,
+} from '../../../lib/properties-store';
 
 export const prerender = false;
 
@@ -29,10 +38,12 @@ function slugify(input: string): string {
     .slice(0, 80);
 }
 
-// POST: Dar de alta una nueva propiedad personal + subir fotos + guardar propietario privado por separado
+// POST: Dar de alta una nueva propiedad personal + subir fotos + guardar propietario privado atómicamente
 export const POST: APIRoute = async ({ cookies, request }) => {
   const token = cookies.get(SESSION_COOKIE_NAME)?.value;
   if (!verifySessionToken(token)) return unauthorized();
+
+  const uploadedStoragePaths: string[] = [];
 
   try {
     const formData = await request.formData();
@@ -75,15 +86,119 @@ export const POST: APIRoute = async ({ cookies, request }) => {
 
     let slug = slugify(`${refCode}-${titleEs}`);
     if (!slug) slug = slugify(refCode) || `prop-${Date.now()}`;
+
+    const ownerName = String(formData.get('ownerName') || '').trim();
+    const ownerPhone = String(formData.get('ownerPhone') || '').trim();
+    const ownerEmail = String(formData.get('ownerEmail') || '').trim();
+    const commission = String(formData.get('commission') || '').trim();
+    const keysLocation = String(formData.get('keysLocation') || '').trim();
+    const privateNote = String(formData.get('privateNote') || '').trim();
+    const privateAlbumUrl = String(formData.get('privateAlbumUrl') || '').trim();
+
+    const hasOwnerData = Boolean(
+      ownerName || ownerPhone || ownerEmail || commission || keysLocation || privateNote || privateAlbumUrl
+    );
+
+    const uploadedFiles = formData.getAll('photos');
+    const gallery: string[] = [];
+
+    if (isSupabasePropertiesEnabled()) {
+      // Evitar colisión de slug en Supabase
+      const existing = await getPropertyBySlug(slug);
+      if (existing) {
+        slug = `${slug}-${Date.now().toString().slice(-4)}`;
+      }
+
+      // 1. Subir fotos al bucket property-images de Supabase Storage
+      let imgIdx = 1;
+      for (const item of uploadedFiles) {
+        if (item instanceof File && item.size > 0) {
+          const lowerName = item.name.toLowerCase();
+          const isPng = lowerName.endsWith('.png') || item.type === 'image/png';
+          const isWebp = lowerName.endsWith('.webp') || item.type === 'image/webp';
+          const ext = isPng ? '.png' : isWebp ? '.webp' : '.jpg';
+          const contentType = isPng ? 'image/png' : isWebp ? 'image/webp' : 'image/jpeg';
+          const filename = `${String(imgIdx).padStart(2, '0')}${ext}`;
+          const buf = Buffer.from(await item.arrayBuffer());
+          const uploaded = await uploadPropertyPhotoToSupabase(slug, filename, buf, contentType);
+          uploadedStoragePaths.push(uploaded.storagePath);
+          gallery.push(uploaded.publicUrl);
+          imgIdx++;
+        }
+      }
+
+      // 2. Transacción atómica en PostgreSQL: crea propiedad + propietario (con FK) en una sola RPC
+      await createPropertyWithOwnerInSupabase(
+        {
+          slug,
+          ref_code: refCode,
+          source: 'personal',
+          sort_order: sortOrder,
+          is_active: true,
+          featured,
+          status: 'available',
+          price_eur: priceEur,
+          property_type: propertyType,
+          zone,
+          bedrooms,
+          bathrooms,
+          built_sqm: builtSqm,
+          terrace_sqm: 0,
+          plot_sqm: 0,
+          sea_view: seaView,
+          beachfront,
+          has_pool: hasPool,
+          has_garage: hasGarage,
+          orientation: '',
+          energy_rating: '',
+          location_address: `${zone}, Marbella, Málaga`,
+          location_lat: 36.50798,
+          location_lng: -4.89563,
+          title_es: titleEs.slice(0, 140),
+          summary_es: summaryEs.slice(0, 255),
+          description_es: descriptionEs || summaryEs,
+          features_es: features,
+          title_en: titleEn.slice(0, 140),
+          summary_en: summaryEs.slice(0, 255),
+          description_en: descriptionEs || summaryEs,
+          features_en: features,
+          cover_image: gallery[0] || '',
+          gallery,
+          legacy_wp_url: '',
+        },
+        hasOwnerData
+          ? {
+              owner_name: ownerName,
+              owner_phone: ownerPhone,
+              owner_email: ownerEmail,
+              owner_address: '',
+              commission,
+              keys_location: keysLocation,
+              private_note: privateNote,
+              private_album_url: privateAlbumUrl,
+            }
+          : null
+      );
+
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          storage: 'supabase',
+          slug,
+          refCode,
+          photosSaved: gallery.length,
+          href: `/propiedades/${slug}`,
+        }),
+        { status: 201, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    // Fallback local si no hay variables de Supabase configuradas
     if (fs.existsSync(path.join(PROPS_DIR, `${slug}.json`))) {
       slug = `${slug}-${Date.now().toString().slice(-4)}`;
     }
 
-    // Guardar fotos subidas en public/images/properties/<slug>/
-    const uploadedFiles = formData.getAll('photos');
-    const gallery: string[] = [];
     const propImgDir = path.join(IMG_ROOT, slug);
-
     let imgIdx = 1;
     for (const item of uploadedFiles) {
       if (item instanceof File && item.size > 0) {
@@ -152,16 +267,7 @@ export const POST: APIRoute = async ({ cookies, request }) => {
       'utf8'
     );
 
-    // Guardar datos privados del propietario POR SEPARADO (nunca en el JSON público)
-    const ownerName = String(formData.get('ownerName') || '').trim();
-    const ownerPhone = String(formData.get('ownerPhone') || '').trim();
-    const ownerEmail = String(formData.get('ownerEmail') || '').trim();
-    const commission = String(formData.get('commission') || '').trim();
-    const keysLocation = String(formData.get('keysLocation') || '').trim();
-    const privateNote = String(formData.get('privateNote') || '').trim();
-    const privateAlbumUrl = String(formData.get('privateAlbumUrl') || '').trim();
-
-    if (ownerName || ownerPhone || ownerEmail || commission || keysLocation || privateNote || privateAlbumUrl) {
+    if (hasOwnerData) {
       await upsertOwnerRecord({
         propertySlug: slug,
         refCode,
@@ -180,6 +286,7 @@ export const POST: APIRoute = async ({ cookies, request }) => {
     return new Response(
       JSON.stringify({
         ok: true,
+        storage: 'local',
         slug,
         refCode,
         photosSaved: gallery.length,
@@ -188,6 +295,10 @@ export const POST: APIRoute = async ({ cookies, request }) => {
       { status: 201, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
     );
   } catch (err) {
+    // Limpieza de fotos subidas si falló el guardado en BD (evitar archivos huérfanos)
+    if (uploadedStoragePaths.length > 0) {
+      await removePropertyPhotosFromSupabase(uploadedStoragePaths);
+    }
     return new Response(
       JSON.stringify({
         ok: false,
@@ -198,7 +309,7 @@ export const POST: APIRoute = async ({ cookies, request }) => {
   }
 };
 
-// PATCH: Actualizar orden de aparición (sortOrder), estado comercial o visibilidad de una o varias propiedades
+// PATCH: Actualizar orden de aparición (sortOrder), estado comercial, precio o visibilidad
 export const PATCH: APIRoute = async ({ cookies, request }) => {
   const token = cookies.get(SESSION_COOKIE_NAME)?.value;
   if (!verifySessionToken(token)) return unauthorized();
@@ -211,6 +322,7 @@ export const PATCH: APIRoute = async ({ cookies, request }) => {
         status?: 'available' | 'reserved' | 'sold';
         isActive?: boolean;
         featured?: boolean;
+        priceEur?: number;
       }>;
     };
 
@@ -223,6 +335,37 @@ export const PATCH: APIRoute = async ({ cookies, request }) => {
     }
 
     let updatedCount = 0;
+
+    if (isSupabasePropertiesEnabled()) {
+      for (const u of updates) {
+        const patch: Parameters<typeof updatePropertyInSupabase>[1] = {};
+        if (typeof u.sortOrder === 'number' && Number.isFinite(u.sortOrder)) {
+          patch.sort_order = Math.round(u.sortOrder);
+        }
+        if (u.status && ['available', 'reserved', 'sold'].includes(u.status)) {
+          patch.status = u.status;
+        }
+        if (typeof u.isActive === 'boolean') {
+          patch.is_active = u.isActive;
+        }
+        if (typeof u.featured === 'boolean') {
+          patch.featured = u.featured;
+        }
+        if (typeof u.priceEur === 'number' && Number.isFinite(u.priceEur) && u.priceEur >= 0) {
+          patch.price_eur = Math.round(u.priceEur);
+        }
+        if (Object.keys(patch).length === 0) continue;
+
+        const updated = await updatePropertyInSupabase(u.slug, patch);
+        if (updated) updatedCount++;
+      }
+
+      return new Response(JSON.stringify({ ok: true, storage: 'supabase', updatedCount }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      });
+    }
+
     for (const u of updates) {
       const safeSlug = path.basename(u.slug);
       const filePath = path.join(PROPS_DIR, `${safeSlug}.json`);
@@ -241,11 +384,14 @@ export const PATCH: APIRoute = async ({ cookies, request }) => {
       if (typeof u.featured === 'boolean') {
         current.featured = u.featured;
       }
+      if (typeof u.priceEur === 'number' && Number.isFinite(u.priceEur) && u.priceEur >= 0) {
+        current.priceEur = Math.round(u.priceEur);
+      }
       fs.writeFileSync(filePath, JSON.stringify(current, null, 2) + '\n', 'utf8');
       updatedCount++;
     }
 
-    return new Response(JSON.stringify({ ok: true, updatedCount }), {
+    return new Response(JSON.stringify({ ok: true, storage: 'local', updatedCount }), {
       status: 200,
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     });
@@ -254,6 +400,52 @@ export const PATCH: APIRoute = async ({ cookies, request }) => {
       JSON.stringify({
         ok: false,
         error: err instanceof Error ? err.message : 'Error al actualizar orden',
+      }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } }
+    );
+  }
+};
+
+// DELETE: Eliminar propiedad (en Supabase aplica ON DELETE CASCADE sobre property_owners)
+export const DELETE: APIRoute = async ({ cookies, url }) => {
+  const token = cookies.get(SESSION_COOKIE_NAME)?.value;
+  if (!verifySessionToken(token)) return unauthorized();
+
+  const slug = (url.searchParams.get('slug') || '').trim();
+  if (!slug) {
+    return new Response(JSON.stringify({ ok: false, error: 'Falta parámetro slug' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  try {
+    if (isSupabasePropertiesEnabled()) {
+      const deleted = await deletePropertyInSupabase(slug);
+      return new Response(JSON.stringify({ ok: true, deleted }), {
+        status: deleted ? 200 : 404,
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      });
+    }
+
+    const safeSlug = path.basename(slug);
+    const filePath = path.join(PROPS_DIR, `${safeSlug}.json`);
+    if (!fs.existsSync(filePath)) {
+      return new Response(JSON.stringify({ ok: false, error: 'Propiedad no encontrada' }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    fs.unlinkSync(filePath);
+    return new Response(JSON.stringify({ ok: true, deleted: true }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    });
+  } catch (err) {
+    return new Response(
+      JSON.stringify({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Error al eliminar la propiedad',
       }),
       { status: 500, headers: { 'Content-Type': 'application/json' } }
     );

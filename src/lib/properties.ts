@@ -2,7 +2,10 @@ import type { CollectionEntry } from 'astro:content';
 import siteSettings from '../content/singletons/site-settings.json';
 import { formatPriceEur, type Lang } from './i18n';
 
-export type PropertyEntry = CollectionEntry<'properties'>;
+export interface PropertyEntry {
+  id: string;
+  data: CollectionEntry<'properties'>['data'];
+}
 export type PropertyType = PropertyEntry['data']['propertyType'];
 
 const TYPE_LABELS: Record<PropertyType, { es: string; en: string }> = {

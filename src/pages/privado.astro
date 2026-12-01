@@ -1,11 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import OwnersDashboard, { type PropertySummaryRow } from '../components/islands/OwnersDashboard';
 import { formatPriceEur } from '../lib/i18n';
 import { sortFeaturedProperties } from '../lib/properties';
+import { getActiveProperties } from '../lib/properties-store';
 
-const allProps = sortFeaturedProperties(await getCollection('properties', ({ data }) => data.isActive));
+export const prerender = false;
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const allProps = sortFeaturedProperties(await getActiveProperties());
 const rows: PropertySummaryRow[] = allProps.map((p, idx) => ({
   slug: p.data.slug,
   refCode: p.data.refCode,

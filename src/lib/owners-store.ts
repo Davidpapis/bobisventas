@@ -203,6 +203,22 @@ export async function upsertOwnerRecord(input: OwnerRecord): Promise<OwnerRecord
 
   const sb = getSupabaseConfig();
   if (sb) {
+    // Resolver property_id real para mantener integridad referencial (FK -> public.properties.id)
+    let propertyId: string | null = null;
+    const lookupRes = await fetch(
+      `${sb.url}/rest/v1/properties?slug=eq.${encodeURIComponent(saved.propertySlug)}&select=id&limit=1`,
+      {
+        headers: {
+          apikey: sb.serviceKey,
+          Authorization: `Bearer ${sb.serviceKey}`,
+        },
+      }
+    );
+    if (lookupRes.ok) {
+      const found = (await lookupRes.json()) as Array<{ id: string }>;
+      propertyId = found[0]?.id ?? null;
+    }
+
     const res = await fetch(`${sb.url}/rest/v1/property_owners?on_conflict=property_slug`, {
       method: 'POST',
       headers: {
@@ -212,6 +228,7 @@ export async function upsertOwnerRecord(input: OwnerRecord): Promise<OwnerRecord
         Prefer: 'resolution=merge-duplicates,return=representation',
       },
       body: JSON.stringify({
+        property_id: propertyId,
         property_slug: saved.propertySlug,
         ref_code: saved.refCode,
         property_title: saved.propertyTitle,

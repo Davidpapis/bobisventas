@@ -187,6 +187,52 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
     }
   }
 
+  async function optimizeImageForUpload(file: File): Promise<File> {
+    if (!file.type.startsWith('image/')) return file;
+    const maxEdge = 1600;
+    try {
+      const objectUrl = URL.createObjectURL(file);
+      try {
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error('No se pudo leer la imagen'));
+          el.src = objectUrl;
+        });
+        const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+        const width = Math.max(1, Math.round(img.naturalWidth * scale));
+        const height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return file;
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const webpBlob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob((b) => resolve(b), 'image/webp', 0.82)
+        );
+        if (webpBlob && webpBlob.type === 'image/webp' && webpBlob.size > 0) {
+          const baseName = file.name.replace(/\.[^.]+$/, '') || 'foto';
+          return new File([webpBlob], `${baseName}.webp`, { type: 'image/webp' });
+        }
+
+        const jpgBlob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.82)
+        );
+        if (jpgBlob && jpgBlob.size > 0) {
+          const baseName = file.name.replace(/\.[^.]+$/, '') || 'foto';
+          return new File([jpgBlob], `${baseName}.jpg`, { type: 'image/jpeg' });
+        }
+        return file;
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    } catch {
+      return file;
+    }
+  }
+
   async function handleCreateProperty(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setCreating(true);
@@ -199,6 +245,16 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
       for (const flag of ['beachfront', 'seaView', 'hasPool', 'hasGarage', 'featured']) {
         const input = formEl.elements.namedItem(flag) as HTMLInputElement | null;
         fd.set(flag, input?.checked ? 'true' : 'false');
+      }
+
+      // Optimizar imágenes en el navegador (máx. 1600px, WebP/JPEG 82%) antes de subir a Supabase Storage
+      const rawPhotos = fd.getAll('photos').filter((item): item is File => item instanceof File && item.size > 0);
+      if (rawPhotos.length > 0) {
+        fd.delete('photos');
+        for (const photo of rawPhotos) {
+          const optimized = await optimizeImageForUpload(photo);
+          fd.append('photos', optimized);
+        }
       }
 
       const res = await fetch('/api/admin/properties', {

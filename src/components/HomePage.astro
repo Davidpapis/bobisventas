@@ -6,6 +6,7 @@ import HeroReelBobis from './islands/HeroReelBobis';
 import home from '../content/singletons/home.json';
 import siteSettings from '../content/singletons/site-settings.json';
 import { getZoneCounts, sortFeaturedProperties, toPropertyCard } from '../lib/properties';
+import { getActiveProperties } from '../lib/properties-store';
 import type { Lang } from '../lib/i18n';
 
 interface Props {
@@ -13,7 +14,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const allProps = await getCollection('properties', ({ data }) => data.isActive);
+const allProps = await getActiveProperties();
 const sorted = sortFeaturedProperties(allProps);
 const featuredCards = sorted.slice(0, 6).map((p) => toPropertyCard(p, lang));
 const zones = getZoneCounts(allProps).slice(0, 6);

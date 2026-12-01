@@ -1,16 +1,17 @@
 ---
-import { getCollection } from 'astro:content';
 import PropertyDetailPage from '../../../components/PropertyDetailPage.astro';
+import { getPropertyBySlug } from '../../../lib/properties-store';
 
-export async function getStaticPaths() {
-  const properties = await getCollection('properties', ({ data }) => data.isActive);
-  return properties.map((property) => ({
-    params: { slug: property.data.slug },
-    props: { property },
-  }));
+export const prerender = false;
+
+const slug = Astro.params.slug || '';
+const property = await getPropertyBySlug(slug);
+
+if (!property) {
+  return new Response(null, { status: 404, statusText: 'Property not found' });
 }
 
-const { property } = Astro.props;
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=300');
 ---
 
 <PropertyDetailPage property={property} lang="en" />

@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PropertyCard from './PropertyCard.astro';
 import PropertyGallery from './islands/PropertyGallery';
@@ -14,6 +13,7 @@ import {
   toPropertyCard,
   type PropertyEntry,
 } from '../lib/properties';
+import { getActiveProperties } from '../lib/properties-store';
 
 interface Props {
   property: PropertyEntry;
@@ -37,7 +37,7 @@ const paragraphs = localized.description
   .filter(Boolean);
 
 // Propiedades similares sugeridas (misma zona / tipología / dormitorios)
-const allActive = await getCollection('properties', ({ data }) => data.isActive && data.slug !== d.slug);
+const allActive = (await getActiveProperties()).filter((item) => item.data.slug !== d.slug);
 const suggested = allActive
   .map((item) => {
     let score = 0;

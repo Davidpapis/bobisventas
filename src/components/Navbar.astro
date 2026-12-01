@@ -13,7 +13,7 @@ interface Props {
 const { lang, currentPath, transparent = false } = Astro.props;
 const esHref = getAlternatePath(currentPath, 'es');
 const enHref = getAlternatePath(currentPath, 'en');
-const waDigits = siteSettings.whatsappNumber.replace(/[^\d]/g, '') || '34952775793';
+const waDigits = siteSettings.whatsappNumber.replace(/[^\d]/g, '') || '34690379222';
 
 const navItems =
   lang === 'es'
@@ -56,7 +56,13 @@ const cleanCurrent = currentPath === '/' ? '/' : currentPath.replace(/\/$/, '');
       </a>
 
       <a
-        href={`mailto:${siteSettings.emailSales}`}
+        href={`mailto:${siteSettings.emailSales}?subject=${encodeURIComponent(
+          lang === 'es' ? 'Consulta sobre propiedades en Marbella' : 'Inquiry about properties in Marbella'
+        )}&body=${encodeURIComponent(
+          lang === 'es'
+            ? 'Hola Inmobiliaria F. Bobis, estoy interesado en recibir información sobre vuestras propiedades en Marbella.'
+            : 'Hello Inmobiliaria F. Bobis, I am interested in receiving information about your properties in Marbella.'
+        )}`}
         class="btn-tactile hidden items-center gap-1.5 rounded-full bg-white/10 px-3 py-0.5 font-medium text-white hover:bg-white/20 md:inline-flex"
       >
         <svg class="h-3.5 w-3.5 text-gold-light" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -66,7 +72,11 @@ const cleanCurrent = currentPath === '/' ? '/' : currentPath.replace(/\/$/, '');
       </a>
 
       <a
-        href={`https://wa.me/${waDigits}`}
+        href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
+          lang === 'es'
+            ? 'Hola Inmobiliaria F. Bobis, estoy interesado en recibir información sobre vuestras propiedades en Marbella.'
+            : 'Hello Inmobiliaria F. Bobis, I am interested in receiving information about your properties in Marbella.'
+        )}`}
         target="_blank"
         rel="noopener noreferrer"
         class="btn-tactile inline-flex items-center gap-1.5 rounded-full bg-golf px-3 py-0.5 font-semibold text-white hover:opacity-95"

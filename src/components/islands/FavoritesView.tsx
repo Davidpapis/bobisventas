@@ -34,7 +34,7 @@ export default function FavoritesView({ properties, whatsappNumber, lang }: Prop
   }, [properties, slugs]);
 
   const shortlistWhatsAppUrl = useMemo(() => {
-    const digits = whatsappNumber.replace(/[^\d]/g, '') || '34952775793';
+    const digits = whatsappNumber.replace(/[^\d]/g, '') || '34690379222';
     const lines = savedProperties.map((p) => `• ${p.refCode} — ${p.title} (${p.priceFormatted})`);
     const intro =
       lang === 'es'

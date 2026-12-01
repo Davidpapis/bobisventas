@@ -11,7 +11,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const canonicalPath = lang === 'es' ? '/contacto' : '/en/contact';
-const waDigits = siteSettings.whatsappNumber.replace(/[^\d]/g, '') || '34952775793';
+const waDigits = siteSettings.whatsappNumber.replace(/[^\d]/g, '') || '34690379222';
 ---
 
 <BaseLayout
@@ -74,7 +74,11 @@ const waDigits = siteSettings.whatsappNumber.replace(/[^\d]/g, '') || '349527757
             </a>
           </p>
           <a
-            href={`https://wa.me/${waDigits}`}
+            href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
+              lang === 'es'
+                ? 'Hola Inmobiliaria F. Bobis, estoy interesado en recibir información sobre propiedades en Marbella.'
+                : 'Hello Inmobiliaria F. Bobis, I am interested in receiving information about properties in Marbella.'
+            )}`}
             target="_blank"
             rel="noopener noreferrer"
             class="btn-tactile mt-3 inline-flex min-h-[40px] items-center rounded-lg bg-golf px-4 text-xs font-semibold text-white hover:opacity-95"

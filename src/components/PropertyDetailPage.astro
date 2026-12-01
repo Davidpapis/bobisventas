@@ -8,6 +8,7 @@ import FavoriteButton from './islands/FavoriteButton';
 import siteSettings from '../content/singletons/site-settings.json';
 import { formatPriceEur, type Lang } from '../lib/i18n';
 import {
+  getMailtoPropertyUrl,
   getPropertyTypeLabel,
   getWhatsAppPropertyUrl,
   toPropertyCard,
@@ -26,7 +27,8 @@ const listHref = lang === 'es' ? '/propiedades' : '/en/properties';
 const canonicalPath = lang === 'es' ? `/propiedades/${d.slug}` : `/en/properties/${d.slug}`;
 const priceFormatted = formatPriceEur(d.priceEur, lang);
 const typeLabel = getPropertyTypeLabel(d.propertyType, lang);
-const whatsappUrl = getWhatsAppPropertyUrl(d.refCode, localized.title, lang);
+const whatsappUrl = getWhatsAppPropertyUrl(d.propertyType, d.refCode, localized.title, d.zone, lang);
+const mailtoUrl = getMailtoPropertyUrl(d.propertyType, d.refCode, localized.title, d.zone, lang);
 
 const images = d.gallery.length > 0 ? d.gallery : d.coverImage ? [d.coverImage] : [];
 const paragraphs = localized.description
@@ -250,7 +252,7 @@ const schemas = [
               {lang === 'es' ? `Llamar ${siteSettings.phoneOffice}` : `Call ${siteSettings.phoneOffice}`}
             </a>
             <a
-              href={`mailto:${siteSettings.emailSales}?subject=${encodeURIComponent(`Consulta ${d.refCode} - ${localized.title}`)}`}
+              href={mailtoUrl}
               class="btn-tactile flex min-h-[48px] w-full items-center justify-center rounded-lg border border-ivory-300 bg-ivory-50 px-5 text-sm font-medium text-navy-900 hover:border-gold"
             >
               {siteSettings.emailSales}

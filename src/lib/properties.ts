@@ -33,13 +33,65 @@ export function getPropertyHref(slug: string, lang: Lang): string {
   return lang === 'es' ? `/propiedades/${slug}` : `/en/properties/${slug}`;
 }
 
-export function getWhatsAppPropertyUrl(refCode: string, title: string, lang: Lang): string {
-  const digits = siteSettings.whatsappNumber.replace(/[^\d]/g, '') || '34952775793';
-  const text =
-    lang === 'es'
-      ? `Hola Bobis Marbella, me interesa recibir más información sobre la propiedad ${refCode}: ${title}`
-      : `Hello Bobis Marbella, I would like more information about property ${refCode}: ${title}`;
+function getTypeWithArticleEs(type: PropertyType): string {
+  switch (type) {
+    case 'villa':
+      return 'la villa';
+    case 'townhouse':
+      return 'la casa adosada';
+    case 'penthouse':
+      return 'el ático';
+    case 'duplex':
+      return 'el dúplex';
+    case 'studio':
+      return 'el estudio';
+    case 'commercial':
+      return 'el local comercial';
+    default:
+      return 'el apartamento';
+  }
+}
+
+export function buildPropertyInquiryMessage(
+  propertyType: PropertyType,
+  refCode: string,
+  title: string,
+  zone: string,
+  lang: Lang
+): string {
+  if (lang === 'es') {
+    const typePhrase = getTypeWithArticleEs(propertyType);
+    return `Hola Inmobiliaria F. Bobis, estoy interesado en recibir información sobre ${typePhrase} con referencia ${refCode} en ${zone} (${title}). Muchas gracias.`;
+  }
+  const typeLabel = TYPE_LABELS[propertyType].en.toLowerCase();
+  return `Hello Inmobiliaria F. Bobis, I am interested in receiving information about the ${typeLabel} with reference ${refCode} in ${zone} (${title}). Thank you.`;
+}
+
+export function getWhatsAppPropertyUrl(
+  propertyType: PropertyType,
+  refCode: string,
+  title: string,
+  zone: string,
+  lang: Lang
+): string {
+  const digits = siteSettings.whatsappNumber.replace(/[^\d]/g, '') || '34690379222';
+  const text = buildPropertyInquiryMessage(propertyType, refCode, title, zone, lang);
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
+export function getMailtoPropertyUrl(
+  propertyType: PropertyType,
+  refCode: string,
+  title: string,
+  zone: string,
+  lang: Lang
+): string {
+  const subject =
+    lang === 'es'
+      ? `Información referencia ${refCode} — ${title}`
+      : `Inquiry reference ${refCode} — ${title}`;
+  const body = buildPropertyInquiryMessage(propertyType, refCode, title, zone, lang);
+  return `mailto:${siteSettings.emailSales}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 export interface PropertyCardData {
@@ -96,7 +148,7 @@ export function toPropertyCard(entry: PropertyEntry, lang: Lang): PropertyCardDa
     featured: d.featured,
     coverImage: d.coverImage || d.gallery[0] || '',
     photoCount: d.gallery.length,
-    whatsappUrl: getWhatsAppPropertyUrl(d.refCode, localized.title, lang),
+    whatsappUrl: getWhatsAppPropertyUrl(d.propertyType, d.refCode, localized.title, d.zone, lang),
   };
 }
 

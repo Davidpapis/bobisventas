@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import WindowCardToolbar from '../../components/islands/WindowCardToolbar';
 import siteSettings from '../../content/singletons/site-settings.json';
 import { formatPriceEur } from '../../lib/i18n';
 import { getPropertyTypeLabel } from '../../lib/properties';
@@ -72,42 +73,33 @@ const features = d.contentEs.features.slice(0, 8);
     </style>
   </head>
   <body class="min-h-screen bg-slate-200 py-6 text-ink">
-    <!-- Barra flotante de control (se oculta al imprimir/PDF) -->
-    <div class="no-print mx-auto mb-5 flex max-w-[210mm] flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/40 bg-navy-900 px-5 py-3 text-white shadow-lg">
-      <div class="flex items-center gap-3">
-        <a
-          href={`/propiedades/${d.slug}`}
-          class="rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/90 hover:border-gold hover:text-gold"
-        >
-          ← Volver a la ficha
-        </a>
-        <span class="font-mono text-xs text-gold">WINDOW CARD · {d.refCode}</span>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          id="btn-with-logo"
-          type="button"
-          class="cursor-pointer rounded-lg border border-gold bg-gold px-3.5 py-2 text-xs font-bold text-navy-950"
-        >
-          Con Logo Bobis
-        </button>
-        <button
-          id="btn-without-logo"
-          type="button"
-          class="cursor-pointer rounded-lg border border-white/25 bg-transparent px-3.5 py-2 text-xs font-semibold text-white hover:border-gold"
-        >
-          Sin Logo (Marca Blanca)
-        </button>
-        <button
-          id="btn-print"
-          type="button"
-          class="ml-2 cursor-pointer rounded-lg bg-white px-4 py-2 text-xs font-bold text-navy-950 hover:bg-ivory-100"
-        >
-          Imprimir / Guardar PDF
-        </button>
-      </div>
-    </div>
+    <!-- Barra flotante con Descarga Directa PDF ligero (jsPDF /DCTDecode) + Imprimir secundario -->
+    <WindowCardToolbar
+      slug={d.slug}
+      pdfData={{
+        refCode: d.refCode,
+        title,
+        zone: d.zone,
+        typeLabel,
+        priceFormatted,
+        bedrooms: d.bedrooms,
+        bathrooms: d.bathrooms,
+        builtSqm: d.builtSqm,
+        beachfront: d.beachfront,
+        seaView: d.seaView,
+        hasPool: d.hasPool,
+        hasGarage: d.hasGarage,
+        description: descriptionClean || summary,
+        features,
+        mainImage: mainImg,
+        extraImages: extraImgs,
+        officeAddress: siteSettings.address,
+        officePhone: siteSettings.phoneOffice,
+        officeEmail: siteSettings.emailSales,
+        website: 'www.bobismarbella.com',
+      }}
+      client:load
+    />
 
     <!-- Hoja A4 Exacta (210mm x 297mm) -->
     <main class="a4-sheet mx-auto flex flex-col bg-white shadow-2xl">
@@ -261,53 +253,5 @@ const features = d.contentEs.features.slice(0, 8);
         </footer>
       </div>
     </main>
-
-    <script is:inline>
-      (function () {
-        var params = new URLSearchParams(window.location.search);
-        var showLogo = params.get('logo') !== '0';
-
-        var hWith = document.getElementById('header-with-logo');
-        var hWithout = document.getElementById('header-without-logo');
-        var fWith = document.getElementById('footer-with-logo');
-        var fWithout = document.getElementById('footer-without-logo');
-        var btnWith = document.getElementById('btn-with-logo');
-        var btnWithout = document.getElementById('btn-without-logo');
-        var btnPrint = document.getElementById('btn-print');
-
-        function applyMode(withLogo) {
-          hWith.classList.toggle('hidden', !withLogo);
-          hWith.classList.toggle('flex', withLogo);
-          hWithout.classList.toggle('hidden', withLogo);
-          hWithout.classList.toggle('flex', !withLogo);
-
-          fWith.classList.toggle('hidden', !withLogo);
-          fWith.classList.toggle('flex', withLogo);
-          fWithout.classList.toggle('hidden', withLogo);
-          fWithout.classList.toggle('flex', !withLogo);
-
-          if (withLogo) {
-            btnWith.className = 'cursor-pointer rounded-lg border border-gold bg-gold px-3.5 py-2 text-xs font-bold text-navy-950';
-            btnWithout.className = 'cursor-pointer rounded-lg border border-white/25 bg-transparent px-3.5 py-2 text-xs font-semibold text-white hover:border-gold';
-          } else {
-            btnWithout.className = 'cursor-pointer rounded-lg border border-gold bg-gold px-3.5 py-2 text-xs font-bold text-navy-950';
-            btnWith.className = 'cursor-pointer rounded-lg border border-white/25 bg-transparent px-3.5 py-2 text-xs font-semibold text-white hover:border-gold';
-          }
-        }
-
-        applyMode(showLogo);
-        btnWith.addEventListener('click', function () {
-          applyMode(true);
-          window.history.replaceState(null, '', '?logo=1');
-        });
-        btnWithout.addEventListener('click', function () {
-          applyMode(false);
-          window.history.replaceState(null, '', '?logo=0');
-        });
-        btnPrint.addEventListener('click', function () {
-          window.print();
-        });
-      })();
-    </script>
   </body>
 </html>

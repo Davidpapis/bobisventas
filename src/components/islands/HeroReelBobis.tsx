@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { MapPin, Home, BedDouble, Euro, Search } from 'lucide-react';
-import type { Lang } from '../../lib/i18n';
+import { MapPin, Home, BedDouble, Euro, Search, ArrowRight } from 'lucide-react';
+import { PRICE_STEPS_50K, formatPriceEur, type Lang } from '../../lib/i18n';
 
 interface ZoneOption {
   zone: string;
@@ -9,7 +9,6 @@ interface ZoneOption {
 
 interface Props {
   lang: Lang;
-  headline: string;
   subheadline: string;
   totalCount: number;
   zones: ZoneOption[];
@@ -19,7 +18,6 @@ interface Props {
 
 export default function HeroReelBobis({
   lang,
-  headline,
   subheadline,
   totalCount,
   zones,
@@ -29,31 +27,23 @@ export default function HeroReelBobis({
   const slides = [
     {
       src: '/images/hero/playa-marbella.jpg',
-      tagEs: 'Primera Línea de Playa',
-      tagEn: 'Beachfront Living',
-      altEs: 'Playa soleada de Marbella frente al Mediterráneo',
-      altEn: 'Sunny Marbella beachfront on the Mediterranean',
+      tagEs: 'Playa',
+      tagEn: 'Beachfront',
     },
     {
       src: '/images/hero/golf-marbella.jpg',
-      tagEs: 'Villas & Golf',
-      tagEn: 'Villas & Golf',
-      altEs: 'Campos de golf exclusivos en Marbella y la Costa del Sol',
-      altEn: 'Exclusive golf courses in Marbella Costa del Sol',
+      tagEs: 'Golf',
+      tagEn: 'Golf',
     },
     {
       src: '/images/hero/paseo-maritimo.jpg',
       tagEs: 'Paseo Marítimo',
-      tagEn: 'Seafront Promenade',
-      altEs: 'Paseo Marítimo de Marbella con palmeras y vistas al mar',
-      altEn: 'Marbella seafront promenade with palm trees',
+      tagEn: 'Promenade',
     },
     {
       src: featuredSeaPhoto || '/images/rentals/2-dormitorios/01.jpg',
-      tagEs: 'Áticos & Terrazas',
-      tagEn: 'Penthouses & Terraces',
-      altEs: 'Propiedades exclusivas con vistas al mar en Marbella',
-      altEn: 'Exclusive sea-view properties in Marbella',
+      tagEs: 'Áticos',
+      tagEn: 'Penthouses',
     },
   ];
 
@@ -62,67 +52,160 @@ export default function HeroReelBobis({
   useEffect(() => {
     const id = window.setInterval(() => {
       setActive((prev) => (prev + 1) % slides.length);
-    }, 5500);
+    }, 5800);
     return () => window.clearInterval(id);
   }, [slides.length]);
 
+  const sellHref = lang === 'es' ? '/quieres-vender-tu-casa-en-marbella' : '/en/sell-your-property';
+
   return (
-    <section className="relative z-20 flex min-h-[calc(100svh-124px)] flex-col justify-between overflow-hidden bg-navy-900">
-      {/* 4 escenas cinematográficas luminosas con Ken Burns suave */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        {slides.map((slide, idx) => (
-          <div
-            key={slide.src}
-            className={`absolute inset-0 transition-opacity duration-1000 ${
-              idx === active ? 'opacity-100' : 'opacity-0'
-            }`}
-          >
-            <img
-              src={slide.src}
-              alt={lang === 'es' ? slide.altEs : slide.altEn}
-              loading={idx === 0 ? 'eager' : 'lazy'}
-              className={`h-full w-full object-cover transition-transform duration-[6500ms] ease-out ${
-                idx === active ? 'scale-108' : 'scale-100'
+    <section className="relative z-20 -mt-[88px] bg-[#F5F1E9] pb-10">
+      {/* Hero inmersivo: sube por detrás del Header transparente y remata con onda orgánica curva */}
+      <div className="relative overflow-hidden">
+        {/* Fotografía 100% clara y visible (sin difuminado opaco a la izquierda) */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          {slides.map((slide, idx) => (
+            <div
+              key={slide.src}
+              className={`absolute inset-0 transition-opacity duration-1000 ${
+                idx === active ? 'opacity-100' : 'opacity-0'
               }`}
+            >
+              <img
+                src={slide.src}
+                alt={`Marbella — ${slide.tagEs}`}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                className={`h-full w-full object-cover object-center transition-transform duration-[6500ms] ease-out ${
+                  idx === active ? 'scale-105' : 'scale-100'
+                }`}
+              />
+            </div>
+          ))}
+
+          {/* Halo radial muy ligero solo detrás del texto izquierdo para mantener la foto totalmente nítida */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 58% 72% at 22% 46%, rgba(250,247,241,0.78) 0%, rgba(250,247,241,0.36) 52%, rgba(250,247,241,0) 84%)',
+            }}
+          />
+          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/55 via-white/20 to-transparent" />
+
+          {/* Trazo arquitectónico curvo fino decorativo en el lateral izquierdo */}
+          <svg
+            viewBox="0 0 320 520"
+            fill="none"
+            className="absolute top-12 left-0 hidden h-[440px] w-auto opacity-45 lg:block"
+          >
+            <path
+              d="M-40 20 C 140 80, 150 260, -20 420"
+              stroke="#C99D4E"
+              strokeWidth="1.2"
             />
+          </svg>
+        </div>
+
+        {/* Contenido editorial */}
+        <div className="relative mx-auto max-w-7xl px-4 pt-36 pb-36 sm:px-6 lg:px-8 lg:pt-40 lg:pb-44">
+          <div className="max-w-xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-gold/45 bg-white/90 px-4 py-1.5 text-xs font-semibold tracking-wide text-navy-900 shadow-xs backdrop-blur-sm">
+              <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
+              {lang === 'es' ? 'Inmobiliaria en Marbella · Desde 1975' : 'Marbella Real Estate · Since 1975'}
+            </span>
+
+            <h1 className="mt-5 font-display text-4xl leading-[1.05] font-medium tracking-tight text-navy-950 drop-shadow-[0_1px_12px_rgba(255,255,255,0.65)] sm:text-5xl lg:text-6xl">
+              {lang === 'es' ? (
+                <>
+                  Descubre Tu Hogar{' '}
+                  <span className="font-semibold text-bronze">Ideal en Marbella</span>
+                </>
+              ) : (
+                <>
+                  Discover Your{' '}
+                  <span className="font-semibold text-bronze">Perfect Home</span> in Marbella
+                </>
+              )}
+            </h1>
+
+            <p className="mt-4 max-w-md text-base leading-relaxed font-medium text-navy-950/85 drop-shadow-[0_1px_10px_rgba(255,255,255,0.75)] sm:text-lg">
+              {subheadline}
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+              <a
+                href={propsHref}
+                className="btn-tactile btn-shimmer btn-brand-gold inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-sm font-bold shadow-md"
+              >
+                <span>{lang === 'es' ? 'Explorar Propiedades' : 'Browse Properties'}</span>
+                <ArrowRight className="h-4 w-4" />
+              </a>
+              <a
+                href={sellHref}
+                className="btn-tactile inline-flex min-h-[48px] items-center gap-2 rounded-full border border-navy-900/20 bg-white/90 px-6 text-sm font-semibold text-navy-900 shadow-xs backdrop-blur-xs hover:border-gold hover:bg-white"
+              >
+                <span>{lang === 'es' ? 'Valorar mi Casa' : 'Value My Home'}</span>
+              </a>
+            </div>
           </div>
-        ))}
-        {/* Velo neutro luminoso: mantiene el sol y el cielo vivos con texto 100% legible */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1D1B19]/45 via-[#1D1B19]/20 to-[#1D1B19]/65" />
+
+          {/* Selector discreto de escenas */}
+          <div
+            className="mt-8 flex flex-wrap items-center gap-2 lg:absolute lg:right-8 lg:bottom-28 lg:mt-0"
+            role="tablist"
+            aria-label="Escenas de Marbella"
+          >
+            {slides.map((s, idx) => (
+              <button
+                key={s.src}
+                type="button"
+                role="tab"
+                aria-selected={idx === active}
+                onClick={() => setActive(idx)}
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md transition-all ${
+                  idx === active
+                    ? 'bg-navy-900 text-gold-light shadow-md'
+                    : 'border border-white/70 bg-white/80 text-navy-900 hover:bg-white'
+                }`}
+              >
+                {lang === 'es' ? s.tagEs : s.tagEn}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Onda orgánica asimétrica en la base del Hero (no recta, exactamente como tu referencia) */}
+        <svg
+          viewBox="0 0 1440 120"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 bottom-0 left-0 h-16 w-full sm:h-24"
+        >
+          <path
+            d="M0,78 C240,18 540,115 940,76 C1180,52 1340,26 1440,8 L1440,120 L0,120 Z"
+            fill="#F5F1E9"
+          />
+        </svg>
       </div>
 
-      {/* Bloque central editorial */}
-      <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-4 pt-12 pb-8 text-center sm:px-6 lg:px-8">
-        <p className="inline-flex items-center gap-2 rounded-full border border-white/45 bg-white/18 px-4 py-1.5 text-xs font-bold tracking-[0.18em] text-white uppercase backdrop-blur-md">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-gold" aria-hidden="true" />
-          {lang === 'es' ? 'Mediterráneo · Playa · Golf · Desde 1975' : 'Mediterranean · Beach · Golf · Since 1975'}
-        </p>
-
-        <h1 className="mt-5 max-w-4xl font-display text-4xl leading-[1.08] font-semibold text-white drop-shadow-md sm:text-5xl lg:text-6xl">
-          {headline}
-        </h1>
-
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/95 drop-shadow-xs sm:text-lg">
-          {subheadline}
-        </p>
-
-        {/* Buscador de Ventas flotante en cristal blanco luminoso */}
+      {/* Buscador flotante en píldora blanca montado sobre la onda orgánica (Desde / Hasta cada 50.000 €) */}
+      <div className="relative z-30 mx-auto -mt-16 max-w-6xl px-4 sm:px-6 lg:px-8">
         <form
           action={propsHref}
           method="get"
-          className="mt-9 w-full max-w-5xl rounded-2xl border border-white/70 bg-white/95 p-4 text-left text-ink shadow-2xl backdrop-blur-md sm:p-5"
+          className="rounded-3xl border border-ivory-200 bg-white p-3.5 shadow-[0_22px_55px_-16px_rgba(29,27,25,0.22)] sm:p-4 lg:rounded-full lg:px-6 lg:py-3.5"
         >
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <label className="flex flex-col gap-1.5">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold tracking-wider text-bronze uppercase">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-center lg:gap-0 lg:divide-x lg:divide-ivory-200">
+            <label className="flex flex-col gap-0.5 lg:pr-4">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-bronze uppercase">
                 <MapPin className="h-3.5 w-3.5 text-gold" />
-                {lang === 'es' ? 'Zona' : 'Area'}
+                {lang === 'es' ? 'Zona' : 'Location'}
               </span>
               <select
                 name="zone"
-                className="min-h-[46px] rounded-xl border border-ivory-300 bg-ivory-50 px-3 text-sm font-medium text-navy-900"
+                className="min-h-[38px] cursor-pointer bg-transparent text-sm font-medium text-navy-900 focus:outline-none"
               >
-                <option value="">{lang === 'es' ? 'Todas las zonas' : 'All areas'}</option>
+                <option value="">{lang === 'es' ? 'Todas las zonas' : 'Any location'}</option>
                 {zones.map((z) => (
                   <option key={z.zone} value={z.zone}>
                     {z.zone} ({z.count})
@@ -131,33 +214,33 @@ export default function HeroReelBobis({
               </select>
             </label>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold tracking-wider text-bronze uppercase">
+            <label className="flex flex-col gap-0.5 lg:px-4">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-bronze uppercase">
                 <Home className="h-3.5 w-3.5 text-gold" />
-                {lang === 'es' ? 'Tipología' : 'Type'}
+                {lang === 'es' ? 'Tipología' : 'Property Type'}
               </span>
               <select
                 name="type"
-                className="min-h-[46px] rounded-xl border border-ivory-300 bg-ivory-50 px-3 text-sm font-medium text-navy-900"
+                className="min-h-[38px] cursor-pointer bg-transparent text-sm font-medium text-navy-900 focus:outline-none"
               >
-                <option value="">{lang === 'es' ? 'Todos los tipos' : 'All types'}</option>
+                <option value="">{lang === 'es' ? 'Cualquier tipo' : 'Any type'}</option>
                 <option value="apartment">{lang === 'es' ? 'Apartamento / Piso' : 'Apartment'}</option>
-                <option value="penthouse">{lang === 'es' ? 'Ático / Ático-Dúplex' : 'Penthouse'}</option>
-                <option value="villa">{lang === 'es' ? 'Villa / Chalet' : 'Villa'}</option>
+                <option value="penthouse">{lang === 'es' ? 'Ático' : 'Penthouse'}</option>
+                <option value="villa">{lang === 'es' ? 'Villa' : 'Villa'}</option>
                 <option value="townhouse">{lang === 'es' ? 'Casa Adosada' : 'Townhouse'}</option>
                 <option value="duplex">{lang === 'es' ? 'Dúplex' : 'Duplex'}</option>
                 <option value="studio">{lang === 'es' ? 'Estudio' : 'Studio'}</option>
               </select>
             </label>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold tracking-wider text-bronze uppercase">
+            <label className="flex flex-col gap-0.5 lg:px-4">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-bronze uppercase">
                 <BedDouble className="h-3.5 w-3.5 text-gold" />
                 {lang === 'es' ? 'Dormitorios' : 'Bedrooms'}
               </span>
               <select
                 name="beds"
-                className="min-h-[46px] rounded-xl border border-ivory-300 bg-ivory-50 px-3 text-sm font-medium text-navy-900"
+                className="min-h-[38px] cursor-pointer bg-transparent text-sm font-medium text-navy-900 focus:outline-none"
               >
                 <option value="">{lang === 'es' ? 'Cualquiera' : 'Any'}</option>
                 <option value="1">1+</option>
@@ -167,27 +250,46 @@ export default function HeroReelBobis({
               </select>
             </label>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold tracking-wider text-bronze uppercase">
+            <label className="flex flex-col gap-0.5 lg:px-4">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-bronze uppercase">
                 <Euro className="h-3.5 w-3.5 text-gold" />
-                {lang === 'es' ? 'Precio Máx.' : 'Max Price'}
+                {lang === 'es' ? 'Desde' : 'Min Price'}
               </span>
               <select
-                name="maxPrice"
-                className="min-h-[46px] rounded-xl border border-ivory-300 bg-ivory-50 px-3 text-sm font-medium text-navy-900"
+                name="minPrice"
+                className="min-h-[38px] cursor-pointer bg-transparent text-sm font-medium text-navy-900 tabular-nums focus:outline-none"
               >
-                <option value="">{lang === 'es' ? 'Sin límite' : 'No limit'}</option>
-                <option value="500000">€ 500.000</option>
-                <option value="850000">€ 850.000</option>
-                <option value="1500000">€ 1.500.000</option>
-                <option value="3000000">€ 3.000.000</option>
+                <option value="">{lang === 'es' ? 'Sin mínimo' : 'Any'}</option>
+                {PRICE_STEPS_50K.map((val) => (
+                  <option key={val} value={val}>
+                    {formatPriceEur(val, lang)}
+                  </option>
+                ))}
               </select>
             </label>
 
-            <div className="flex items-end">
+            <label className="flex flex-col gap-0.5 lg:px-4">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-bronze uppercase">
+                <Euro className="h-3.5 w-3.5 text-gold" />
+                {lang === 'es' ? 'Hasta' : 'Max Price'}
+              </span>
+              <select
+                name="maxPrice"
+                className="min-h-[38px] cursor-pointer bg-transparent text-sm font-medium text-navy-900 tabular-nums focus:outline-none"
+              >
+                <option value="">{lang === 'es' ? 'Sin máximo' : 'Any'}</option>
+                {PRICE_STEPS_50K.map((val) => (
+                  <option key={val} value={val}>
+                    {formatPriceEur(val, lang)}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="lg:pl-4">
               <button
                 type="submit"
-                className="btn-tactile btn-shimmer btn-brand-gold inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold"
+                className="btn-tactile btn-shimmer btn-brand-gold inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-sm font-bold"
               >
                 <Search className="h-4 w-4 text-navy-950" />
                 <span>{lang === 'es' ? `Buscar (${totalCount})` : `Search (${totalCount})`}</span>
@@ -195,38 +297,6 @@ export default function HeroReelBobis({
             </div>
           </div>
         </form>
-      </div>
-
-      {/* Pie del Hero: 4 píldoras interactivas de escena + línea animada de scroll */}
-      <div className="relative mx-auto flex w-full max-w-5xl flex-col items-center gap-4 px-4 pb-6">
-        <div className="flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Escenas de Marbella">
-          {slides.map((s, idx) => (
-            <button
-              key={s.src}
-              type="button"
-              role="tab"
-              aria-selected={idx === active}
-              onClick={() => setActive(idx)}
-              className={`btn-tactile cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold backdrop-blur-md transition-all ${
-                idx === active
-                  ? 'bg-white text-navy-900 shadow-md'
-                  : 'border border-white/40 bg-navy-950/35 text-white hover:bg-white/25'
-              }`}
-            >
-              {lang === 'es' ? s.tagEs : s.tagEn}
-            </button>
-          ))}
-        </div>
-
-        <a
-          href="#destacadas"
-          aria-label={lang === 'es' ? 'Ver propiedades destacadas' : 'Scroll to featured properties'}
-          className="group flex flex-col items-center"
-        >
-          <span className="relative block h-9 w-[1.5px] overflow-hidden rounded-full bg-white/30">
-            <span className="hero-scroll-line absolute inset-x-0 top-0 block h-4 w-full rounded-full bg-white" />
-          </span>
-        </a>
       </div>
     </section>
   );

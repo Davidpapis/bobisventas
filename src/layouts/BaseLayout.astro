@@ -13,6 +13,7 @@ interface Props {
   ogImage?: string;
   ogType?: 'website' | 'article';
   noindex?: boolean;
+  transparentHeader?: boolean;
   schemas?: Record<string, unknown>[];
 }
 
@@ -24,6 +25,7 @@ const {
   ogImage,
   ogType,
   noindex = false,
+  transparentHeader = false,
   schemas = [],
 } = Astro.props;
 ---
@@ -56,7 +58,7 @@ const {
       {lang === 'es' ? 'Saltar al contenido principal' : 'Skip to main content'}
     </a>
 
-    <Navbar lang={lang} currentPath={canonicalPath} />
+    <Navbar lang={lang} currentPath={canonicalPath} transparent={transparentHeader} />
 
     <main id="main-content" class="flex-1">
       <slot />

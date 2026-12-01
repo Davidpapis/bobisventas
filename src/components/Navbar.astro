@@ -7,9 +7,10 @@ import { getAlternatePath, type Lang } from '../lib/i18n';
 interface Props {
   lang: Lang;
   currentPath: string;
+  transparent?: boolean;
 }
 
-const { lang, currentPath } = Astro.props;
+const { lang, currentPath, transparent = false } = Astro.props;
 const esHref = getAlternatePath(currentPath, 'es');
 const enHref = getAlternatePath(currentPath, 'en');
 const waDigits = siteSettings.whatsappNumber.replace(/[^\d]/g, '') || '34952775793';
@@ -79,8 +80,17 @@ const cleanCurrent = currentPath === '/' ? '/' : currentPath.replace(/\/$/, '');
   </div>
 </div>
 
-<!-- 2. Cabecera principal limpia y despejada: Logo + 5 enlaces + Banderas + CTA Dorado -->
-<header class="sticky top-0 z-50 border-b border-ivory-200 bg-white/95 text-navy-900 shadow-xs backdrop-blur-md">
+<!-- 2. Cabecera principal: flotante transparente sobre el Hero en portada (blanca al hacer scroll) -->
+<header
+  id="main-site-header"
+  data-transparent={transparent ? 'true' : 'false'}
+  class:list={[
+    'sticky top-0 z-50 text-navy-900 transition-all duration-300',
+    transparent
+      ? 'border-b border-transparent bg-white/35 backdrop-blur-[6px]'
+      : 'border-b border-ivory-200 bg-white/95 shadow-xs backdrop-blur-md',
+  ]}
+>
   <div class="mx-auto flex h-[88px] max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
     <a href={homeHref} class="flex shrink-0 items-center py-1 focus-visible:outline-gold">
       <span class="logo-sheen-wrap">
@@ -189,3 +199,22 @@ const cleanCurrent = currentPath === '/' ? '/' : currentPath.replace(/\/$/, '');
     </div>
   </div>
 </header>
+
+{transparent && (
+  <script is:inline>
+    (function () {
+      var header = document.getElementById('main-site-header');
+      if (!header) return;
+      function onScroll() {
+        var scrolled = window.scrollY > 24;
+        header.classList.toggle('bg-white/95', scrolled);
+        header.classList.toggle('border-ivory-200', scrolled);
+        header.classList.toggle('shadow-xs', scrolled);
+        header.classList.toggle('bg-white/35', !scrolled);
+        header.classList.toggle('border-transparent', !scrolled);
+      }
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    })();
+  </script>
+)}

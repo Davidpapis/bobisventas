@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search, SlidersHorizontal, Waves, Car, Sparkles, X } from 'lucide-react';
 import FavoriteButton from './FavoriteButton';
 import type { PropertyCardData } from '../../lib/properties';
-import type { Lang } from '../../lib/i18n';
+import { PRICE_STEPS_50K, formatPriceEur, type Lang } from '../../lib/i18n';
 
 interface Props {
   properties: PropertyCardData[];
@@ -17,6 +17,7 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
   const [zone, setZone] = useState('');
   const [type, setType] = useState('');
   const [minBeds, setMinBeds] = useState('');
+  const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [onlyBeachfront, setOnlyBeachfront] = useState(false);
   const [onlySeaView, setOnlySeaView] = useState(false);
@@ -33,6 +34,7 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
     setZone(params.get('zone') || '');
     setType(params.get('type') || '');
     setMinBeds(params.get('beds') || '');
+    setMinPrice(params.get('minPrice') || '');
     setMaxPrice(params.get('maxPrice') || '');
     setQuery(params.get('q') || '');
   }, []);
@@ -40,12 +42,14 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const bedsNum = minBeds ? Number(minBeds) : 0;
+    const minPriceNum = minPrice ? Number(minPrice) : 0;
     const maxPriceNum = maxPrice ? Number(maxPrice) : 0;
 
     const list = properties.filter((p) => {
       if (zone && p.zone !== zone) return false;
       if (type && p.propertyType !== type) return false;
       if (bedsNum > 0 && p.bedrooms < bedsNum) return false;
+      if (minPriceNum > 0 && (p.priceEur <= 0 || p.priceEur < minPriceNum)) return false;
       if (maxPriceNum > 0 && (p.priceEur <= 0 || p.priceEur > maxPriceNum)) return false;
       if (onlyBeachfront && !p.beachfront) return false;
       if (onlySeaView && !p.seaView) return false;
@@ -69,10 +73,10 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
       return [...list].sort((a, b) => b.builtSqm - a.builtSqm);
     }
     return list;
-  }, [properties, query, zone, type, minBeds, maxPrice, onlyBeachfront, onlySeaView, onlyPool, onlyGarage, onlyPersonal, sortBy]);
+  }, [properties, query, zone, type, minBeds, minPrice, maxPrice, onlyBeachfront, onlySeaView, onlyPool, onlyGarage, onlyPersonal, sortBy]);
 
   const hasActiveFilters = Boolean(
-    query || zone || type || minBeds || maxPrice || onlyBeachfront || onlySeaView || onlyPool || onlyGarage || onlyPersonal
+    query || zone || type || minBeds || minPrice || maxPrice || onlyBeachfront || onlySeaView || onlyPool || onlyGarage || onlyPersonal
   );
 
   function resetFilters() {
@@ -80,6 +84,7 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
     setZone('');
     setType('');
     setMinBeds('');
+    setMinPrice('');
     setMaxPrice('');
     setOnlyBeachfront(false);
     setOnlySeaView(false);
@@ -95,7 +100,7 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
     <div className="space-y-8">
       {/* Panel de filtros */}
       <div className="rounded-2xl border border-ivory-200 bg-surface p-5 shadow-xs sm:p-6">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
           <label className="flex flex-col gap-1.5 lg:col-span-2">
             <span className="text-[11px] font-semibold tracking-wider text-bronze uppercase">
               {lang === 'es' ? 'Referencia o palabra clave' : 'Ref. or keyword'}
@@ -167,19 +172,37 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
 
           <label className="flex flex-col gap-1.5">
             <span className="text-[11px] font-semibold tracking-wider text-bronze uppercase">
-              {lang === 'es' ? 'Precio máx.' : 'Max price'}
+              {lang === 'es' ? 'Precio desde' : 'Min price'}
+            </span>
+            <select
+              value={minPrice}
+              onChange={(e) => setMinPrice(e.target.value)}
+              className="min-h-[44px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm text-ink tabular-nums"
+            >
+              <option value="">{lang === 'es' ? 'Desde...' : 'From...'}</option>
+              {PRICE_STEPS_50K.map((val) => (
+                <option key={val} value={val}>
+                  {formatPriceEur(val, lang)}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[11px] font-semibold tracking-wider text-bronze uppercase">
+              {lang === 'es' ? 'Precio hasta' : 'Max price'}
             </span>
             <select
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              className="min-h-[44px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm text-ink"
+              className="min-h-[44px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm text-ink tabular-nums"
             >
-              <option value="">{lang === 'es' ? 'Sin límite' : 'No limit'}</option>
-              <option value="400000">€ 400.000</option>
-              <option value="650000">€ 650.000</option>
-              <option value="1000000">€ 1.000.000</option>
-              <option value="2000000">€ 2.000.000</option>
-              <option value="4000000">€ 4.000.000</option>
+              <option value="">{lang === 'es' ? 'Hasta...' : 'Up to...'}</option>
+              {PRICE_STEPS_50K.map((val) => (
+                <option key={val} value={val}>
+                  {formatPriceEur(val, lang)}
+                </option>
+              ))}
             </select>
           </label>
         </div>

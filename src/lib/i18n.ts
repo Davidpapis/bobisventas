@@ -48,3 +48,12 @@ export function formatPriceEur(price: number, lang: Lang): string {
     maximumFractionDigits: 0,
   }).format(price);
 }
+
+// Escalones de precio de 50.000 € en 50.000 € para buscador Desde / Hasta
+export const PRICE_STEPS_50K: number[] = [
+  ...Array.from({ length: 38 }, (_, i) => (i + 3) * 50_000), // 150.000 € -> 2.000.000 € (cada 50k)
+  ...Array.from({ length: 20 }, (_, i) => 2_050_000 + i * 50_000), // 2.050.000 € -> 3.000.000 € (cada 50k)
+  3_500_000,
+  4_000_000,
+  5_000_000,
+];

@@ -222,11 +222,11 @@ const services =
       </div>
 
       <form
-        action={`mailto:${siteSettings.emailRentals || siteSettings.emailSales}`}
-        method="post"
-        enctype="text/plain"
+        id="bobis-rental-form"
+        data-lang={lang}
         class="space-y-4 rounded-2xl border border-gold/30 bg-navy-950/85 p-6 sm:p-8"
       >
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
         <h3 class="font-display text-xl font-semibold text-gold">
           {lang === 'es' ? 'Formulario de Alquiler' : 'Rental Inquiry Form'}
         </h3>
@@ -293,13 +293,93 @@ const services =
           </span>
           <textarea name="mensaje" rows={3} class="rounded-lg border border-white/15 bg-navy-900 p-3 text-sm text-white"></textarea>
         </label>
+        <label class="flex items-start gap-2.5 text-xs text-white/75">
+          <input type="checkbox" required class="mt-0.5 h-4 w-4 shrink-0 accent-gold" />
+          <span>
+            {lang === 'es' ? 'He leído y acepto la ' : 'I have read and accept the '}
+            <a href={lang === 'es' ? '/privacidad' : '/en/privacy'} class="font-semibold text-gold-light underline">
+              {lang === 'es' ? 'Política de Privacidad' : 'Privacy Policy'}
+            </a>
+            .
+          </span>
+        </label>
+        <p data-rental-status class="hidden rounded-xl px-4 py-3 text-xs font-semibold"></p>
         <button
           type="submit"
-          class="btn-tactile min-h-[48px] w-full cursor-pointer rounded-lg bg-gold px-6 text-sm font-bold text-navy-950 hover:bg-gold-hover"
+          class="btn-tactile min-h-[48px] w-full cursor-pointer rounded-lg bg-gold px-6 text-sm font-bold text-navy-950 hover:bg-gold-hover disabled:opacity-60"
         >
           {lang === 'es' ? 'Enviar Solicitud de Reserva' : 'Send Rental Request'}
         </button>
       </form>
     </div>
   </section>
+
+  <script>
+    const rentalForm = document.getElementById('bobis-rental-form') as HTMLFormElement | null;
+    if (rentalForm) {
+      const statusEl = rentalForm.querySelector('[data-rental-status]') as HTMLElement | null;
+      const submitBtn = rentalForm.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+      const lang = rentalForm.dataset.lang === 'en' ? 'en' : 'es';
+
+      rentalForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!submitBtn || !statusEl) return;
+        const origLabel = submitBtn.textContent || '';
+        submitBtn.disabled = true;
+        submitBtn.textContent = lang === 'es' ? 'Enviando solicitud...' : 'Sending request...';
+        statusEl.className = 'hidden';
+
+        const fd = new FormData(rentalForm);
+        const entrada = String(fd.get('entrada') || '');
+        const salida = String(fd.get('salida') || '');
+        const tipologia = String(fd.get('tipologia') || '');
+        const huespedes = String(fd.get('huespedes') || '');
+        const msg = String(fd.get('mensaje') || '');
+        const fullMessage = [
+          entrada || salida ? `Fechas: ${entrada || '—'} a ${salida || '—'}` : '',
+          `Tipología: ${tipologia}`,
+          `Huéspedes: ${huespedes}`,
+          msg ? `\nComentarios:\n${msg}` : '',
+        ]
+          .filter(Boolean)
+          .join('\n');
+
+        try {
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              source: 'rental_inquiry',
+              lang,
+              name: String(fd.get('nombre') || ''),
+              phone: String(fd.get('telefono') || ''),
+              email: String(fd.get('email') || ''),
+              zone: tipologia,
+              message: fullMessage,
+              website: String(fd.get('website') || ''),
+            }),
+          });
+          const data = (await res.json()) as { ok?: boolean; error?: string };
+          if (!res.ok || !data.ok) throw new Error(data.error || 'Error');
+          rentalForm.reset();
+          statusEl.textContent =
+            lang === 'es'
+              ? '¡Solicitud recibida! Nuestro departamento de Alquileres te responderá en breve. Revisa tu correo de confirmación.'
+              : 'Request received! Our Rentals team will reply shortly. Please check your confirmation email.';
+          statusEl.className = 'rounded-xl border border-emerald-400/50 bg-emerald-950/80 px-4 py-3 text-xs font-semibold text-emerald-200';
+        } catch (err) {
+          statusEl.textContent =
+            err instanceof Error && err.message !== 'Error'
+              ? err.message
+              : lang === 'es'
+                ? 'No se pudo enviar la solicitud. Inténtalo de nuevo o contáctanos por WhatsApp.'
+                : 'Could not send request. Please try again or contact us on WhatsApp.';
+          statusEl.className = 'rounded-xl border border-red-400/50 bg-red-950/80 px-4 py-3 text-xs font-semibold text-red-200';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origLabel;
+        }
+      });
+    }
+  </script>
 </BaseLayout>

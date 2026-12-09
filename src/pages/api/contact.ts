@@ -14,6 +14,7 @@ const ContactSchema = z.object({
   propertyTitle: z.string().trim().max(220).optional().default(''),
   zone: z.string().trim().max(120).optional().default(''),
   message: z.string().trim().max(4000).optional().default(''),
+  marketingConsent: z.boolean().optional().default(false),
   // Campo honeypot invisible antispam (debe venir siempre vacío)
   website: z.string().max(200).optional().default(''),
 });
@@ -102,12 +103,22 @@ async function sendResendEmail(
   return true;
 }
 
+function getEmailLogoUrl(): string {
+  return (
+    process.env.EMAIL_LOGO_URL ||
+    import.meta.env.EMAIL_LOGO_URL ||
+    'https://cuscnoxbkksnfmceocbv.supabase.co/storage/v1/object/public/property-images/brand/logo-bobis-email.png'
+  ).trim();
+}
+
 function buildAgencyHtml(data: ContactPayload, deptLabel: string): string {
   const cleanPhone = data.phone.replace(/[^\d+]/g, '');
   const waDigits = data.phone.replace(/[^\d]/g, '');
+  const logoUrl = escapeHtml(getEmailLogoUrl());
   return `
   <div style="font-family:Inter,Arial,sans-serif;max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #e6dfd5;border-radius:12px;overflow:hidden;color:#1d1b19;">
     <div style="background:#1d1b19;padding:20px 24px;border-bottom:3px solid #c29758;">
+      <img src="${logoUrl}" alt="Inmobiliaria F. Bobis" height="52" style="display:block;margin:0 0 10px;height:52px;width:auto;border:0;" />
       <p style="margin:0;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#e3c896;font-weight:700;">Inmobiliaria F. Bobis · ${escapeHtml(deptLabel)}</p>
       <h1 style="margin:6px 0 0;font-size:20px;color:#ffffff;font-weight:600;">Nueva consulta desde la web</h1>
     </div>
@@ -119,6 +130,7 @@ function buildAgencyHtml(data: ContactPayload, deptLabel: string): string {
         ${data.propertyRef ? `<tr><td style="padding:8px 0;color:#6e655c;"><strong>Ref. / Dirección:</strong></td><td style="padding:8px 0;font-weight:600;">${escapeHtml(data.propertyRef)}</td></tr>` : ''}
         ${data.zone ? `<tr><td style="padding:8px 0;color:#6e655c;"><strong>Zona / Tipo:</strong></td><td style="padding:8px 0;">${escapeHtml(data.zone)}</td></tr>` : ''}
         <tr><td style="padding:8px 0;color:#6e655c;"><strong>Idioma cliente:</strong></td><td style="padding:8px 0;">${data.lang === 'es' ? 'Español' : 'Inglés'}</td></tr>
+        <tr><td style="padding:8px 0;color:#6e655c;"><strong>Comunicaciones comerciales:</strong></td><td style="padding:8px 0;">${data.marketingConsent ? '<span style="color:#047857;font-weight:600;">Sí (RGPD)</span>' : 'No'}</td></tr>
       </table>
       ${
         data.message
@@ -131,6 +143,7 @@ function buildAgencyHtml(data: ContactPayload, deptLabel: string): string {
 
 function buildAutoReplyHtml(data: ContactPayload, deptLabelEs: string, deptLabelEn: string): string {
   const isEs = data.lang === 'es';
+  const logoUrl = escapeHtml(getEmailLogoUrl());
   const greeting = isEs ? `Hola ${escapeHtml(data.name)},` : `Hello ${escapeHtml(data.name)},`;
   const title = isEs
     ? 'Hemos recibido tu solicitud'
@@ -145,6 +158,7 @@ function buildAutoReplyHtml(data: ContactPayload, deptLabelEs: string, deptLabel
   return `
   <div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e6dfd5;border-radius:12px;overflow:hidden;color:#1d1b19;">
     <div style="background:#1d1b19;padding:24px;text-align:center;border-bottom:3px solid #c29758;">
+      <img src="${logoUrl}" alt="Inmobiliaria F. Bobis" height="72" style="display:block;margin:0 auto 14px;height:72px;width:auto;border:0;" />
       <p style="margin:0;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#e3c896;font-weight:700;">Inmobiliaria F. Bobis · Marbella desde 1975</p>
       <h1 style="margin:8px 0 0;font-size:22px;color:#ffffff;font-weight:600;">${title}</h1>
     </div>
@@ -228,33 +242,70 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     // Guardar copia en Supabase (public.contact_leads) si está configurado
+    let leadSaved = false;
     const sb = getSupabaseServerConfig();
     if (sb) {
-      const sbRes = await fetch(`${sb.url}/rest/v1/contact_leads`, {
-        method: 'POST',
-        headers: {
-          apikey: sb.serviceKey,
-          Authorization: `Bearer ${sb.serviceKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          source: data.source,
-          lang: data.lang,
-          name: data.name,
-          email: data.email,
-          phone: data.phone,
-          property_ref: data.propertyRef,
-          property_title: data.propertyTitle,
-          zone: data.zone,
-          message: data.message,
-          email_sent: emailSent,
-          auto_reply_sent: autoReplySent,
-          status: 'new',
-        }),
+      const baseLeadPayload = {
+        source: data.source,
+        lang: data.lang,
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        property_ref: data.propertyRef,
+        property_title: data.propertyTitle,
+        zone: data.zone,
+        message: data.message,
+        email_sent: emailSent,
+        auto_reply_sent: autoReplySent,
+        status: 'new',
+      };
+
+      const insertLead = async (payload: Record<string, unknown>) =>
+        fetch(`${sb.url}/rest/v1/contact_leads`, {
+          method: 'POST',
+          headers: {
+            apikey: sb.serviceKey,
+            Authorization: `Bearer ${sb.serviceKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+
+      let sbRes = await insertLead({
+        ...baseLeadPayload,
+        marketing_consent: data.marketingConsent,
+        marketing_consent_at: data.marketingConsent ? new Date().toISOString() : null,
       });
+
       if (!sbRes.ok) {
-        console.error('[Supabase contact_leads insert error]', sbRes.status, await sbRes.text());
+        const errText = await sbRes.text();
+        if (sbRes.status === 400 && errText.includes('marketing_consent')) {
+          console.warn('[Supabase contact_leads] Migración 005 pendiente; reintentando inserción sin columnas de consentimiento.');
+          sbRes = await insertLead(baseLeadPayload);
+          if (sbRes.ok) {
+            leadSaved = true;
+          } else {
+            console.error('[Supabase contact_leads retry error]', sbRes.status, await sbRes.text());
+          }
+        } else {
+          console.error('[Supabase contact_leads insert error]', sbRes.status, errText);
+        }
+      } else {
+        leadSaved = true;
       }
+    }
+
+    if (!leadSaved && !emailSent) {
+      return json(
+        {
+          ok: false,
+          error:
+            data.lang === 'es'
+              ? 'No se pudo registrar ni enviar la consulta en este momento. Contáctanos por WhatsApp o teléfono.'
+              : 'Could not save or send your inquiry right now. Please contact us via WhatsApp or phone.',
+        },
+        503
+      );
     }
 
     return json({
@@ -262,6 +313,7 @@ export const POST: APIRoute = async ({ request }) => {
       department: dept.to,
       emailSent,
       autoReplySent,
+      leadSaved,
     });
   } catch (err) {
     return json(

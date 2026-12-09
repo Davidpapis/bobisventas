@@ -177,6 +177,15 @@ const waDigits = siteSettings.whatsappNumber.replace(/[^\d]/g, '') || '346903792
           </span>
         </label>
 
+        <label class="flex items-start gap-2.5 text-xs text-ink-soft">
+          <input type="checkbox" name="marketingConsent" class="mt-0.5 h-4 w-4 shrink-0 accent-navy-900" />
+          <span>
+            {lang === 'es'
+              ? 'Deseo recibir nuevas propiedades exclusivas y oportunidades de Inmobiliaria F. Bobis (opcional, baja en cualquier momento).'
+              : 'I would like to receive new exclusive properties and opportunities from F. Bobis Real Estate (optional, unsubscribe anytime).'}
+          </span>
+        </label>
+
         <p data-form-status class="hidden rounded-xl px-4 py-3 text-xs font-semibold"></p>
 
         <button
@@ -216,18 +225,23 @@ const waDigits = siteSettings.whatsappNumber.replace(/[^\d]/g, '') || '346903792
               phone: String(fd.get('telefono') || ''),
               email: String(fd.get('email') || ''),
               message: String(fd.get('mensaje') || ''),
+              marketingConsent: fd.get('marketingConsent') === 'on',
               website: String(fd.get('website') || ''),
             }),
           });
-          const data = (await res.json()) as { ok?: boolean; error?: string };
+          const data = (await res.json()) as { ok?: boolean; error?: string; autoReplySent?: boolean };
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Error');
           }
           form.reset();
           statusEl.textContent =
             lang === 'es'
-              ? '¡Gracias! Tu consulta ha sido enviada a nuestro departamento de Ventas. Te hemos enviado un correo de confirmación.'
-              : 'Thank you! Your inquiry has been sent to our Sales team. We have sent you a confirmation email.';
+              ? data.autoReplySent
+                ? '¡Gracias! Tu consulta ha sido enviada a nuestro departamento de Ventas. Te hemos enviado un correo de confirmación.'
+                : '¡Gracias! Hemos recibido tu consulta y nuestro departamento de Ventas se pondrá en contacto contigo muy pronto.'
+              : data.autoReplySent
+                ? 'Thank you! Your inquiry has been sent to our Sales team. We have sent you a confirmation email.'
+                : 'Thank you! Your inquiry has been received and our Sales team will get back to you shortly.';
           statusEl.className = 'rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800';
         } catch (err) {
           statusEl.textContent =

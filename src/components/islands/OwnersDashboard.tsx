@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type SyntheticEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type SyntheticEvent } from 'react';
 import {
   Lock,
   Search,
@@ -15,9 +15,13 @@ import {
   Upload,
   GripVertical,
   ArrowUpToLine,
+  Building2,
+  MessageSquare,
+  Users,
 } from 'lucide-react';
 import type { OwnerRecord, StandaloneOwner } from '../../lib/owners-store';
 import PropertyCrmEditor from './PropertyCrmEditor';
+import MessagesAndMarketingPanel from './MessagesAndMarketingPanel';
 
 export interface PropertySummaryRow {
   slug: string;
@@ -74,6 +78,21 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
 
+  // Pestañas del panel privado (Propiedades / Mensajes / Contactos Marketing)
+  const [activeSection, setActiveSection] = useState<'properties' | 'messages' | 'marketing'>('properties');
+  const [sectionCounts, setSectionCounts] = useState({
+    unreadLeads: 0,
+    totalLeads: 0,
+    subscribedContacts: 0,
+  });
+
+  const handleCountsChange = useCallback(
+    (counts: { unreadLeads: number; totalLeads: number; subscribedContacts: number }) => {
+      setSectionCounts(counts);
+    },
+    []
+  );
+
   // Modal de Alta Rápida de Nueva Propiedad
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -89,15 +108,37 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
       setStorageMode(authData.storageMode);
 
       if (authData.authenticated) {
-        const res = await fetch('/api/owners');
-        if (res.ok) {
-          const data = (await res.json()) as {
+        const [ownersRes, leadsRes, contactsRes] = await Promise.all([
+          fetch('/api/owners'),
+          fetch('/api/admin/leads'),
+          fetch('/api/admin/marketing-contacts'),
+        ]);
+
+        if (ownersRes.ok) {
+          const data = (await ownersRes.json()) as {
             records: Record<string, OwnerRecord>;
             standaloneOwners?: StandaloneOwner[];
           };
           setRecords(data.records || {});
           setStandaloneOwners(data.standaloneOwners || []);
         }
+
+        let unreadLeads = 0;
+        let totalLeads = 0;
+        let subscribedContacts = 0;
+
+        if (leadsRes.ok) {
+          const leadsData = (await leadsRes.json()) as { leads?: Array<{ status?: string }> };
+          const list = leadsData.leads || [];
+          totalLeads = list.length;
+          unreadLeads = list.filter((l) => l.status === 'new').length;
+        }
+        if (contactsRes.ok) {
+          const contactsData = (await contactsRes.json()) as { contacts?: Array<{ status?: string }> };
+          const list = contactsData.contacts || [];
+          subscribedContacts = list.filter((c) => c.status === 'subscribed').length;
+        }
+        setSectionCounts({ unreadLeads, totalLeads, subscribedContacts });
       }
     } finally {
       setChecking(false);
@@ -481,18 +522,71 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
         </div>
       </div>
 
-      {orderMsg && (
+      {orderMsg && activeSection === 'properties' && (
         <p className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
           <Check className="h-4 w-4" /> {orderMsg}
         </p>
       )}
-      {orderError && (
+      {orderError && activeSection === 'properties' && (
         <p className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
           <AlertCircle className="h-4 w-4" /> {orderError}
         </p>
       )}
 
-      {/* Buscador y filtros */}
+      {/* Navegación principal por pestañas del panel privado */}
+      <nav aria-label="Secciones del panel privado" className="flex flex-wrap gap-2 rounded-2xl border border-ivory-200 bg-surface p-2">
+        <button
+          type="button"
+          onClick={() => setActiveSection('properties')}
+          className={`inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl px-4 text-xs font-bold transition-colors ${
+            activeSection === 'properties'
+              ? 'bg-navy-900 text-gold-light'
+              : 'text-ink hover:bg-ivory-100'
+          }`}
+        >
+          <Building2 className="h-4 w-4" />
+          Propiedades y Propietarios ({propsList.length})
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveSection('messages')}
+          className={`inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl px-4 text-xs font-bold transition-colors ${
+            activeSection === 'messages'
+              ? 'bg-navy-900 text-gold-light'
+              : 'text-ink hover:bg-ivory-100'
+          }`}
+        >
+          <MessageSquare className="h-4 w-4" />
+          Mensajes
+          {sectionCounts.unreadLeads > 0 ? (
+            <span className="rounded-full bg-gold px-2 py-0.5 text-[11px] font-extrabold text-navy-950 tabular-nums">
+              {sectionCounts.unreadLeads} {sectionCounts.unreadLeads === 1 ? 'nuevo' : 'nuevos'}
+            </span>
+          ) : (
+            <span className="text-[11px] font-semibold opacity-75 tabular-nums">({sectionCounts.totalLeads})</span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveSection('marketing')}
+          className={`inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl px-4 text-xs font-bold transition-colors ${
+            activeSection === 'marketing'
+              ? 'bg-navy-900 text-gold-light'
+              : 'text-ink hover:bg-ivory-100'
+          }`}
+        >
+          <Users className="h-4 w-4" />
+          Contactos / Marketing ({sectionCounts.subscribedContacts})
+        </button>
+      </nav>
+
+      {activeSection !== 'properties' ? (
+        <MessagesAndMarketingPanel activeView={activeSection} onCountsChange={handleCountsChange} />
+      ) : (
+        <>
+          {/* Buscador y filtros */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative min-w-[260px] flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted" />
@@ -707,6 +801,8 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
           </ul>
         </details>
       )}
+        </>
+      )}
 
       {/* MODAL: Alta Rápida de Nueva Propiedad Personal */}
       {showCreate && (
@@ -856,7 +952,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
       )}
 
       {/* Barra flotante fija cuando hay cambios de orden pendientes de guardar */}
-      {orderDirty && (
+      {orderDirty && activeSection === 'properties' && (
         <div className="fixed right-4 bottom-4 left-4 z-40 mx-auto flex max-w-2xl items-center justify-between gap-3 rounded-2xl border border-emerald-400/50 bg-navy-950 px-5 py-3.5 text-white shadow-2xl">
           <p className="text-xs font-medium text-white/90 sm:text-sm">
             Tienes cambios en el orden de las propiedades sin guardar.

@@ -405,13 +405,19 @@ export async function renderA3PosterCanvas(
     }
   });
 
-  // ── 5. PIE LIMPIO Y EQUILIBRADO: CONTACTO + DIRECCIÓN (IZQ) | QR REAL (DCHA) ──
+  // ── 5. PIE LIMPIO Y EQUILIBRADO: CONTACTO + DIRECCIÓN CENTRADA (IZQ) | QR REAL (DCHA) ──
   const footLine1Y = 2110;
-  const footLine2Y = 2190;
+  const footLine2Y = 2196;
   const contactIconSize = 58;
 
-  // Bloque izquierdo: Teléfono | Email en línea 1, Dirección discreta debajo
-  let leftX = M + 20;
+  // Medir ancho total del bloque Teléfono | Email para centrar la dirección debajo
+  ctx.font = '500 58px "Outfit", "Inter", sans-serif';
+  const phoneTextW = ctx.measureText(payload.phone).width;
+  ctx.font = '400 54px "Outfit", "Inter", sans-serif';
+  const emailTextW = ctx.measureText(payload.email).width;
+
+  const leftStartX = M + 40;
+  let leftX = leftStartX;
   ctx.drawImage(phoneIcon, leftX, footLine1Y - contactIconSize / 2, contactIconSize, contactIconSize);
   leftX += contactIconSize + 20;
 
@@ -420,7 +426,7 @@ export async function renderA3PosterCanvas(
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText(payload.phone, leftX, footLine1Y + 2);
-  leftX += ctx.measureText(payload.phone).width + 48;
+  leftX += phoneTextW + 48;
 
   // Separador dorado fino entre teléfono y email
   ctx.strokeStyle = GOLD;
@@ -438,41 +444,38 @@ export async function renderA3PosterCanvas(
   ctx.font = '400 54px "Outfit", "Inter", sans-serif';
   ctx.fillText(payload.email, leftX, footLine1Y + 2);
 
-  // Dirección en la esquina inferior izquierda (discreta y bien alineada)
+  const contactBlockRightX = leftX + emailTextW;
+  const contactBlockCenterX = (leftStartX + contactBlockRightX) / 2;
+
+  // Dirección centrada exactamente debajo del bloque teléfono + email
   const addressLine =
     payload.address?.trim() || 'Edificio Imperator, C/ Camilo José Cela, 13 · 29602 Marbella';
   ctx.fillStyle = '#6E5443';
   ctx.font = '400 42px "Outfit", "Inter", sans-serif';
-  ctx.textAlign = 'left';
+  ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(addressLine, M + 20, footLine2Y);
+  ctx.fillText(addressLine, contactBlockCenterX, footLine2Y);
 
-  // Bloque derecho: QR limpio con holgura total respecto a iconos y onda
-  const qrSize = 196;
+  // Bloque derecho: QR más grande, sin raya delante y centrado en el espacio derecho
+  const qrSize = 222;
   const qrTextBlockW = 240;
-  const qrRightEdge = W - M - 16;
-  const qrTextX = qrRightEdge - qrTextBlockW;
-  const qrX = qrTextX - qrSize - 32;
-  const qrY = 2052;
-
-  // Separador vertical dorado antes del QR
-  ctx.strokeStyle = GOLD;
-  ctx.lineWidth = 3.5;
-  ctx.beginPath();
-  ctx.moveTo(qrX - 58, qrY + 18);
-  ctx.lineTo(qrX - 58, qrY + qrSize - 18);
-  ctx.stroke();
+  const qrGap = 36;
+  const qrGroupW = qrSize + qrGap + qrTextBlockW;
+  const rightAreaCenterX = (contactBlockRightX + (W - M)) / 2;
+  const qrX = Math.round(rightAreaCenterX - qrGroupW / 2);
+  const qrTextX = qrX + qrSize + qrGap;
+  const qrY = 2040;
 
   ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
 
   ctx.fillStyle = BROWN;
-  ctx.font = '400 48px "Outfit", "Inter", sans-serif';
+  ctx.font = '400 50px "Outfit", "Inter", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   const qrMidY = qrY + qrSize / 2;
-  ctx.fillText('Descubre', qrTextX, qrMidY - 52);
+  ctx.fillText('Descubre', qrTextX, qrMidY - 54);
   ctx.fillText('esta', qrTextX, qrMidY);
-  ctx.fillText('propiedad', qrTextX, qrMidY + 52);
+  ctx.fillText('propiedad', qrTextX, qrMidY + 54);
 
   // ── 6. ONDA ORIGINAL EXACTA DEL FOLLETO DE REFERENCIA ──
   if (waveImg && waveImg.naturalWidth > 0) {

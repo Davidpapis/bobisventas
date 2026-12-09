@@ -16,12 +16,14 @@ import {
   ShieldCheck,
   Archive,
   GripVertical,
+  Printer,
 } from 'lucide-react';
 import type { OwnerRecord } from '../../lib/owners-store';
 import type { DocumentCategory, PropertyDocumentRow } from '../../lib/documents-store';
 import type { PropertySummaryRow } from './OwnersDashboard';
+import PropertyPosterA3Builder from './PropertyPosterA3Builder';
 
-type TabKey = 'owner' | 'property' | 'photos' | 'docs';
+type TabKey = 'owner' | 'property' | 'photos' | 'docs' | 'poster';
 
 interface Props {
   property: PropertySummaryRow;
@@ -487,14 +489,21 @@ export default function PropertyCrmEditor({
             </h2>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setTab('poster')}
+            className="btn-tactile btn-brand-gold inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold"
+          >
+            <Printer className="h-3.5 w-3.5" /> Crear Cartel A3
+          </button>
           <a
             href={`/window-card/${property.slug}?logo=1`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-ivory-300 px-3.5 text-xs font-semibold text-navy-900 hover:border-gold"
           >
-            Window Card PDF <ExternalLink className="h-3.5 w-3.5" />
+            Ficha A4 <ExternalLink className="h-3.5 w-3.5" />
           </a>
           <a
             href={property.href}
@@ -507,14 +516,15 @@ export default function PropertyCrmEditor({
         </div>
       </div>
 
-      {/* Selector de 4 pestañas amplio */}
-      <div className="grid grid-cols-2 gap-2 rounded-xl bg-ivory-100 p-1.5 sm:grid-cols-4">
+      {/* Selector de 5 pestañas amplio */}
+      <div className="grid grid-cols-2 gap-2 rounded-xl bg-ivory-100 p-1.5 sm:grid-cols-5">
         {(
           [
             { id: 'owner', label: 'Propietario', icon: User },
             { id: 'property', label: 'Propiedad', icon: Home },
             { id: 'photos', label: `Fotos (${gallery.length})`, icon: Images },
-            { id: 'docs', label: 'Expediente y Documentos', icon: FileText },
+            { id: 'docs', label: 'Expediente', icon: FileText },
+            { id: 'poster', label: 'Cartel A3', icon: Printer },
           ] as const
         ).map(({ id, label, icon: Icon }) => (
           <button
@@ -1259,6 +1269,10 @@ export default function PropertyCrmEditor({
             )}
           </div>
         </div>
+      )}
+      {/* PESTAÑA 5: GENERADOR DE CARTEL A3 DE ESCAPARATE */}
+      {tab === 'poster' && (
+        <PropertyPosterA3Builder property={property} gallery={gallery} />
       )}
     </div>
   );

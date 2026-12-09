@@ -15,6 +15,7 @@ import {
   Download,
   ShieldCheck,
   Archive,
+  GripVertical,
 } from 'lucide-react';
 import type { OwnerRecord } from '../../lib/owners-store';
 import type { DocumentCategory, PropertyDocumentRow } from '../../lib/documents-store';
@@ -32,6 +33,7 @@ interface Props {
   optimizeImage: (file: File) => Promise<File>;
   onPropertyUpdated: (updated: PropertySummaryRow) => void;
   onPropertyDeleted: (slug: string) => void;
+  onBack: () => void;
 }
 
 const DOC_CATEGORY_LABELS: Record<DocumentCategory, string> = {
@@ -67,6 +69,7 @@ export default function PropertyCrmEditor({
   optimizeImage,
   onPropertyUpdated,
   onPropertyDeleted,
+  onBack,
 }: Props) {
   const [tab, setTab] = useState<TabKey>('owner');
 
@@ -104,6 +107,8 @@ export default function PropertyCrmEditor({
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
   const [photoMsg, setPhotoMsg] = useState('');
   const [photoErr, setPhotoErr] = useState('');
+  const [dragPhotoIdx, setDragPhotoIdx] = useState<number | null>(null);
+  const [dragOverPhotoIdx, setDragOverPhotoIdx] = useState<number | null>(null);
 
   // Estado expediente y documentos privados
   const [docs, setDocs] = useState<PropertyDocumentRow[]>([]);
@@ -443,63 +448,86 @@ export default function PropertyCrmEditor({
   }
 
   return (
-    <div className="space-y-4">
-      {/* Cabecera de la propiedad seleccionada */}
-      <div className="flex items-start justify-between gap-2 border-b border-ivory-200 pb-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-xs font-bold text-bronze">{property.refCode}</span>
-            {!property.isActive && (
-              <span className="inline-flex items-center gap-1 rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700 uppercase">
-                <Archive className="h-3 w-3" /> Archivada
+    <div className="space-y-6 rounded-2xl border border-gold/40 bg-surface p-6 shadow-lg sm:p-8">
+      {/* Cabecera amplia con botón Volver al listado */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ivory-200 pb-4">
+        <div className="flex items-start gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-ivory-300 bg-ivory-50 px-3.5 text-xs font-bold text-navy-950 hover:border-gold hover:bg-gold-soft/50"
+          >
+            <ArrowLeft className="h-4 w-4" /> Volver al listado
+          </button>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded bg-navy-950 px-2 py-0.5 font-mono text-xs font-bold text-gold-light">
+                {property.refCode}
               </span>
-            )}
-            {property.status === 'reserved' && (
-              <span className="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 uppercase">
-                Reservada
-              </span>
-            )}
-            {property.status === 'sold' && (
-              <span className="rounded bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-800 uppercase">
-                Vendida
-              </span>
-            )}
+              <span className="text-xs font-semibold text-bronze">{property.zone}</span>
+              <span className="text-xs font-bold text-navy-950">{property.priceFormatted}</span>
+              {!property.isActive && (
+                <span className="inline-flex items-center gap-1 rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700 uppercase">
+                  <Archive className="h-3 w-3" /> Archivada
+                </span>
+              )}
+              {property.status === 'reserved' && (
+                <span className="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 uppercase">
+                  Reservada
+                </span>
+              )}
+              {property.status === 'sold' && (
+                <span className="rounded bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-800 uppercase">
+                  Vendida
+                </span>
+              )}
+            </div>
+            <h2 className="mt-1 font-serif text-xl font-semibold text-navy-950 sm:text-2xl">
+              {property.title}
+            </h2>
           </div>
-          <h3 className="mt-0.5 line-clamp-2 font-serif text-base font-semibold text-navy-950">
-            {property.title}
-          </h3>
         </div>
-        <a
-          href={property.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-ivory-300 px-2.5 py-1.5 text-[11px] font-semibold text-navy-900 hover:border-gold"
-        >
-          Ver ficha <ExternalLink className="h-3 w-3" />
-        </a>
+        <div className="flex items-center gap-2">
+          <a
+            href={`/window-card/${property.slug}?logo=1`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-ivory-300 px-3.5 text-xs font-semibold text-navy-900 hover:border-gold"
+          >
+            Window Card PDF <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+          <a
+            href={property.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-ivory-300 px-3.5 text-xs font-semibold text-navy-900 hover:border-gold"
+          >
+            Ver en web <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
       </div>
 
-      {/* Selector de 4 pestañas */}
-      <div className="grid grid-cols-4 gap-1 rounded-xl bg-ivory-100 p-1">
+      {/* Selector de 4 pestañas amplio */}
+      <div className="grid grid-cols-2 gap-2 rounded-xl bg-ivory-100 p-1.5 sm:grid-cols-4">
         {(
           [
             { id: 'owner', label: 'Propietario', icon: User },
             { id: 'property', label: 'Propiedad', icon: Home },
             { id: 'photos', label: `Fotos (${gallery.length})`, icon: Images },
-            { id: 'docs', label: 'Expediente', icon: FileText },
+            { id: 'docs', label: 'Expediente y Documentos', icon: FileText },
           ] as const
         ).map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-semibold transition-colors ${
+            className={`flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:text-sm ${
               tab === id
                 ? 'bg-navy-950 text-gold-light shadow-sm'
                 : 'text-ink-soft hover:bg-white/70 hover:text-navy-950'
             }`}
           >
-            <Icon className="h-3.5 w-3.5" />
+            <Icon className="h-4 w-4 shrink-0" />
             <span className="truncate">{label}</span>
           </button>
         ))}
@@ -808,10 +836,10 @@ export default function PropertyCrmEditor({
           <label className="grid gap-1 text-xs font-semibold text-navy-900">
             Descripción pública
             <textarea
-              rows={4}
+              rows={9}
               value={propForm.descriptionEs}
               onChange={(e) => setPropForm({ ...propForm, descriptionEs: e.target.value })}
-              className="rounded-lg border border-ivory-300 bg-ivory-50 p-3 text-sm font-normal text-ink"
+              className="rounded-lg border border-ivory-300 bg-ivory-50 p-3.5 text-sm leading-relaxed font-normal text-ink"
             />
           </label>
 
@@ -916,74 +944,113 @@ export default function PropertyCrmEditor({
           )}
 
           {gallery.length === 0 ? (
-            <p className="rounded-xl border border-ivory-200 p-4 text-center text-xs text-ink-muted">
+            <p className="rounded-xl border border-ivory-200 p-6 text-center text-sm text-ink-muted">
               Esta propiedad aún no tiene fotos.
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-2.5">
-              {gallery.map((url, idx) => (
-                <div
-                  key={`${url}-${idx}`}
-                  className={`overflow-hidden rounded-xl border bg-ivory-50 ${
-                    idx === 0 ? 'border-2 border-gold shadow-sm' : 'border-ivory-200'
-                  }`}
-                >
-                  <div className="relative aspect-[4/3] bg-navy-950/5">
-                    <img src={url} alt={`Foto ${idx + 1}`} loading="lazy" className="h-full w-full object-cover" />
-                    <span className="absolute top-1.5 left-1.5 rounded bg-navy-950/85 px-1.5 py-0.5 font-mono text-[10px] font-bold text-gold-light">
-                      {idx === 0 ? 'PORTADA' : `#${idx + 1}`}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-1 p-1.5">
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        disabled={idx === 0}
-                        onClick={() => movePhoto(idx, idx - 1)}
-                        title="Mover antes"
-                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-ivory-300 bg-white text-navy-900 hover:border-gold disabled:opacity-30"
-                      >
-                        <ArrowLeft className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={idx === gallery.length - 1}
-                        onClick={() => movePhoto(idx, idx + 1)}
-                        title="Mover después"
-                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-ivory-300 bg-white text-navy-900 hover:border-gold disabled:opacity-30"
-                      >
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
-                      {idx > 0 && (
+            <>
+              <p className="text-xs text-ink-soft">
+                Arrastra cualquier foto y suéltala sobre otra para cambiar el orden al instante. La foto <strong>#1 (PORTADA)</strong> es la que sale en portada y tarjetas.
+              </p>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                {gallery.map((url, idx) => {
+                  const isDragTarget = dragOverPhotoIdx === idx && dragPhotoIdx !== idx;
+                  return (
+                    <div
+                      key={`${url}-${idx}`}
+                      draggable
+                      onDragStart={() => setDragPhotoIdx(idx)}
+                      onDragOver={(e) => {
+                        if (dragPhotoIdx === null) return;
+                        e.preventDefault();
+                        setDragOverPhotoIdx(idx);
+                      }}
+                      onDragLeave={() => setDragOverPhotoIdx((cur) => (cur === idx ? null : cur))}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (dragPhotoIdx !== null && dragPhotoIdx !== idx) {
+                          movePhoto(dragPhotoIdx, idx);
+                        }
+                        setDragPhotoIdx(null);
+                        setDragOverPhotoIdx(null);
+                      }}
+                      onDragEnd={() => {
+                        setDragPhotoIdx(null);
+                        setDragOverPhotoIdx(null);
+                      }}
+                      className={`cursor-grab overflow-hidden rounded-xl border bg-ivory-50 transition-all active:cursor-grabbing ${
+                        isDragTarget
+                          ? 'scale-[1.02] border-2 border-emerald-500 ring-2 ring-emerald-300/60'
+                          : idx === 0
+                            ? 'border-2 border-gold shadow-sm'
+                            : 'border-ivory-200 hover:border-gold/70'
+                      } ${dragPhotoIdx === idx ? 'opacity-40' : ''}`}
+                    >
+                      <div className="relative aspect-[4/3] bg-navy-950/5">
+                        <img
+                          src={url}
+                          alt={`Foto ${idx + 1}`}
+                          loading="lazy"
+                          draggable={false}
+                          className="h-full w-full object-cover select-none"
+                        />
+                        <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded bg-navy-950/85 px-1.5 py-0.5 font-mono text-[10px] font-bold text-gold-light">
+                          <GripVertical className="h-3 w-3" />
+                          {idx === 0 ? 'PORTADA' : `#${idx + 1}`}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-1 p-1.5">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => movePhoto(idx, idx - 1)}
+                            title="Mover antes"
+                            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-ivory-300 bg-white text-navy-900 hover:border-gold disabled:opacity-30"
+                          >
+                            <ArrowLeft className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === gallery.length - 1}
+                            onClick={() => movePhoto(idx, idx + 1)}
+                            title="Mover después"
+                            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-ivory-300 bg-white text-navy-900 hover:border-gold disabled:opacity-30"
+                          >
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                          {idx > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => movePhoto(idx, 0)}
+                              title="Poner como portada (#1)"
+                              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-gold/50 bg-gold-soft/60 text-bronze hover:bg-gold hover:text-navy-950"
+                            >
+                              <Star className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
                         <button
                           type="button"
-                          onClick={() => movePhoto(idx, 0)}
-                          title="Poner como portada (#1)"
-                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-gold/50 bg-gold-soft/60 text-bronze hover:bg-gold hover:text-navy-950"
+                          onClick={() => handleDeletePhoto(url)}
+                          title="Eliminar foto"
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-rose-200 bg-white text-rose-600 hover:bg-rose-50"
                         >
-                          <Star className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
-                      )}
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDeletePhoto(url)}
-                      title="Eliminar foto"
-                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-rose-200 bg-white text-rose-600 hover:bg-rose-50"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </div>
       )}
 
-      {/* PESTAÑA 4: EXPEDIENTE (GASTOS, EXCLUSIVA, CAPTACIÓN) + DOCUMENTOS PRIVADOS */}
+      {/* PESTAÑA 4: EXPEDIENTE (GASTOS, EXCLUSIVA, CAPTACIÓN) + DOCUMENTOS PRIVADOS EN 2 COLUMNAS */}
       {tab === 'docs' && (
-        <div className="space-y-5">
+        <div className="grid gap-6 lg:grid-cols-2">
           {/* Bloque A: Gastos y datos de captación */}
           <form onSubmit={onSaveOwner} className="space-y-3 rounded-xl border border-ivory-200 bg-ivory-50/70 p-3.5">
             <p className="text-xs font-bold tracking-wide text-navy-950 uppercase">

@@ -530,9 +530,32 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
         </div>
       </div>
 
-      {/* Layout lista ordenable + editor lateral de propietario */}
-      <div className="grid gap-6 lg:grid-cols-5">
-        <div className="space-y-2.5 lg:col-span-3">
+      {/* Vista a ANCHO COMPLETO: o el editor de la propiedad seleccionada, o el listado ordenable */}
+      {draft && selectedProperty ? (
+        <PropertyCrmEditor
+          property={selectedProperty}
+          ownerDraft={draft}
+          onChangeOwnerDraft={setDraft}
+          onSaveOwner={handleSaveOwner}
+          savingOwner={saving}
+          ownerStatusMsg={statusMsg}
+          optimizeImage={optimizeImageForUpload}
+          onBack={() => {
+            setEditingSlug(null);
+            setDraft(null);
+            setStatusMsg('');
+          }}
+          onPropertyUpdated={(updated) => {
+            setPropsList((prev) => prev.map((item) => (item.slug === updated.slug ? updated : item)));
+          }}
+          onPropertyDeleted={(deletedSlug) => {
+            setPropsList((prev) => prev.filter((item) => item.slug !== deletedSlug));
+            setEditingSlug(null);
+            setDraft(null);
+          }}
+        />
+      ) : (
+        <div className="space-y-2.5">
           {(query || filterMode !== 'active') && (
             <p className="rounded-xl border border-gold/40 bg-gold-soft/60 px-3.5 py-2 text-xs text-ink-soft">
               Para reordenar propiedades en la web (arrastrando o con las flechas ↑ ↓), limpia el buscador y selecciona <strong>Activas</strong>.
@@ -540,7 +563,6 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
           )}
           {filtered.map((p, index) => {
             const rec = records[p.slug];
-            const isSelected = editingSlug === p.slug;
             const hasOwner = Boolean(rec?.ownerName || rec?.privateNote);
             const canReorder = !query && filterMode === 'active';
             const isDragTarget = dragOverSlug === p.slug && draggedSlug !== p.slug;
@@ -571,9 +593,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
                 className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-all ${
                   isDragTarget
                     ? 'border-2 border-emerald-500 bg-emerald-50/60 shadow-md'
-                    : isSelected
-                      ? 'border-gold bg-gold-soft/70 shadow-sm'
-                      : 'border-ivory-200 bg-surface hover:border-gold/60'
+                    : 'border-ivory-200 bg-surface hover:border-gold/60'
                 } ${draggedSlug === p.slug ? 'opacity-50' : ''}`}
               >
                 {/* Controles de orden: arrastrar + #1 + ↑ ↓ */}
@@ -669,45 +689,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
             );
           })}
         </div>
-
-        {/* Panel derecho: CRM completo en 4 pestañas */}
-        <div className="lg:col-span-2">
-          <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl border border-gold/40 bg-surface p-5 shadow-lg">
-            {!draft || !selectedProperty ? (
-              <div className="space-y-3 text-sm text-ink-soft">
-                <p className="font-serif text-lg font-semibold text-navy-950">CRM de Propiedad y Expediente</p>
-                <p>
-                  Haz clic en cualquier propiedad de la izquierda para gestionar sus 4 secciones:
-                </p>
-                <ul className="list-disc space-y-1 pl-5 text-xs">
-                  <li><strong>Propietario:</strong> contacto, llaves, acuerdo de comisión y notas privadas.</li>
-                  <li><strong>Propiedad:</strong> precio, estado (En Venta / Reservada / Vendida), archivar o editar textos.</li>
-                  <li><strong>Fotos:</strong> ordenar, elegir portada, subir nuevas optimizadas o borrar.</li>
-                  <li><strong>Expediente:</strong> Comunidad, IBI, Basura, Exclusiva y documentos legales privados (Escrituras, Nota Simple, DNI).</li>
-                </ul>
-              </div>
-            ) : (
-              <PropertyCrmEditor
-                property={selectedProperty}
-                ownerDraft={draft}
-                onChangeOwnerDraft={setDraft}
-                onSaveOwner={handleSaveOwner}
-                savingOwner={saving}
-                ownerStatusMsg={statusMsg}
-                optimizeImage={optimizeImageForUpload}
-                onPropertyUpdated={(updated) => {
-                  setPropsList((prev) => prev.map((item) => (item.slug === updated.slug ? updated : item)));
-                }}
-                onPropertyDeleted={(deletedSlug) => {
-                  setPropsList((prev) => prev.filter((item) => item.slug !== deletedSlug));
-                  setEditingSlug(null);
-                  setDraft(null);
-                }}
-              />
-            )}
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* Directorio importado de propietarios WordPress */}
       {standaloneOwners.length > 0 && (

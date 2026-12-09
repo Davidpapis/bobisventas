@@ -49,16 +49,26 @@ export default function HeroReelBobis({
 
   const [active, setActive] = useState(0);
   const [prevActive, setPrevActive] = useState<number | null>(null);
-  const [cycle, setCycle] = useState(0);
+  const [runKeys, setRunKeys] = useState<number[]>([1, 0, 0, 0]);
+
+  function goToSlide(nextIdx: number) {
+    setActive((current) => {
+      if (current === nextIdx) return current;
+      setPrevActive(current);
+      setRunKeys((prev) => prev.map((v, i) => (i === nextIdx ? v + 1 : v)));
+      return nextIdx;
+    });
+  }
 
   useEffect(() => {
     const id = window.setInterval(() => {
       setActive((current) => {
+        const nextIdx = (current + 1) % slides.length;
         setPrevActive(current);
-        return (current + 1) % slides.length;
+        setRunKeys((prev) => prev.map((v, i) => (i === nextIdx ? v + 1 : v)));
+        return nextIdx;
       });
-      setCycle((c) => c + 1);
-    }, 6000);
+    }, 6200);
     return () => window.clearInterval(id);
   }, [slides.length]);
 
@@ -72,7 +82,7 @@ export default function HeroReelBobis({
           to { transform: scale(1.09); }
         }
         .bobis-ken-burns {
-          animation: bobisKenBurns 8.5s linear forwards;
+          animation: bobisKenBurns 9s linear forwards;
           will-change: transform;
         }
         @media (prefers-reduced-motion: reduce) {
@@ -81,8 +91,8 @@ export default function HeroReelBobis({
       `}</style>
       {/* Hero inmersivo: sube por detrás del Header transparente y remata con onda orgánica curva */}
       <div className="relative overflow-hidden">
-        {/* Fotografía 100% clara y visible (sin difuminado opaco a la izquierda) */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        {/* Fotografía 100% clara y visible (contenedor aislado z-0 para no tapar nunca la onda) */}
+        <div className="pointer-events-none absolute inset-0 z-0 isolate overflow-hidden" aria-hidden="true">
           {slides.map((slide, idx) => {
             const isCurrent = idx === active;
             const isLeaving = idx === prevActive && !isCurrent;
@@ -90,12 +100,12 @@ export default function HeroReelBobis({
             return (
               <div
                 key={slide.src}
-                className={`absolute inset-0 transition-opacity duration-[1400ms] ease-in-out ${
+                className={`absolute inset-0 transition-opacity duration-[1600ms] ease-in-out ${
                   isCurrent ? 'z-[2] opacity-100' : isLeaving ? 'z-[1] opacity-0' : 'z-0 opacity-0'
                 }`}
               >
                 <img
-                  key={isCurrent ? `${slide.src}-${cycle}` : slide.src}
+                  key={`${slide.src}-${runKeys[idx] ?? 0}`}
                   src={slide.src}
                   alt={`Marbella — ${slide.tagEs}`}
                   loading={idx === 0 ? 'eager' : 'lazy'}
@@ -109,19 +119,19 @@ export default function HeroReelBobis({
 
           {/* Halo radial muy ligero solo detrás del texto izquierdo para mantener la foto totalmente nítida */}
           <div
-            className="absolute inset-0"
+            className="absolute inset-0 z-[3]"
             style={{
               background:
                 'radial-gradient(ellipse 58% 72% at 22% 46%, rgba(250,247,241,0.78) 0%, rgba(250,247,241,0.36) 52%, rgba(250,247,241,0) 84%)',
             }}
           />
-          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/55 via-white/20 to-transparent" />
+          <div className="absolute inset-x-0 top-0 z-[3] h-28 bg-gradient-to-b from-white/55 via-white/20 to-transparent" />
 
           {/* Trazo arquitectónico curvo fino decorativo en el lateral izquierdo */}
           <svg
             viewBox="0 0 320 520"
             fill="none"
-            className="absolute top-12 left-0 hidden h-[440px] w-auto opacity-45 lg:block"
+            className="absolute top-12 left-0 z-[3] hidden h-[440px] w-auto opacity-45 lg:block"
           >
             <path
               d="M-40 20 C 140 80, 150 260, -20 420"
@@ -132,7 +142,7 @@ export default function HeroReelBobis({
         </div>
 
         {/* Contenido editorial */}
-        <div className="relative mx-auto max-w-7xl px-4 pt-36 pb-36 sm:px-6 lg:px-8 lg:pt-40 lg:pb-44">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pt-36 pb-36 sm:px-6 lg:px-8 lg:pt-40 lg:pb-44">
           <div className="max-w-xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-gold/45 bg-white/90 px-4 py-1.5 text-xs font-semibold tracking-wide text-navy-900 shadow-xs backdrop-blur-sm">
               <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
@@ -186,7 +196,7 @@ export default function HeroReelBobis({
                 type="button"
                 role="tab"
                 aria-selected={idx === active}
-                onClick={() => setActive(idx)}
+                onClick={() => goToSlide(idx)}
                 className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md transition-all ${
                   idx === active
                     ? 'bg-navy-900 text-gold-light shadow-md'
@@ -199,12 +209,12 @@ export default function HeroReelBobis({
           </div>
         </div>
 
-        {/* Onda orgánica asimétrica en la base del Hero (no recta, exactamente como tu referencia) */}
+        {/* Onda orgánica asimétrica en la base del Hero (siempre por encima de las fotos con z-20) */}
         <svg
           viewBox="0 0 1440 120"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-0 left-0 h-16 w-full sm:h-24"
+          className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 h-16 w-full sm:h-24"
         >
           <path
             d="M0,78 C240,18 540,115 940,76 C1180,52 1340,26 1440,8 L1440,120 L0,120 Z"

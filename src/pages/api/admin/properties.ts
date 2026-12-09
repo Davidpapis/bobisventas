@@ -280,6 +280,12 @@ export const POST: APIRoute = async ({ cookies, request }) => {
         keysLocation,
         privateNote,
         privateAlbumUrl,
+        communityFeeEur: null,
+        ibiEur: null,
+        garbageFeeEur: null,
+        isExclusive: false,
+        acquisitionDate: '',
+        soldAt: '',
       });
     }
 
@@ -318,11 +324,29 @@ export const PATCH: APIRoute = async ({ cookies, request }) => {
     const body = (await request.json()) as {
       updates?: Array<{
         slug: string;
+        refCode?: string;
         sortOrder?: number;
         status?: 'available' | 'reserved' | 'sold';
         isActive?: boolean;
         featured?: boolean;
         priceEur?: number;
+        propertyType?: 'apartment' | 'studio' | 'penthouse' | 'duplex' | 'villa' | 'townhouse' | 'commercial';
+        zone?: string;
+        bedrooms?: number;
+        bathrooms?: number;
+        builtSqm?: number;
+        terraceSqm?: number;
+        plotSqm?: number;
+        seaView?: boolean;
+        beachfront?: boolean;
+        hasPool?: boolean;
+        hasGarage?: boolean;
+        titleEs?: string;
+        summaryEs?: string;
+        descriptionEs?: string;
+        titleEn?: string;
+        summaryEn?: string;
+        descriptionEn?: string;
       }>;
     };
 
@@ -340,6 +364,9 @@ export const PATCH: APIRoute = async ({ cookies, request }) => {
       const validUpdates = updates
         .map((u) => {
           const patch: Parameters<typeof updatePropertyInSupabase>[1] = {};
+          if (typeof u.refCode === 'string' && u.refCode.trim().length >= 2) {
+            patch.ref_code = u.refCode.trim().toUpperCase().slice(0, 40);
+          }
           if (typeof u.sortOrder === 'number' && Number.isFinite(u.sortOrder)) {
             patch.sort_order = Math.round(u.sortOrder);
           }
@@ -355,6 +382,47 @@ export const PATCH: APIRoute = async ({ cookies, request }) => {
           if (typeof u.priceEur === 'number' && Number.isFinite(u.priceEur) && u.priceEur >= 0) {
             patch.price_eur = Math.round(u.priceEur);
           }
+          if (
+            u.propertyType &&
+            ['apartment', 'studio', 'penthouse', 'duplex', 'villa', 'townhouse', 'commercial'].includes(
+              u.propertyType
+            )
+          ) {
+            patch.property_type = u.propertyType;
+          }
+          if (typeof u.zone === 'string' && u.zone.trim().length >= 2) {
+            patch.zone = u.zone.trim();
+          }
+          if (typeof u.bedrooms === 'number' && Number.isFinite(u.bedrooms)) {
+            patch.bedrooms = Math.max(0, Math.min(15, Math.round(u.bedrooms)));
+          }
+          if (typeof u.bathrooms === 'number' && Number.isFinite(u.bathrooms)) {
+            patch.bathrooms = Math.max(0, Math.min(15, u.bathrooms));
+          }
+          if (typeof u.builtSqm === 'number' && Number.isFinite(u.builtSqm)) {
+            patch.built_sqm = Math.max(0, Math.round(u.builtSqm));
+          }
+          if (typeof u.terraceSqm === 'number' && Number.isFinite(u.terraceSqm)) {
+            patch.terrace_sqm = Math.max(0, Math.round(u.terraceSqm));
+          }
+          if (typeof u.plotSqm === 'number' && Number.isFinite(u.plotSqm)) {
+            patch.plot_sqm = Math.max(0, Math.round(u.plotSqm));
+          }
+          if (typeof u.seaView === 'boolean') patch.sea_view = u.seaView;
+          if (typeof u.beachfront === 'boolean') patch.beachfront = u.beachfront;
+          if (typeof u.hasPool === 'boolean') patch.has_pool = u.hasPool;
+          if (typeof u.hasGarage === 'boolean') patch.has_garage = u.hasGarage;
+          if (typeof u.titleEs === 'string' && u.titleEs.trim().length >= 5) {
+            patch.title_es = u.titleEs.trim().slice(0, 140);
+          }
+          if (typeof u.summaryEs === 'string') patch.summary_es = u.summaryEs.trim().slice(0, 260);
+          if (typeof u.descriptionEs === 'string') patch.description_es = u.descriptionEs.trim();
+          if (typeof u.titleEn === 'string' && u.titleEn.trim().length >= 5) {
+            patch.title_en = u.titleEn.trim().slice(0, 140);
+          }
+          if (typeof u.summaryEn === 'string') patch.summary_en = u.summaryEn.trim().slice(0, 260);
+          if (typeof u.descriptionEn === 'string') patch.description_en = u.descriptionEn.trim();
+
           return { slug: u.slug, patch };
         })
         .filter((item) => Object.keys(item.patch).length > 0);

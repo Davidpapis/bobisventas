@@ -74,7 +74,55 @@ async function main() {
   assert.equal(owners[0].property_id, createdProp.id, 'FK property_id debe coincidir con properties.id');
   console.log('✅ 1. Alta atómica consistente (properties + property_owners con FK) OK');
 
-  // 2. Borrado del padre sin dejar huérfanos (ON DELETE CASCADE)
+  // 1B. Documento privado en bucket property-documents (public = false) + FK + URL firmada
+  const docPath = `_healthcheck/${TEST_SLUG}-dni.pdf`;
+  const fakePdf = Buffer.from('%PDF-1.4\n%test\n%%EOF\n', 'utf8');
+  const upDocRes = await fetch(`${URL}/storage/v1/object/property-documents/${docPath}`, {
+    method: 'POST',
+    headers: {
+      apikey: KEY,
+      Authorization: `Bearer ${KEY}`,
+      'Content-Type': 'application/pdf',
+      'x-upsert': 'true',
+    },
+    body: new Uint8Array(fakePdf),
+  });
+  assert.ok(upDocRes.ok, `Subida de documento privado falló: ${upDocRes.status}`);
+
+  const docInsert = await fetch(`${URL}/rest/v1/property_documents`, {
+    method: 'POST',
+    headers: { ...HEADERS, Prefer: 'return=representation' },
+    body: JSON.stringify({
+      property_id: createdProp.id,
+      property_slug: TEST_SLUG,
+      category: 'dni',
+      file_name: 'dni-prueba.pdf',
+      storage_path: docPath,
+      mime_type: 'application/pdf',
+      size_bytes: fakePdf.length,
+    }),
+  });
+  assert.equal(docInsert.status, 201, `Insert property_documents falló: ${await docInsert.clone().text()}`);
+
+  // Verificar que el bucket privado NO responde públicamente
+  const publicAttempt = await fetch(`${URL}/storage/v1/object/public/property-documents/${docPath}`);
+  assert.notEqual(publicAttempt.status, 200, 'El bucket property-documents NO debe ser público');
+
+  // Verificar que la URL firmada temporal (60s) SÍ funciona
+  const signRes = await fetch(`${URL}/storage/v1/object/sign/property-documents/${docPath}`, {
+    method: 'POST',
+    headers: HEADERS,
+    body: JSON.stringify({ expiresIn: 60 }),
+  });
+  assert.equal(signRes.status, 200, 'Debe generar URL firmada');
+  const signedJson = await signRes.json();
+  const signedRel = signedJson.signedURL || signedJson.signedUrl || '';
+  const signedFull = signedRel.startsWith('http') ? signedRel : `${URL}/storage/v1${signedRel}`;
+  const signedFetch = await fetch(signedFull);
+  assert.equal(signedFetch.status, 200, 'La URL firmada temporal debe abrir el PDF privado');
+  console.log('✅ 1B. Expediente privado RGPD (bucket privado bloqueado + URL firmada 60s) OK');
+
+  // 2. Borrado del padre sin dejar huérfanos (ON DELETE CASCADE en owners y documents)
   const delRes = await fetch(
     `${URL}/rest/v1/properties?slug=eq.${encodeURIComponent(TEST_SLUG)}`,
     { method: 'DELETE', headers: HEADERS }
@@ -87,7 +135,21 @@ async function main() {
   );
   const orphans = await orphanCheck.json();
   assert.equal(orphans.length, 0, 'ON DELETE CASCADE debe eliminar el propietario sin dejar huérfanos');
-  console.log('✅ 2. Borrado sin huérfanos (ON DELETE CASCADE) OK');
+
+  const orphanDocs = await (
+    await fetch(`${URL}/rest/v1/property_documents?property_slug=eq.${encodeURIComponent(TEST_SLUG)}&select=id`, {
+      headers: HEADERS,
+    })
+  ).json();
+  assert.equal(orphanDocs.length, 0, 'ON DELETE CASCADE debe eliminar los documentos sin dejar huérfanos');
+
+  // Limpiar archivo de prueba en Storage privado
+  await fetch(`${URL}/storage/v1/object/property-documents`, {
+    method: 'DELETE',
+    headers: HEADERS,
+    body: JSON.stringify({ prefixes: [docPath] }),
+  });
+  console.log('✅ 2. Borrado sin huérfanos (ON DELETE CASCADE en propietarios y documentos) OK');
 
   // 3. Atomicidad ante fallos (check constraint en propietario/propiedad no deja parciales)
   const failSlug = `test-rollback-${Date.now()}`;

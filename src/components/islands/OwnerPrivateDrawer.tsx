@@ -20,6 +20,12 @@ const EMPTY_FORM = (slug: string, refCode: string, title: string): OwnerRecord =
   keysLocation: '',
   privateNote: '',
   privateAlbumUrl: '',
+  communityFeeEur: null,
+  ibiEur: null,
+  garbageFeeEur: null,
+  isExclusive: false,
+  acquisitionDate: '',
+  soldAt: '',
 });
 
 export default function OwnerPrivateDrawer({ propertySlug, refCode, propertyTitle }: Props) {

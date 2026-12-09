@@ -17,15 +17,32 @@ import {
   ArrowUpToLine,
 } from 'lucide-react';
 import type { OwnerRecord, StandaloneOwner } from '../../lib/owners-store';
+import PropertyCrmEditor from './PropertyCrmEditor';
 
 export interface PropertySummaryRow {
   slug: string;
   refCode: string;
   title: string;
+  titleEn: string;
+  descriptionEs: string;
   zone: string;
+  propertyType: 'apartment' | 'studio' | 'penthouse' | 'duplex' | 'villa' | 'townhouse' | 'commercial';
+  status: 'available' | 'reserved' | 'sold';
+  isActive: boolean;
+  featured: boolean;
+  priceEur: number;
   priceFormatted: string;
+  bedrooms: number;
+  bathrooms: number;
+  builtSqm: number;
+  terraceSqm: number;
+  seaView: boolean;
+  beachfront: boolean;
+  hasPool: boolean;
+  hasGarage: boolean;
   href: string;
   coverImage: string;
+  gallery: string[];
   sortOrder: number;
 }
 
@@ -51,7 +68,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
   const [records, setRecords] = useState<Record<string, OwnerRecord>>({});
   const [standaloneOwners, setStandaloneOwners] = useState<StandaloneOwner[]>([]);
   const [query, setQuery] = useState('');
-  const [filterMode, setFilterMode] = useState<'all' | 'assigned' | 'pending'>('all');
+  const [filterMode, setFilterMode] = useState<'active' | 'archived' | 'assigned' | 'pending'>('active');
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const [draft, setDraft] = useState<OwnerRecord | null>(null);
   const [saving, setSaving] = useState(false);
@@ -133,6 +150,12 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
         keysLocation: '',
         privateNote: '',
         privateAlbumUrl: '',
+        communityFeeEur: null,
+        ibiEur: null,
+        garbageFeeEur: null,
+        isExclusive: false,
+        acquisitionDate: '',
+        soldAt: '',
       }
     );
   }
@@ -318,11 +341,19 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
     [propsList, records]
   );
 
+  const archivedCount = useMemo(
+    () => propsList.filter((p) => !p.isActive || p.status === 'sold').length,
+    [propsList]
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return propsList.filter((p) => {
       const rec = records[p.slug];
       const hasOwner = Boolean(rec?.ownerName || rec?.privateNote);
+      const isArchivedOrSold = !p.isActive || p.status === 'sold';
+      if (filterMode === 'active' && !p.isActive) return false;
+      if (filterMode === 'archived' && !isArchivedOrSold) return false;
       if (filterMode === 'assigned' && !hasOwner) return false;
       if (filterMode === 'pending' && hasOwner) return false;
       if (!q) return true;
@@ -330,6 +361,11 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
       return hay.includes(q);
     });
   }, [propsList, records, query, filterMode]);
+
+  const selectedProperty = useMemo(
+    () => propsList.find((p) => p.slug === editingSlug) || null,
+    [propsList, editingSlug]
+  );
 
   if (checking) {
     return (
@@ -469,19 +505,26 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
           />
         </div>
 
-        <div className="flex gap-2">
-          {(['all', 'assigned', 'pending'] as const).map((mode) => (
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              { id: 'active', label: `Activas (${propsList.filter((p) => p.isActive).length})` },
+              { id: 'archived', label: `Archivadas / Vendidas (${archivedCount})` },
+              { id: 'assigned', label: 'Con propietario' },
+              { id: 'pending', label: 'Sin propietario' },
+            ] as const
+          ).map(({ id, label }) => (
             <button
-              key={mode}
+              key={id}
               type="button"
-              onClick={() => setFilterMode(mode)}
-              className={`min-h-[44px] cursor-pointer rounded-xl border px-4 text-xs font-semibold transition-colors ${
-                filterMode === mode
+              onClick={() => setFilterMode(id)}
+              className={`min-h-[44px] cursor-pointer rounded-xl border px-3.5 text-xs font-semibold transition-colors ${
+                filterMode === id
                   ? 'border-navy-900 bg-navy-900 text-gold-light'
                   : 'border-ivory-300 bg-surface text-ink hover:border-gold'
               }`}
             >
-              {mode === 'all' ? 'Todas' : mode === 'assigned' ? 'Con propietario' : 'Sin propietario'}
+              {label}
             </button>
           ))}
         </div>
@@ -490,16 +533,16 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
       {/* Layout lista ordenable + editor lateral de propietario */}
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="space-y-2.5 lg:col-span-3">
-          {(query || filterMode !== 'all') && (
+          {(query || filterMode !== 'active') && (
             <p className="rounded-xl border border-gold/40 bg-gold-soft/60 px-3.5 py-2 text-xs text-ink-soft">
-              Para reordenar propiedades (arrastrando o con las flechas ↑ ↓), limpia el buscador y selecciona <strong>Todas</strong>.
+              Para reordenar propiedades en la web (arrastrando o con las flechas ↑ ↓), limpia el buscador y selecciona <strong>Activas</strong>.
             </p>
           )}
           {filtered.map((p, index) => {
             const rec = records[p.slug];
             const isSelected = editingSlug === p.slug;
             const hasOwner = Boolean(rec?.ownerName || rec?.privateNote);
-            const canReorder = !query && filterMode === 'all';
+            const canReorder = !query && filterMode === 'active';
             const isDragTarget = dragOverSlug === p.slug && draggedSlug !== p.slug;
             return (
               <div
@@ -594,6 +637,21 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
                     </span>
                     <span className="text-xs font-medium text-bronze">{p.zone}</span>
                     <span className="text-xs font-semibold text-navy-900 tabular-nums">{p.priceFormatted}</span>
+                    {!p.isActive && (
+                      <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 uppercase">
+                        Archivada
+                      </span>
+                    )}
+                    {p.status === 'reserved' && (
+                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 uppercase">
+                        Reservada
+                      </span>
+                    )}
+                    {p.status === 'sold' && (
+                      <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-800 uppercase">
+                        Vendida
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1 line-clamp-1 text-sm font-semibold text-navy-900">{p.title}</p>
                 </div>
@@ -612,146 +670,40 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
           })}
         </div>
 
-        {/* Panel derecho: Ficha del Propietario */}
+        {/* Panel derecho: CRM completo en 4 pestañas */}
         <div className="lg:col-span-2">
-          <div className="sticky top-28 rounded-2xl border border-gold/40 bg-navy-900 p-6 text-white shadow-lg">
-            {!draft ? (
-              <div className="space-y-3 text-sm text-white/80">
-                <p className="font-display text-lg font-semibold text-gold-light">Ficha Privada de Propietario</p>
+          <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl border border-gold/40 bg-surface p-5 shadow-lg">
+            {!draft || !selectedProperty ? (
+              <div className="space-y-3 text-sm text-ink-soft">
+                <p className="font-serif text-lg font-semibold text-navy-950">CRM de Propiedad y Expediente</p>
                 <p>
-                  Haz clic en cualquier propiedad de la izquierda para consultar o editar quién es su propietario, su teléfono, llaves, comisión, notas privadas o enlace al álbum privado.
+                  Haz clic en cualquier propiedad de la izquierda para gestionar sus 4 secciones:
                 </p>
-                <p className="text-xs text-white/60">
-                  Usa las flechas ↑ y ↓ para cambiar el orden en que salen en la web y pulsa «Guardar nuevo orden».
-                </p>
+                <ul className="list-disc space-y-1 pl-5 text-xs">
+                  <li><strong>Propietario:</strong> contacto, llaves, acuerdo de comisión y notas privadas.</li>
+                  <li><strong>Propiedad:</strong> precio, estado (En Venta / Reservada / Vendida), archivar o editar textos.</li>
+                  <li><strong>Fotos:</strong> ordenar, elegir portada, subir nuevas optimizadas o borrar.</li>
+                  <li><strong>Expediente:</strong> Comunidad, IBI, Basura, Exclusiva y documentos legales privados (Escrituras, Nota Simple, DNI).</li>
+                </ul>
               </div>
             ) : (
-              <form onSubmit={handleSaveOwner} className="space-y-3.5">
-                <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
-                  <div>
-                    <p className="font-mono text-xs text-gold-light">{draft.refCode}</p>
-                    <h3 className="line-clamp-1 font-display text-base font-semibold">{draft.propertyTitle}</h3>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs">
-                    <a
-                      href={`/propiedades/${draft.propertySlug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-gold-light hover:underline"
-                    >
-                      Ver web
-                    </a>
-                    <span className="text-white/30">|</span>
-                    <a
-                      href={`/window-card/${draft.propertySlug}?logo=1`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-gold-light hover:underline"
-                    >
-                      PDF
-                    </a>
-                  </div>
-                </div>
-
-                <label className="flex flex-col gap-1 text-xs">
-                  <span className="font-semibold text-gold-light uppercase">Propietario</span>
-                  <input
-                    type="text"
-                    value={draft.ownerName}
-                    onChange={(e) => setDraft({ ...draft, ownerName: e.target.value })}
-                    className="min-h-[42px] rounded-lg border border-white/15 bg-navy-950 px-3 text-sm text-white"
-                  />
-                </label>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1 text-xs">
-                    <span className="font-semibold text-gold-light uppercase">Teléfono</span>
-                    <input
-                      type="text"
-                      value={draft.ownerPhone}
-                      onChange={(e) => setDraft({ ...draft, ownerPhone: e.target.value })}
-                      className="min-h-[42px] rounded-lg border border-white/15 bg-navy-950 px-3 text-sm text-white"
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1 text-xs">
-                    <span className="font-semibold text-gold-light uppercase">Email</span>
-                    <input
-                      type="email"
-                      value={draft.ownerEmail}
-                      onChange={(e) => setDraft({ ...draft, ownerEmail: e.target.value })}
-                      className="min-h-[42px] rounded-lg border border-white/15 bg-navy-950 px-3 text-sm text-white"
-                    />
-                  </label>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1 text-xs">
-                    <span className="font-semibold text-gold-light uppercase">Comisión</span>
-                    <input
-                      type="text"
-                      value={draft.commission}
-                      onChange={(e) => setDraft({ ...draft, commission: e.target.value })}
-                      className="min-h-[42px] rounded-lg border border-white/15 bg-navy-950 px-3 text-sm text-white"
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1 text-xs">
-                    <span className="font-semibold text-gold-light uppercase">Llaves</span>
-                    <input
-                      type="text"
-                      value={draft.keysLocation}
-                      onChange={(e) => setDraft({ ...draft, keysLocation: e.target.value })}
-                      className="min-h-[42px] rounded-lg border border-white/15 bg-navy-950 px-3 text-sm text-white"
-                    />
-                  </label>
-                </div>
-
-                <label className="flex flex-col gap-1 text-xs">
-                  <span className="font-semibold text-gold-light uppercase">Álbum privado (URL)</span>
-                  <div className="flex gap-2">
-                    <input
-                      type="url"
-                      value={draft.privateAlbumUrl}
-                      onChange={(e) => setDraft({ ...draft, privateAlbumUrl: e.target.value })}
-                      placeholder="https://..."
-                      className="min-h-[42px] flex-1 rounded-lg border border-white/15 bg-navy-950 px-3 text-sm text-white"
-                    />
-                    {draft.privateAlbumUrl && (
-                      <a
-                        href={draft.privateAlbumUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] items-center gap-1 rounded-lg border border-gold/50 px-3 text-xs text-gold-light"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    )}
-                  </div>
-                </label>
-
-                <label className="flex flex-col gap-1 text-xs">
-                  <span className="font-semibold text-gold-light uppercase">Notas privadas</span>
-                  <textarea
-                    rows={4}
-                    value={draft.privateNote}
-                    onChange={(e) => setDraft({ ...draft, privateNote: e.target.value })}
-                    className="rounded-lg border border-white/15 bg-navy-950 p-3 text-sm text-white"
-                  />
-                </label>
-
-                {statusMsg && (
-                  <p className="flex items-center gap-2 rounded-lg bg-emerald-950/70 px-3 py-2 text-xs text-emerald-200">
-                    <Check className="h-4 w-4" /> {statusMsg}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="btn-tactile btn-brand-gold min-h-[46px] w-full cursor-pointer rounded-lg px-5 text-sm font-bold disabled:opacity-60"
-                >
-                  {saving ? 'Guardando...' : 'Guardar propietario'}
-                </button>
-              </form>
+              <PropertyCrmEditor
+                property={selectedProperty}
+                ownerDraft={draft}
+                onChangeOwnerDraft={setDraft}
+                onSaveOwner={handleSaveOwner}
+                savingOwner={saving}
+                ownerStatusMsg={statusMsg}
+                optimizeImage={optimizeImageForUpload}
+                onPropertyUpdated={(updated) => {
+                  setPropsList((prev) => prev.map((item) => (item.slug === updated.slug ? updated : item)));
+                }}
+                onPropertyDeleted={(deletedSlug) => {
+                  setPropsList((prev) => prev.filter((item) => item.slug !== deletedSlug));
+                  setEditingSlug(null);
+                  setDraft(null);
+                }}
+              />
             )}
           </div>
         </div>

@@ -131,6 +131,68 @@ export async function getActiveProperties(): Promise<PropertyEntry[]> {
   return localEntries.map((e) => ({ id: e.id, data: e.data }));
 }
 
+export async function getAllPropertiesForAdmin(): Promise<PropertyEntry[]> {
+  const sb = getSupabaseServerConfig();
+  if (sb) {
+    const res = await fetch(
+      `${sb.url}/rest/v1/properties?order=is_active.desc,sort_order.asc,price_eur.desc`,
+      {
+        headers: {
+          apikey: sb.serviceKey,
+          Authorization: `Bearer ${sb.serviceKey}`,
+        },
+      }
+    );
+    if (!res.ok) {
+      const detail = await res.text();
+      throw new Error(`Error leyendo propiedades admin en Supabase (${res.status}): ${detail}`);
+    }
+    const rows = (await res.json()) as SupabasePropertyRow[];
+    if (rows.length > 0) {
+      return rows.map(mapRowToEntry);
+    }
+  }
+
+  const localEntries = await getCollection('properties');
+  return localEntries.map((e) => ({ id: e.id, data: e.data }));
+}
+
+export async function getPropertyBySlugForAdmin(slug: string): Promise<PropertyEntry | null> {
+  const cleanSlug = slug.trim();
+  if (!cleanSlug) return null;
+
+  const sb = getSupabaseServerConfig();
+  if (sb) {
+    const res = await fetch(
+      `${sb.url}/rest/v1/properties?slug=eq.${encodeURIComponent(cleanSlug)}&limit=1`,
+      {
+        headers: {
+          apikey: sb.serviceKey,
+          Authorization: `Bearer ${sb.serviceKey}`,
+        },
+      }
+    );
+    if (!res.ok) {
+      const detail = await res.text();
+      throw new Error(`Error leyendo propiedad ${cleanSlug} en Supabase (${res.status}): ${detail}`);
+    }
+    const rows = (await res.json()) as SupabasePropertyRow[];
+    const first = rows[0];
+    return first ? mapRowToEntry(first) : null;
+  }
+
+  const localEntries = await getCollection('properties', ({ data }) => data.slug === cleanSlug);
+  const found = localEntries[0];
+  return found ? { id: found.id, data: found.data } : null;
+}
+
+export function extractSupabaseImagePath(publicUrl: string): string | null {
+  const marker = '/storage/v1/object/public/property-images/';
+  const idx = publicUrl.indexOf(marker);
+  if (idx < 0) return null;
+  return decodeURIComponent(publicUrl.slice(idx + marker.length));
+}
+
 export async function getPropertyBySlug(slug: string): Promise<PropertyEntry | null> {
   const cleanSlug = slug.trim();
   if (!cleanSlug) return null;
@@ -243,11 +305,33 @@ export async function createPropertyWithOwnerInSupabase(
 export async function updatePropertyInSupabase(
   slug: string,
   patch: Partial<{
+    ref_code: string;
     sort_order: number;
     status: 'available' | 'reserved' | 'sold';
     featured: boolean;
     price_eur: number;
     is_active: boolean;
+    property_type: PropertyType;
+    zone: string;
+    bedrooms: number;
+    bathrooms: number;
+    built_sqm: number;
+    terrace_sqm: number;
+    plot_sqm: number;
+    sea_view: boolean;
+    beachfront: boolean;
+    has_pool: boolean;
+    has_garage: boolean;
+    title_es: string;
+    summary_es: string;
+    description_es: string;
+    features_es: string[];
+    title_en: string;
+    summary_en: string;
+    description_en: string;
+    features_en: string[];
+    cover_image: string;
+    gallery: string[];
   }>
 ): Promise<PropertyEntry | null> {
   const sb = getSupabaseServerConfig();

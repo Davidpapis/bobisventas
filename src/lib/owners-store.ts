@@ -20,6 +20,12 @@ export const OwnerRecordSchema = z.object({
   keysLocation: z.string().max(120).optional().default(''),
   privateNote: z.string().max(4000).optional().default(''),
   privateAlbumUrl: z.string().max(500).optional().default(''),
+  communityFeeEur: z.number().min(0).nullable().optional().default(null),
+  ibiEur: z.number().min(0).nullable().optional().default(null),
+  garbageFeeEur: z.number().min(0).nullable().optional().default(null),
+  isExclusive: z.boolean().optional().default(false),
+  acquisitionDate: z.string().max(20).optional().default(''),
+  soldAt: z.string().max(20).optional().default(''),
   updatedAt: z.string().optional(),
 });
 
@@ -136,6 +142,12 @@ function ensureLocalDb(): LocalDbShape {
           keysLocation: '',
           privateNote: r.privateNote || '',
           privateAlbumUrl: r.privateAlbumUrl || '',
+          communityFeeEur: null,
+          ibiEur: null,
+          garbageFeeEur: null,
+          isExclusive: false,
+          acquisitionDate: '',
+          soldAt: '',
           updatedAt: new Date().toISOString(),
         };
       }
@@ -181,6 +193,18 @@ export async function listOwnerRecords(): Promise<{
         keysLocation: row.keys_location || '',
         privateNote: row.private_note || '',
         privateAlbumUrl: row.private_album_url || '',
+        communityFeeEur:
+          row.community_fee_eur !== null && row.community_fee_eur !== undefined
+            ? Number(row.community_fee_eur)
+            : null,
+        ibiEur: row.ibi_eur !== null && row.ibi_eur !== undefined ? Number(row.ibi_eur) : null,
+        garbageFeeEur:
+          row.garbage_fee_eur !== null && row.garbage_fee_eur !== undefined
+            ? Number(row.garbage_fee_eur)
+            : null,
+        isExclusive: Boolean(row.is_exclusive),
+        acquisitionDate: row.acquisition_date ? String(row.acquisition_date).slice(0, 10) : '',
+        soldAt: row.sold_at ? String(row.sold_at).slice(0, 10) : '',
         updatedAt: row.updated_at || '',
       };
     }
@@ -240,6 +264,12 @@ export async function upsertOwnerRecord(input: OwnerRecord): Promise<OwnerRecord
         keys_location: saved.keysLocation,
         private_note: saved.privateNote,
         private_album_url: saved.privateAlbumUrl,
+        community_fee_eur: saved.communityFeeEur ?? null,
+        ibi_eur: saved.ibiEur ?? null,
+        garbage_fee_eur: saved.garbageFeeEur ?? null,
+        is_exclusive: Boolean(saved.isExclusive),
+        acquisition_date: saved.acquisitionDate ? saved.acquisitionDate.slice(0, 10) : null,
+        sold_at: saved.soldAt ? saved.soldAt.slice(0, 10) : null,
         updated_at: now,
       }),
     });

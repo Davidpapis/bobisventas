@@ -1,0 +1,469 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import siteSettings from '../content/singletons/site-settings.json';
+import type { Lang } from '../lib/i18n';
+
+export type LegalDocType = 'legal' | 'privacy' | 'cookies';
+
+interface Props {
+  lang: Lang;
+  docType: LegalDocType;
+}
+
+const { lang, docType } = Astro.props;
+const isEs = lang === 'es';
+
+const ROUTES: Record<LegalDocType, { es: string; en: string }> = {
+  legal: { es: '/aviso-legal', en: '/en/legal' },
+  privacy: { es: '/privacidad', en: '/en/privacy' },
+  cookies: { es: '/cookies', en: '/en/cookies' },
+};
+
+const META: Record<LegalDocType, { titleEs: string; titleEn: string; descEs: string; descEn: string }> = {
+  legal: {
+    titleEs: 'Aviso Legal | Inmobiliaria F. Bobis Marbella',
+    titleEn: 'Legal Notice | Bobis Marbella Real Estate',
+    descEs: 'Aviso legal e información general conforme a la Ley 34/2002 (LSSI-CE) de Inmobiliaria F. Bobis en Marbella.',
+    descEn: 'Legal notice and general corporate information under Spanish Law 34/2002 (LSSI-CE) for Bobis Marbella Real Estate.',
+  },
+  privacy: {
+    titleEs: 'Política de Privacidad (RGPD) | Inmobiliaria F. Bobis',
+    titleEn: 'Privacy Policy (GDPR) | Bobis Marbella Real Estate',
+    descEs: 'Información sobre el tratamiento de datos personales conforme al Reglamento (UE) 2016/679 (RGPD) y la LOPDGDD 3/2018.',
+    descEn: 'Personal data processing policy in accordance with Regulation (EU) 2016/679 (GDPR) and Spanish Organic Law 3/2018.',
+  },
+  cookies: {
+    titleEs: 'Política de Cookies | Inmobiliaria F. Bobis Marbella',
+    titleEn: 'Cookie Policy | Bobis Marbella Real Estate',
+    descEs: 'Información detallada sobre el uso de cookies técnicas y preferencias de privacidad conforme a la Guía AEPD y LSSI-CE.',
+    descEn: 'Detailed information on technical cookies and privacy preferences in compliance with EU ePrivacy and AEPD guidelines.',
+  },
+};
+
+const canonicalPath = ROUTES[docType][lang];
+const meta = META[docType];
+const title = isEs ? meta.titleEs : meta.titleEn;
+const description = isEs ? meta.descEs : meta.descEn;
+const lastUpdated = isEs ? 'Diciembre de 2026' : 'December 2026';
+---
+
+<BaseLayout lang={lang} title={title} description={description} canonicalPath={canonicalPath}>
+  <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    {/* Navegación rápida entre los 3 documentos legales */}
+    <nav
+      aria-label={isEs ? 'Documentación legal' : 'Legal documentation'}
+      class="mb-8 flex flex-wrap gap-2 border-b border-ivory-200 pb-5"
+    >
+      {(
+        [
+          { id: 'legal', es: 'Aviso Legal', en: 'Legal Notice' },
+          { id: 'privacy', es: 'Política de Privacidad', en: 'Privacy Policy' },
+          { id: 'cookies', es: 'Política de Cookies', en: 'Cookie Policy' },
+        ] as const
+      ).map((item) => (
+        <a
+          href={ROUTES[item.id][lang]}
+          class={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+            docType === item.id
+              ? 'bg-navy-950 text-gold-light'
+              : 'border border-ivory-300 bg-surface text-ink-soft hover:border-gold hover:text-navy-950'
+          }`}
+        >
+          {isEs ? item.es : item.en}
+        </a>
+      ))}
+    </nav>
+
+    <article class="space-y-8 text-sm leading-relaxed text-ink-soft sm:text-base">
+      {/* 1. AVISO LEGAL / LEGAL NOTICE (LSSI-CE) */}
+      {docType === 'legal' && isEs && (
+        <>
+          <header>
+            <p class="font-mono text-xs font-semibold tracking-[0.2em] text-bronze uppercase">
+              Ley 34/2002 (LSSI-CE) · Última actualización: {lastUpdated}
+            </p>
+            <h1 class="mt-2 font-serif text-3xl font-semibold text-navy-950 sm:text-4xl">
+              Aviso Legal
+            </h1>
+          </header>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">1. Datos Identificativos del Titular</h2>
+            <p>
+              En cumplimiento del artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se ponen a disposición de los usuarios los datos identificativos del titular del presente sitio web:
+            </p>
+            <ul class="list-disc space-y-1.5 pl-5">
+              <li><strong>Nombre comercial:</strong> Inmobiliaria F. Bobis / {siteSettings.brandName}</li>
+              <li><strong>Domicilio profesional:</strong> {siteSettings.address}</li>
+              <li><strong>Teléfono de contacto:</strong> {siteSettings.phoneOffice}</li>
+              <li><strong>Correo electrónico:</strong> <a href={`mailto:${siteSettings.emailSales}`} class="font-medium text-navy-950 underline hover:text-bronze">{siteSettings.emailSales}</a></li>
+              <li><strong>Sitio web:</strong> {siteSettings.domain}</li>
+              <li><strong>Actividad:</strong> Intermediación y asesoramiento inmobiliario en compraventa y alquiler de propiedades en Marbella y la Costa del Sol.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">2. Objeto y Condiciones de Uso</h2>
+            <p>
+              El acceso y la navegación por este sitio web atribuyen la condición de usuario e implican la aceptación plena y sin reservas de todas las disposiciones incluidas en este Aviso Legal. El usuario se compromete a hacer un uso adecuado, lícito y diligente de los contenidos y servicios ofrecidos, absteniéndose de emplearlos para actividades ilícitas o contrarias a la buena fe.
+            </p>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">3. Información sobre Propiedades y Precios</h2>
+            <p>
+              La información, superficies, fotografías, planos y precios publicados para cada inmueble tienen carácter meramente informativo y orientativo, y no constituyen una oferta contractual vinculante. Los inmuebles están sujetos a cambios de precio, venta previa o retirada del mercado sin previo aviso. Conforme al Decreto 218/2005 de la Junta de Andalucía, el Documento Informativo Abreviado (DIA) y la documentación completa de cada vivienda están a disposición del consumidor en nuestra oficina. Los precios no incluyen impuestos (ITP, IVA, AJD), gastos de notaría ni registro.
+            </p>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">4. Propiedad Intelectual e Industrial</h2>
+            <p>
+              Todos los contenidos del sitio web (textos, fotografías, diseño gráfico, logotipos, marcas, iconos y código fuente) son titularidad de Inmobiliaria F. Bobis o de terceros que han autorizado su uso, quedando protegidos por la normativa nacional y europea de propiedad intelectual e industrial. Queda prohibida su reproducción, distribución o comunicación pública sin autorización expresa y por escrito.
+            </p>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">5. Enlaces a Terceros y Responsabilidad</h2>
+            <p>
+              Este sitio web puede contener enlaces a sitios externos (como WhatsApp, mapas o redes sociales). Inmobiliaria F. Bobis no asume responsabilidad alguna por el contenido, políticas de privacidad o disponibilidad de dichos sitios externos. Asimismo, no garantiza la inexistencia de interrupciones técnicas ajenas a su control razonable.
+            </p>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">6. Legislación Aplicable y Jurisdicción</h2>
+            <p>
+              Las presentes condiciones se rigen por la legislación española y europea aplicable. Para la resolución de cualquier controversia que pudiera surgir, las partes se someten a los Juzgados y Tribunales de Marbella (Málaga), salvo que la normativa de protección de consumidores y usuarios establezca otro fuero imperativo.
+            </p>
+          </section>
+        </>
+      )}
+
+      {docType === 'legal' && !isEs && (
+        <>
+          <header>
+            <p class="font-mono text-xs font-semibold tracking-[0.2em] text-bronze uppercase">
+              Spanish Law 34/2002 (LSSI-CE) · Last updated: {lastUpdated}
+            </p>
+            <h1 class="mt-2 font-serif text-3xl font-semibold text-navy-950 sm:text-4xl">
+              Legal Notice
+            </h1>
+          </header>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">1. Website Owner Information</h2>
+            <p>
+              In compliance with Article 10 of Spanish Law 34/2002 on Information Society Services and Electronic Commerce (LSSI-CE), the identifying details of the website owner are set out below:
+            </p>
+            <ul class="list-disc space-y-1.5 pl-5">
+              <li><strong>Trading name:</strong> Inmobiliaria F. Bobis / {siteSettings.brandName}</li>
+              <li><strong>Office address:</strong> {siteSettings.address}</li>
+              <li><strong>Phone:</strong> {siteSettings.phoneOffice}</li>
+              <li><strong>Email:</strong> <a href={`mailto:${siteSettings.emailSales}`} class="font-medium text-navy-950 underline hover:text-bronze">{siteSettings.emailSales}</a></li>
+              <li><strong>Website:</strong> {siteSettings.domain}</li>
+              <li><strong>Activity:</strong> Real estate brokerage and advisory services for property sales and rentals in Marbella and the Costa del Sol.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">2. Terms of Use</h2>
+            <p>
+              Accessing and browsing this website confers the status of user and implies full acceptance of this Legal Notice. Users undertake to use the website and its content lawfully and in good faith.
+            </p>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">3. Property Information &amp; Pricing</h2>
+            <p>
+              All property descriptions, measurements, photographs, floor plans, and prices displayed on this website are provided for informational purposes only and do not constitute a binding contractual offer. Properties are subject to price changes, prior sale, or withdrawal without notice. Pursuant to Andalusian Decree 218/2005, the Abbreviated Information Document (DIA) is available to consumers at our office. Listed prices exclude transfer taxes (ITP/VAT/AJD), notary, and land registry fees.
+            </p>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">4. Intellectual Property</h2>
+            <p>
+              All texts, photographs, logos, graphic designs, and source code on this website are owned by Inmobiliaria F. Bobis or licensed third parties and are protected under Spanish and EU intellectual property laws. Any unauthorized reproduction or distribution is prohibited.
+            </p>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">5. Governing Law &amp; Jurisdiction</h2>
+            <p>
+              This Legal Notice is governed by Spanish and applicable European Union law. Any dispute shall be submitted to the Courts of Marbella (Málaga, Spain), without prejudice to mandatory consumer protection jurisdiction rules.
+            </p>
+          </section>
+        </>
+      )}
+
+      {/* 2. POLÍTICA DE PRIVACIDAD / PRIVACY POLICY (RGPD / GDPR) */}
+      {docType === 'privacy' && isEs && (
+        <>
+          <header>
+            <p class="font-mono text-xs font-semibold tracking-[0.2em] text-bronze uppercase">
+              RGPD (UE) 2016/679 · LOPDGDD 3/2018 · Actualizado: {lastUpdated}
+            </p>
+            <h1 class="mt-2 font-serif text-3xl font-semibold text-navy-950 sm:text-4xl">
+              Política de Privacidad
+            </h1>
+          </header>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">1. Responsable del Tratamiento</h2>
+            <p>
+              De conformidad con el Reglamento (UE) 2016/679 del Parlamento Europeo y del Consejo (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD), le informamos de que los datos personales que nos facilite a través de este sitio web serán tratados por:
+            </p>
+            <ul class="list-disc space-y-1.5 pl-5">
+              <li><strong>Responsable:</strong> Inmobiliaria F. Bobis ({siteSettings.brandName})</li>
+              <li><strong>Dirección:</strong> {siteSettings.address}</li>
+              <li><strong>Correo de contacto para privacidad:</strong> <a href={`mailto:${siteSettings.emailSales}`} class="font-medium text-navy-950 underline hover:text-bronze">{siteSettings.emailSales}</a></li>
+              <li><strong>Teléfono:</strong> {siteSettings.phoneOffice}</li>
+            </ul>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">2. Finalidades del Tratamiento</h2>
+            <ul class="list-disc space-y-1.5 pl-5">
+              <li>Atender solicitudes de información sobre inmuebles en venta o alquiler, concertar visitas y responder consultas enviadas por formulario, correo electrónico o WhatsApp.</li>
+              <li>Realizar valoraciones y gestionar encargos de venta de propiedades para propietarios que desean vender su vivienda en Marbella.</li>
+              <li>Ejecutar la relación precontractual o contractual de intermediación inmobiliaria y cumplir obligaciones legales aplicables (incluyendo la Ley 10/2010 de prevención del blanqueo de capitales y financiación del terrorismo).</li>
+            </ul>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">3. Base Jurídica (Art. 6 RGPD)</h2>
+            <ul class="list-disc space-y-1.5 pl-5">
+              <li><strong>Consentimiento del interesado (art. 6.1.a RGPD):</strong> al enviar voluntariamente un formulario de contacto o solicitud de valoración.</li>
+              <li><strong>Aplicación de medidas precontractuales o ejecución de contrato (art. 6.1.b RGPD):</strong> gestión de visitas, reservas, encargos de venta y operaciones inmobiliarias.</li>
+              <li><strong>Cumplimiento de obligaciones legales (art. 6.1.c RGPD):</strong> normativa fiscal, mercantil y de prevención del blanqueo de capitales.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">4. Plazo de Conservación</h2>
+            <p>
+              Los datos se conservarán durante el tiempo estrictamente necesario para atender su solicitud o mantener la relación comercial, y posteriormente bloqueados durante los plazos legales de prescripción (con carácter general, 5 años en materia civil/fiscal y hasta 10 años en documentación sujeta a la Ley 10/2010 de prevención del blanqueo de capitales).
+            </p>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">5. Destinatarios y Encargados del Tratamiento</h2>
+            <p>
+              No cedemos sus datos a terceros salvo obligación legal o cuando sea imprescindible para formalizar una operación inmobiliaria (notarías, registros, entidades financieras o abogados designados por las partes). Para el alojamiento seguro de la web, base de datos cifrada y envío de comunicaciones contamos con proveedores tecnológicos de primer nivel (Vercel, Supabase y Resend) con contratos de encargo de tratamiento conforme al art. 28 RGPD y garantías adecuadas para transferencias internacionales (Cláusulas Contractuales Tipo de la Comisión Europea / EU-US Data Privacy Framework).
+            </p>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">6. Derechos del Interesado</h2>
+            <p>
+              Puede ejercer en cualquier momento sus derechos de <strong>acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad</strong>, así como retirar su consentimiento sin que ello afecte a la licitud del tratamiento previo, escribiendo a <a href={`mailto:${siteSettings.emailSales}`} class="font-medium text-navy-950 underline hover:text-bronze">{siteSettings.emailSales}</a> o por correo postal a nuestra oficina en Marbella. Si considera que sus derechos no han sido debidamente atendidos, tiene derecho a presentar una reclamación ante la <strong>Agencia Española de Protección de Datos (AEPD)</strong> en <a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer" class="underline hover:text-bronze">www.aepd.es</a>.
+            </p>
+          </section>
+        </>
+      )}
+
+      {docType === 'privacy' && !isEs && (
+        <>
+          <header>
+            <p class="font-mono text-xs font-semibold tracking-[0.2em] text-bronze uppercase">
+              EU GDPR 2016/679 · Spanish LOPDGDD 3/2018 · Updated: {lastUpdated}
+            </p>
+            <h1 class="mt-2 font-serif text-3xl font-semibold text-navy-950 sm:text-4xl">
+              Privacy Policy
+            </h1>
+          </header>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">1. Data Controller</h2>
+            <p>
+              Pursuant to Regulation (EU) 2016/679 (GDPR) and Spanish Organic Law 3/2018 (LOPDGDD), personal data provided through this website is processed by:
+            </p>
+            <ul class="list-disc space-y-1.5 pl-5">
+              <li><strong>Controller:</strong> Inmobiliaria F. Bobis ({siteSettings.brandName})</li>
+              <li><strong>Address:</strong> {siteSettings.address}</li>
+              <li><strong>Privacy contact email:</strong> <a href={`mailto:${siteSettings.emailSales}`} class="font-medium text-navy-950 underline hover:text-bronze">{siteSettings.emailSales}</a></li>
+              <li><strong>Phone:</strong> {siteSettings.phoneOffice}</li>
+            </ul>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">2. Purposes &amp; Legal Basis</h2>
+            <ul class="list-disc space-y-1.5 pl-5">
+              <li><strong>Property inquiries &amp; viewings (Art. 6.1.a &amp; 6.1.b GDPR):</strong> responding to inquiries about properties for sale or rent and scheduling appointments.</li>
+              <li><strong>Property valuations &amp; listing mandates (Art. 6.1.b GDPR):</strong> managing sales mandates for homeowners selling in Marbella.</li>
+              <li><strong>Legal compliance (Art. 6.1.c GDPR):</strong> tax, commercial, and Spanish Anti-Money Laundering Law (Law 10/2010) obligations.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">3. Retention Period &amp; Recipients</h2>
+            <p>
+              Data is retained only for as long as necessary to fulfil the purpose for which it was collected and during mandatory statutory limitation periods (up to 10 years for documentation subject to anti-money laundering regulations). We do not sell personal data. Technical hosting, encrypted database, and transactional email services are provided under GDPR Art. 28 data processing agreements (Vercel, Supabase, and Resend) with EU Standard Contractual Clauses / EU-US Data Privacy Framework safeguards where applicable.
+            </p>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">4. Your GDPR Rights</h2>
+            <p>
+              You may exercise your rights of <strong>access, rectification, erasure, restriction, objection, and data portability</strong>, or withdraw consent at any time, by emailing <a href={`mailto:${siteSettings.emailSales}`} class="font-medium text-navy-950 underline hover:text-bronze">{siteSettings.emailSales}</a>. You also have the right to lodge a complaint with the Spanish Data Protection Agency (<strong>AEPD</strong>) at <a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer" class="underline hover:text-bronze">www.aepd.es</a> or your local EU supervisory authority.
+            </p>
+          </section>
+        </>
+      )}
+
+      {/* 3. POLÍTICA DE COOKIES / COOKIE POLICY (LSSI-CE + GUÍA AEPD) */}
+      {docType === 'cookies' && isEs && (
+        <>
+          <header>
+            <p class="font-mono text-xs font-semibold tracking-[0.2em] text-bronze uppercase">
+              LSSI-CE Art. 22.2 · Guía AEPD · Actualizado: {lastUpdated}
+            </p>
+            <h1 class="mt-2 font-serif text-3xl font-semibold text-navy-950 sm:text-4xl">
+              Política de Cookies
+            </h1>
+          </header>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">1. ¿Qué son las cookies?</h2>
+            <p>
+              Las cookies y tecnologías similares de almacenamiento local son pequeños archivos que se guardan en su navegador para garantizar el funcionamiento técnico del sitio web y recordar sus preferencias de navegación (como su lista de propiedades favoritas).
+            </p>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">2. Cookies utilizadas en este sitio web</h2>
+            <p>
+              Este sitio web está diseñado bajo el principio de <strong>privacidad por defecto</strong>: <strong>no utilizamos cookies publicitarias ni rastreadores de terceros</strong>. Únicamente empleamos almacenamiento técnico estrictamente necesario para ofrecerle el servicio:
+            </p>
+            <div class="overflow-x-auto rounded-xl border border-ivory-200 bg-surface">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="border-b border-ivory-200 bg-ivory-100 text-navy-950">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold">Nombre</th>
+                    <th class="px-4 py-3 font-semibold">Tipo</th>
+                    <th class="px-4 py-3 font-semibold">Finalidad</th>
+                    <th class="px-4 py-3 font-semibold">Duración</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-ivory-200">
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-xs text-navy-950">bobis_cookie_consent</td>
+                    <td class="px-4 py-3">Técnica (localStorage)</td>
+                    <td class="px-4 py-3">Recordar su elección en el aviso de cookies.</td>
+                    <td class="px-4 py-3">Persistente</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-xs text-navy-950">bobis_favorites</td>
+                    <td class="px-4 py-3">Técnica (localStorage)</td>
+                    <td class="px-4 py-3">Guardar su selección de propiedades favoritas en este dispositivo.</td>
+                    <td class="px-4 py-3">Persistente</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-xs text-navy-950">bobis_owner_session</td>
+                    <td class="px-4 py-3">Técnica HttpOnly</td>
+                    <td class="px-4 py-3">Mantener la sesión cifrada exclusivamente del personal de agencia en el área privada.</td>
+                    <td class="px-4 py-3">12 horas</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">3. Cómo gestionar o desactivar cookies</h2>
+            <p>
+              Puede cambiar sus preferencias en cualquier momento pulsando el botón inferior o eliminar las cookies desde la configuración de su navegador (Chrome, Safari, Firefox o Edge).
+            </p>
+            <button
+              type="button"
+              data-open-cookie-banner
+              class="btn-tactile inline-flex min-h-[42px] cursor-pointer items-center rounded-xl border border-navy-900 bg-navy-950 px-5 text-xs font-semibold text-gold-light hover:bg-navy-900"
+            >
+              Cambiar preferencias de cookies
+            </button>
+          </section>
+        </>
+      )}
+
+      {docType === 'cookies' && !isEs && (
+        <>
+          <header>
+            <p class="font-mono text-xs font-semibold tracking-[0.2em] text-bronze uppercase">
+              EU ePrivacy · Spanish LSSI-CE Art. 22.2 · Updated: {lastUpdated}
+            </p>
+            <h1 class="mt-2 font-serif text-3xl font-semibold text-navy-950 sm:text-4xl">
+              Cookie Policy
+            </h1>
+          </header>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">1. What are cookies?</h2>
+            <p>
+              Cookies and local browser storage are small files stored on your device to ensure the technical operation of the website and remember your preferences, such as your shortlist of favorite properties.
+            </p>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">2. Cookies used on this website</h2>
+            <p>
+              This website follows a <strong>privacy-by-default</strong> approach: <strong>we do not use advertising cookies or third-party behavioral trackers</strong>. Only strictly necessary technical storage is used:
+            </p>
+            <div class="overflow-x-auto rounded-xl border border-ivory-200 bg-surface">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="border-b border-ivory-200 bg-ivory-100 text-navy-950">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold">Name</th>
+                    <th class="px-4 py-3 font-semibold">Type</th>
+                    <th class="px-4 py-3 font-semibold">Purpose</th>
+                    <th class="px-4 py-3 font-semibold">Duration</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-ivory-200">
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-xs text-navy-950">bobis_cookie_consent</td>
+                    <td class="px-4 py-3">Technical (localStorage)</td>
+                    <td class="px-4 py-3">Remembers your cookie banner preference.</td>
+                    <td class="px-4 py-3">Persistent</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-xs text-navy-950">bobis_favorites</td>
+                    <td class="px-4 py-3">Technical (localStorage)</td>
+                    <td class="px-4 py-3">Stores your selected favorite properties on this device.</td>
+                    <td class="px-4 py-3">Persistent</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-xs text-navy-950">bobis_owner_session</td>
+                    <td class="px-4 py-3">Technical HttpOnly</td>
+                    <td class="px-4 py-3">Maintains signed session strictly for agency staff in the private CRM.</td>
+                    <td class="px-4 py-3">12 hours</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-semibold text-navy-950">3. Managing Your Preferences</h2>
+            <p>
+              You can update your cookie preferences at any time using the button below or clear storage via your browser settings (Chrome, Safari, Firefox, or Edge).
+            </p>
+            <button
+              type="button"
+              data-open-cookie-banner
+              class="btn-tactile inline-flex min-h-[42px] cursor-pointer items-center rounded-xl border border-navy-900 bg-navy-950 px-5 text-xs font-semibold text-gold-light hover:bg-navy-900"
+            >
+              Update cookie preferences
+            </button>
+          </section>
+        </>
+      )}
+    </article>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll('[data-open-cookie-banner]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('bobis:open-cookie-banner'));
+    });
+  });
+</script>

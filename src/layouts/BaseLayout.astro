@@ -3,6 +3,7 @@ import '../styles/global.css';
 import SEO from '../components/SEO.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import CookieBanner from '../components/islands/CookieBanner';
 import type { Lang } from '../lib/i18n';
 
 interface Props {
@@ -65,5 +66,6 @@ const {
     </main>
 
     <Footer lang={lang} />
+    <CookieBanner client:idle lang={lang} />
   </body>
 </html>

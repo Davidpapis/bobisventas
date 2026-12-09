@@ -245,8 +245,9 @@ export async function renderA3PosterCanvas(
     featureItems.push({ kind: extra, label });
   }
 
-  const [logoImg, qrImg, phoneIcon, mailIcon, loadedPhotos, featureIcons] = await Promise.all([
+  const [logoImg, waveImg, qrImg, phoneIcon, mailIcon, loadedPhotos, featureIcons] = await Promise.all([
     loadImage('/images/logo-bobis.png').catch(() => null),
+    loadImage('/images/poster/footer-wave.png').catch(() => null),
     generateQrDataUrl(payload.qrUrl).then((u) => loadImage(u)),
     loadSvgImage(getIconSvg('phone')),
     loadSvgImage(getIconSvg('mail')),
@@ -370,10 +371,10 @@ export async function renderA3PosterCanvas(
   ctx.fill();
 
   ctx.fillStyle = PRICE_BROWN;
-  ctx.font = '700 144px "Cormorant Garamond", Georgia, serif';
+  ctx.font = '600 124px "Inter", Arial, Helvetica, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(payload.priceFormatted, pricePillX + pricePillW / 2, priceY + pricePillH / 2 + 6);
+  ctx.fillText(payload.priceFormatted, pricePillX + pricePillW / 2, priceY + pricePillH / 2 + 4);
 
   // ── 4. FILA DE ICONOS DE LUJO CON SEPARADORES VERTICALES DORADOS ──
   const iconRowTopY = 1835;
@@ -405,7 +406,7 @@ export async function renderA3PosterCanvas(
   });
 
   // ── 5. FILA INFERIOR: TELÉFONO | EMAIL | QR REAL ──
-  const footMidY = 2210;
+  const footMidY = 2175;
   const contactIconSize = 86;
 
   // Teléfono
@@ -457,47 +458,11 @@ export async function renderA3PosterCanvas(
   ctx.fillText('esta', qrTextX, footMidY - 2);
   ctx.fillText('propiedad', qrTextX, footMidY + 62);
 
-  // ── 6. DOBLE ONDA DORADA / CHAMPÁN ORGÁNICA EN EL PIE ──
-  // Onda trasera más suave (crema sedosa con degradado)
-  const gradBack = ctx.createLinearGradient(0, 2320, W, 2480);
-  gradBack.addColorStop(0, '#E8D3B5');
-  gradBack.addColorStop(0.5, '#F5EBDC');
-  gradBack.addColorStop(1, '#E5CCA9');
-
-  ctx.beginPath();
-  ctx.moveTo(0, 2388);
-  ctx.bezierCurveTo(680, 2295, 1380, 2445, 2240, 2425);
-  ctx.bezierCurveTo(2860, 2410, 3260, 2375, W, 2345);
-  ctx.lineTo(W, H);
-  ctx.lineTo(0, H);
-  ctx.closePath();
-  ctx.fillStyle = gradBack;
-  ctx.fill();
-
-  // Onda delantera ligeramente desplazada más clara + filete dorado elegante
-  const gradFront = ctx.createLinearGradient(0, 2360, W, 2480);
-  gradFront.addColorStop(0, '#F7EFE2');
-  gradFront.addColorStop(0.48, '#EFE1CC');
-  gradFront.addColorStop(1, '#FAF5EC');
-
-  ctx.beginPath();
-  ctx.moveTo(0, 2422);
-  ctx.bezierCurveTo(760, 2338, 1620, 2468, 2540, 2436);
-  ctx.bezierCurveTo(3020, 2420, 3310, 2392, W, 2372);
-  ctx.lineTo(W, H);
-  ctx.lineTo(0, H);
-  ctx.closePath();
-  ctx.fillStyle = gradFront;
-  ctx.fill();
-
-  // Filete dorado fino coronando la segunda onda
-  ctx.beginPath();
-  ctx.moveTo(0, 2422);
-  ctx.bezierCurveTo(760, 2338, 1620, 2468, 2540, 2436);
-  ctx.bezierCurveTo(3020, 2420, 3310, 2392, W, 2372);
-  ctx.strokeStyle = '#C8A165';
-  ctx.lineWidth = 7;
-  ctx.stroke();
+  // ── 6. ONDA ORIGINAL EXACTA DEL FOLLETO DE REFERENCIA ──
+  if (waveImg && waveImg.naturalWidth > 0) {
+    const waveH = Math.round((waveImg.naturalHeight / waveImg.naturalWidth) * W);
+    ctx.drawImage(waveImg, 0, H - waveH, W, waveH);
+  }
 
   return canvas;
 }

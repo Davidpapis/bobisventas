@@ -744,8 +744,8 @@ export default function PropertyCrmEditor({
             </label>
           </div>
 
-          <div className="grid grid-cols-4 gap-2">
-            <label className="grid gap-1 text-[11px] font-semibold text-navy-900">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <label className="grid min-w-0 gap-1 text-xs font-semibold text-navy-900">
               Dorm.
               <input
                 type="number"
@@ -753,10 +753,10 @@ export default function PropertyCrmEditor({
                 max={15}
                 value={propForm.bedrooms}
                 onChange={(e) => setPropForm({ ...propForm, bedrooms: Number(e.target.value) })}
-                className="min-h-[38px] rounded-lg border border-ivory-300 bg-ivory-50 px-2 text-sm"
+                className="min-h-[40px] w-full min-w-0 rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm"
               />
             </label>
-            <label className="grid gap-1 text-[11px] font-semibold text-navy-900">
+            <label className="grid min-w-0 gap-1 text-xs font-semibold text-navy-900">
               Baños
               <input
                 type="number"
@@ -765,27 +765,27 @@ export default function PropertyCrmEditor({
                 step={0.5}
                 value={propForm.bathrooms}
                 onChange={(e) => setPropForm({ ...propForm, bathrooms: Number(e.target.value) })}
-                className="min-h-[38px] rounded-lg border border-ivory-300 bg-ivory-50 px-2 text-sm"
+                className="min-h-[40px] w-full min-w-0 rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm"
               />
             </label>
-            <label className="grid gap-1 text-[11px] font-semibold text-navy-900">
+            <label className="grid min-w-0 gap-1 text-xs font-semibold text-navy-900">
               m² const.
               <input
                 type="number"
                 min={0}
                 value={propForm.builtSqm}
                 onChange={(e) => setPropForm({ ...propForm, builtSqm: Number(e.target.value) })}
-                className="min-h-[38px] rounded-lg border border-ivory-300 bg-ivory-50 px-2 text-sm"
+                className="min-h-[40px] w-full min-w-0 rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm"
               />
             </label>
-            <label className="grid gap-1 text-[11px] font-semibold text-navy-900">
+            <label className="grid min-w-0 gap-1 text-xs font-semibold text-navy-900">
               m² terr.
               <input
                 type="number"
                 min={0}
                 value={propForm.terraceSqm}
                 onChange={(e) => setPropForm({ ...propForm, terraceSqm: Number(e.target.value) })}
-                className="min-h-[38px] rounded-lg border border-ivory-300 bg-ivory-50 px-2 text-sm"
+                className="min-h-[40px] w-full min-w-0 rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm"
               />
             </label>
           </div>
@@ -1052,13 +1052,13 @@ export default function PropertyCrmEditor({
       {tab === 'docs' && (
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Bloque A: Gastos y datos de captación */}
-          <form onSubmit={onSaveOwner} className="space-y-3 rounded-xl border border-ivory-200 bg-ivory-50/70 p-3.5">
+          <form onSubmit={onSaveOwner} className="min-w-0 space-y-4 rounded-xl border border-ivory-200 bg-ivory-50/70 p-4">
             <p className="text-xs font-bold tracking-wide text-navy-950 uppercase">
               Gastos y Datos de Captación
             </p>
-            <div className="grid grid-cols-3 gap-2">
-              <label className="grid gap-1 text-[11px] font-semibold text-navy-900">
-                Comunidad €/mes
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <label className="grid min-w-0 gap-1 text-xs font-semibold text-navy-900">
+                <span className="truncate">Comunidad €/mes</span>
                 <input
                   type="number"
                   min={0}
@@ -1071,11 +1071,11 @@ export default function PropertyCrmEditor({
                     })
                   }
                   placeholder="Ej. 180"
-                  className="min-h-[38px] rounded-lg border border-ivory-300 bg-white px-2.5 text-sm font-normal"
+                  className="min-h-[40px] w-full min-w-0 rounded-lg border border-ivory-300 bg-white px-3 text-sm font-normal text-ink"
                 />
               </label>
-              <label className="grid gap-1 text-[11px] font-semibold text-navy-900">
-                IBI €/año
+              <label className="grid min-w-0 gap-1 text-xs font-semibold text-navy-900">
+                <span className="truncate">IBI €/año</span>
                 <input
                   type="number"
                   min={0}
@@ -1088,11 +1088,11 @@ export default function PropertyCrmEditor({
                     })
                   }
                   placeholder="Ej. 950"
-                  className="min-h-[38px] rounded-lg border border-ivory-300 bg-white px-2.5 text-sm font-normal"
+                  className="min-h-[40px] w-full min-w-0 rounded-lg border border-ivory-300 bg-white px-3 text-sm font-normal text-ink"
                 />
               </label>
-              <label className="grid gap-1 text-[11px] font-semibold text-navy-900">
-                Basura €/año
+              <label className="grid min-w-0 gap-1 text-xs font-semibold text-navy-900">
+                <span className="truncate">Basura €/año</span>
                 <input
                   type="number"
                   min={0}
@@ -1105,28 +1105,28 @@ export default function PropertyCrmEditor({
                     })
                   }
                   placeholder="Ej. 185"
-                  className="min-h-[38px] rounded-lg border border-ivory-300 bg-white px-2.5 text-sm font-normal"
+                  className="min-h-[40px] w-full min-w-0 rounded-lg border border-ivory-300 bg-white px-3 text-sm font-normal text-ink"
                 />
               </label>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <label className="grid gap-1 text-[11px] font-semibold text-navy-900">
-                Fecha de captación
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="grid min-w-0 gap-1 text-xs font-semibold text-navy-900">
+                <span>Fecha de captación</span>
                 <input
                   type="date"
                   value={ownerDraft.acquisitionDate || ''}
                   onChange={(e) => onChangeOwnerDraft({ ...ownerDraft, acquisitionDate: e.target.value })}
-                  className="min-h-[38px] rounded-lg border border-ivory-300 bg-white px-2.5 text-xs font-normal"
+                  className="min-h-[40px] w-full min-w-0 rounded-lg border border-ivory-300 bg-white px-3 text-sm font-normal text-ink"
                 />
               </label>
-              <label className="grid gap-1 text-[11px] font-semibold text-navy-900">
-                Fecha venta / baja
+              <label className="grid min-w-0 gap-1 text-xs font-semibold text-navy-900">
+                <span>Fecha venta / baja</span>
                 <input
                   type="date"
                   value={ownerDraft.soldAt || ''}
                   onChange={(e) => onChangeOwnerDraft({ ...ownerDraft, soldAt: e.target.value })}
-                  className="min-h-[38px] rounded-lg border border-ivory-300 bg-white px-2.5 text-xs font-normal"
+                  className="min-h-[40px] w-full min-w-0 rounded-lg border border-ivory-300 bg-white px-3 text-sm font-normal text-ink"
                 />
               </label>
             </div>

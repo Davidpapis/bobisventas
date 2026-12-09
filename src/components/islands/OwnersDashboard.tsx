@@ -13,6 +13,8 @@ import {
   Save,
   X,
   Upload,
+  GripVertical,
+  ArrowUpToLine,
 } from 'lucide-react';
 import type { OwnerRecord, StandaloneOwner } from '../../lib/owners-store';
 
@@ -42,6 +44,9 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
   const [orderDirty, setOrderDirty] = useState(false);
   const [savingOrder, setSavingOrder] = useState(false);
   const [orderMsg, setOrderMsg] = useState('');
+  const [orderError, setOrderError] = useState('');
+  const [draggedSlug, setDraggedSlug] = useState<string | null>(null);
+  const [dragOverSlug, setDragOverSlug] = useState<string | null>(null);
 
   const [records, setRecords] = useState<Record<string, OwnerRecord>>({});
   const [standaloneOwners, setStandaloneOwners] = useState<StandaloneOwner[]>([]);
@@ -166,11 +171,27 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
     });
     setOrderDirty(true);
     setOrderMsg('');
+    setOrderError('');
+  }
+
+  function movePropertyToIndex(slug: string, targetIndex: number) {
+    setPropsList((prev) => {
+      const idx = prev.findIndex((p) => p.slug === slug);
+      if (idx < 0 || targetIndex < 0 || targetIndex >= prev.length || idx === targetIndex) return prev;
+      const copy = [...prev];
+      const [moved] = copy.splice(idx, 1);
+      if (moved) copy.splice(targetIndex, 0, moved);
+      return copy.map((item, i) => ({ ...item, sortOrder: i + 1 }));
+    });
+    setOrderDirty(true);
+    setOrderMsg('');
+    setOrderError('');
   }
 
   async function handleSaveOrder() {
     setSavingOrder(true);
     setOrderMsg('');
+    setOrderError('');
     try {
       const updates = propsList.map((p, idx) => ({ slug: p.slug, sortOrder: idx + 1 }));
       const res = await fetch('/api/admin/properties', {
@@ -178,10 +199,15 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ updates }),
       });
-      if (res.ok) {
-        setOrderDirty(false);
-        setOrderMsg('Orden guardado correctamente. Ya se refleja en portada y catálogo.');
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; updatedCount?: number };
+      if (!res.ok || !data.ok) {
+        setOrderError(data.error || `Error al guardar el orden (HTTP ${res.status}).`);
+        return;
       }
+      setOrderDirty(false);
+      setOrderMsg(`Orden guardado (${data.updatedCount ?? updates.length} propiedades). Ya se refleja en portada y catálogo.`);
+    } catch {
+      setOrderError('Error de conexión al guardar el nuevo orden.');
     } finally {
       setSavingOrder(false);
     }
@@ -424,6 +450,11 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
           <Check className="h-4 w-4" /> {orderMsg}
         </p>
       )}
+      {orderError && (
+        <p className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+          <AlertCircle className="h-4 w-4" /> {orderError}
+        </p>
+      )}
 
       {/* Buscador y filtros */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -459,43 +490,89 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
       {/* Layout lista ordenable + editor lateral de propietario */}
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="space-y-2.5 lg:col-span-3">
+          {(query || filterMode !== 'all') && (
+            <p className="rounded-xl border border-gold/40 bg-gold-soft/60 px-3.5 py-2 text-xs text-ink-soft">
+              Para reordenar propiedades (arrastrando o con las flechas ↑ ↓), limpia el buscador y selecciona <strong>Todas</strong>.
+            </p>
+          )}
           {filtered.map((p, index) => {
             const rec = records[p.slug];
             const isSelected = editingSlug === p.slug;
             const hasOwner = Boolean(rec?.ownerName || rec?.privateNote);
             const canReorder = !query && filterMode === 'all';
+            const isDragTarget = dragOverSlug === p.slug && draggedSlug !== p.slug;
             return (
               <div
                 key={p.slug}
+                draggable={canReorder}
+                onDragStart={() => canReorder && setDraggedSlug(p.slug)}
+                onDragOver={(e) => {
+                  if (!canReorder || !draggedSlug) return;
+                  e.preventDefault();
+                  setDragOverSlug(p.slug);
+                }}
+                onDragLeave={() => setDragOverSlug((cur) => (cur === p.slug ? null : cur))}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (canReorder && draggedSlug && draggedSlug !== p.slug) {
+                    movePropertyToIndex(draggedSlug, index);
+                  }
+                  setDraggedSlug(null);
+                  setDragOverSlug(null);
+                }}
+                onDragEnd={() => {
+                  setDraggedSlug(null);
+                  setDragOverSlug(null);
+                }}
                 onClick={() => startEdit(p)}
                 className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-all ${
-                  isSelected
-                    ? 'border-gold bg-gold-soft/70 shadow-sm'
-                    : 'border-ivory-200 bg-surface hover:border-gold/60'
-                }`}
+                  isDragTarget
+                    ? 'border-2 border-emerald-500 bg-emerald-50/60 shadow-md'
+                    : isSelected
+                      ? 'border-gold bg-gold-soft/70 shadow-sm'
+                      : 'border-ivory-200 bg-surface hover:border-gold/60'
+                } ${draggedSlug === p.slug ? 'opacity-50' : ''}`}
               >
-                {/* Controles de orden ↑ ↓ */}
+                {/* Controles de orden: arrastrar + #1 + ↑ ↓ */}
                 {canReorder && (
-                  <div className="flex flex-col items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      disabled={index === 0}
-                      onClick={() => moveProperty(p.slug, -1)}
-                      title="Subir posición en portada y catálogo"
-                      className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded border border-ivory-300 bg-ivory-50 text-navy-900 hover:border-gold disabled:opacity-30"
+                  <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                    <span
+                      title="Arrastra para reordenar"
+                      className="cursor-grab text-ink-muted hover:text-navy-900 active:cursor-grabbing"
                     >
-                      <ArrowUp className="h-3.5 w-3.5" />
-                    </button>
-                    <span className="font-mono text-[10px] font-bold text-ink-muted tabular-nums">#{index + 1}</span>
-                    <button
-                      type="button"
-                      disabled={index === propsList.length - 1}
-                      onClick={() => moveProperty(p.slug, 1)}
-                      title="Bajar posición en portada y catálogo"
-                      className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded border border-ivory-300 bg-ivory-50 text-navy-900 hover:border-gold disabled:opacity-30"
-                    >
-                      <ArrowDown className="h-3.5 w-3.5" />
-                    </button>
+                      <GripVertical className="h-4 w-4" />
+                    </span>
+                    <div className="flex flex-col items-center gap-0.5">
+                      <button
+                        type="button"
+                        disabled={index === 0}
+                        onClick={() => moveProperty(p.slug, -1)}
+                        title="Subir 1 posición"
+                        className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded border border-ivory-300 bg-ivory-50 text-navy-900 hover:border-gold disabled:opacity-30"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="font-mono text-[10px] font-bold text-ink-muted tabular-nums">#{index + 1}</span>
+                      <button
+                        type="button"
+                        disabled={index === propsList.length - 1}
+                        onClick={() => moveProperty(p.slug, 1)}
+                        title="Bajar 1 posición"
+                        className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded border border-ivory-300 bg-ivory-50 text-navy-900 hover:border-gold disabled:opacity-30"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    {index > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => movePropertyToIndex(p.slug, 0)}
+                        title="Subir al puesto #1 (primera en portada)"
+                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-gold/50 bg-gold-soft/50 text-bronze hover:bg-gold hover:text-navy-950"
+                      >
+                        <ArrowUpToLine className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                 )}
 
@@ -841,6 +918,23 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* Barra flotante fija cuando hay cambios de orden pendientes de guardar */}
+      {orderDirty && (
+        <div className="fixed right-4 bottom-4 left-4 z-40 mx-auto flex max-w-2xl items-center justify-between gap-3 rounded-2xl border border-emerald-400/50 bg-navy-950 px-5 py-3.5 text-white shadow-2xl">
+          <p className="text-xs font-medium text-white/90 sm:text-sm">
+            Tienes cambios en el orden de las propiedades sin guardar.
+          </p>
+          <button
+            type="button"
+            disabled={savingOrder}
+            onClick={handleSaveOrder}
+            className="btn-tactile inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-500 px-5 text-xs font-bold text-navy-950 hover:bg-emerald-400 disabled:opacity-60"
+          >
+            <Save className="h-4 w-4" /> {savingOrder ? 'Guardando...' : 'Guardar nuevo orden'}
+          </button>
         </div>
       )}
     </div>

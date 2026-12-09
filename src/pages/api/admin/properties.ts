@@ -337,27 +337,36 @@ export const PATCH: APIRoute = async ({ cookies, request }) => {
     let updatedCount = 0;
 
     if (isSupabasePropertiesEnabled()) {
-      for (const u of updates) {
-        const patch: Parameters<typeof updatePropertyInSupabase>[1] = {};
-        if (typeof u.sortOrder === 'number' && Number.isFinite(u.sortOrder)) {
-          patch.sort_order = Math.round(u.sortOrder);
-        }
-        if (u.status && ['available', 'reserved', 'sold'].includes(u.status)) {
-          patch.status = u.status;
-        }
-        if (typeof u.isActive === 'boolean') {
-          patch.is_active = u.isActive;
-        }
-        if (typeof u.featured === 'boolean') {
-          patch.featured = u.featured;
-        }
-        if (typeof u.priceEur === 'number' && Number.isFinite(u.priceEur) && u.priceEur >= 0) {
-          patch.price_eur = Math.round(u.priceEur);
-        }
-        if (Object.keys(patch).length === 0) continue;
+      const validUpdates = updates
+        .map((u) => {
+          const patch: Parameters<typeof updatePropertyInSupabase>[1] = {};
+          if (typeof u.sortOrder === 'number' && Number.isFinite(u.sortOrder)) {
+            patch.sort_order = Math.round(u.sortOrder);
+          }
+          if (u.status && ['available', 'reserved', 'sold'].includes(u.status)) {
+            patch.status = u.status;
+          }
+          if (typeof u.isActive === 'boolean') {
+            patch.is_active = u.isActive;
+          }
+          if (typeof u.featured === 'boolean') {
+            patch.featured = u.featured;
+          }
+          if (typeof u.priceEur === 'number' && Number.isFinite(u.priceEur) && u.priceEur >= 0) {
+            patch.price_eur = Math.round(u.priceEur);
+          }
+          return { slug: u.slug, patch };
+        })
+        .filter((item) => Object.keys(item.patch).length > 0);
 
-        const updated = await updatePropertyInSupabase(u.slug, patch);
-        if (updated) updatedCount++;
+      // Ejecutar en lotes paralelos de 10 para evitar timeouts en serverless
+      const BATCH_SIZE = 10;
+      for (let i = 0; i < validUpdates.length; i += BATCH_SIZE) {
+        const batch = validUpdates.slice(i, i + BATCH_SIZE);
+        const results = await Promise.all(
+          batch.map((item) => updatePropertyInSupabase(item.slug, item.patch))
+        );
+        updatedCount += results.filter(Boolean).length;
       }
 
       return new Response(JSON.stringify({ ok: true, storage: 'supabase', updatedCount }), {

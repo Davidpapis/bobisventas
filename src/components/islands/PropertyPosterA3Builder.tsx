@@ -62,6 +62,7 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
   const [zoneLabel, setZoneLabel] = useState(() => formatZoneHeader(property.zone));
   const [phone, setPhone] = useState('952 775 793');
   const [email, setEmail] = useState('ventas@bobismarbella.com');
+  const [address, setAddress] = useState('Edificio Imperator, C/ Camilo José Cela, 13 · 29602 Marbella');
   const [qrUrl, setQrUrl] = useState(`https://www.bobismarbella.com/propiedades/${property.slug}`);
   const [extras, setExtras] = useState<PosterExtraKey[]>(() => getDefaultExtras(property));
 
@@ -117,6 +118,7 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
             photos: selectedPhotos.slice(0, slotCount),
             phone,
             email,
+            address,
             qrUrl: qrUrl.trim() || `https://www.bobismarbella.com/propiedades/${property.slug}`,
           },
           0.42
@@ -135,7 +137,7 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [property, zoneLabel, phone, email, qrUrl, extras, layout, selectedPhotos, slotCount]);
+  }, [property, zoneLabel, phone, email, address, qrUrl, extras, layout, selectedPhotos, slotCount]);
 
   function assignPhotoToActiveSlot(photoUrl: string) {
     setSelectedPhotos((prev) => {
@@ -150,7 +152,7 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
   function toggleExtra(key: PosterExtraKey) {
     setExtras((prev) => {
       if (prev.includes(key)) return prev.filter((k) => k !== key);
-      if (prev.length >= 3) return [...prev.slice(1), key];
+      if (prev.length >= 4) return [...prev.slice(1), key];
       return [...prev, key];
     });
   }
@@ -173,6 +175,7 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
         photos: selectedPhotos.slice(0, slotCount),
         phone,
         email,
+        address,
         qrUrl: qrUrl.trim() || `https://www.bobismarbella.com/propiedades/${property.slug}`,
       });
       setSuccessMsg(
@@ -360,9 +363,19 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
             </label>
           </div>
 
+          <label className="grid gap-1 text-xs font-semibold text-navy-900">
+            Dirección en esquina inferior izquierda
+            <input
+              type="text"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              className="min-h-[38px] w-full min-w-0 rounded-lg border border-ivory-300 bg-white px-3 text-xs font-normal text-ink"
+            />
+          </label>
+
           <div className="space-y-1.5">
             <span className="block text-xs font-semibold text-navy-900">
-              Extras a mostrar en iconos (máx. 3)
+              Extras a mostrar en iconos (hasta 4)
             </span>
             <div className="flex flex-wrap gap-1.5">
               {ALL_EXTRAS.map(({ key, label }) => {

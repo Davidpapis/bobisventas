@@ -25,6 +25,7 @@ export interface A3PosterPayload {
   photos: string[]; // 5 fotos para '2+3' o 4 fotos para '1+3'
   phone: string;
   email: string;
+  address?: string;
   qrUrl: string;
 }
 
@@ -237,7 +238,7 @@ export async function renderA3PosterCanvas(
       label: `${payload.bathrooms} ${payload.bathrooms === 1 ? 'baño' : 'baños'}`,
     },
   ];
-  for (const extra of payload.extras.slice(0, 3)) {
+  for (const extra of payload.extras.slice(0, 4)) {
     const label =
       extra === 'terrace' && payload.terraceSqm && payload.terraceSqm > 0
         ? `Terraza ${payload.terraceSqm} m²`
@@ -315,29 +316,27 @@ export async function renderA3PosterCanvas(
   ctx.stroke();
 
   // ── 2. BLOQUE DE FOTOS PANORÁMICAS (2+3 o 1+3, center-center) ──
-  const photoTopY = 286;
-  const gap = 26;
+  const photoTopY = 278;
+  const gap = 24;
 
   if (payload.layout === '2+3') {
-    // 2 fotos panorámicas arriba (~2.28:1 cada una) + 3 fotos panorámicas abajo (~2.15:1 cada una)
-    const topH = 710;
-    const topW = (usableW - gap) / 2; // 1637 x 710 -> relación 2.30:1 panorámica
+    const topH = 665;
+    const topW = (usableW - gap) / 2;
     drawCoverCenter(ctx, loadedPhotos[0] || null, M, photoTopY, topW, topH);
     drawCoverCenter(ctx, loadedPhotos[1] || null, M + topW + gap, photoTopY, topW, topH);
 
     const botY = photoTopY + topH + gap;
-    const botH = 515;
-    const botW = (usableW - gap * 2) / 3; // 1082 x 515 -> relación 2.10:1 panorámica
+    const botH = 485;
+    const botW = (usableW - gap * 2) / 3;
     drawCoverCenter(ctx, loadedPhotos[2] || null, M, botY, botW, botH);
     drawCoverCenter(ctx, loadedPhotos[3] || null, M + botW + gap, botY, botW, botH);
     drawCoverCenter(ctx, loadedPhotos[4] || null, M + (botW + gap) * 2, botY, botW, botH);
   } else {
-    // 1 panorámica gigante arriba + 3 panorámicas abajo
-    const topH = 735;
+    const topH = 690;
     drawCoverCenter(ctx, loadedPhotos[0] || null, M, photoTopY, usableW, topH);
 
     const botY = photoTopY + topH + gap;
-    const botH = 490;
+    const botH = 460;
     const botW = (usableW - gap * 2) / 3;
     drawCoverCenter(ctx, loadedPhotos[1] || null, M, botY, botW, botH);
     drawCoverCenter(ctx, loadedPhotos[2] || null, M + botW + gap, botY, botW, botH);
@@ -345,24 +344,24 @@ export async function renderA3PosterCanvas(
   }
 
   // ── 3. REFERENCIA + LÍNEA DORADA + PASTILLA DE PRECIO ──
-  const priceY = 1588;
-  const pricePillW = 1380;
-  const pricePillH = 192;
+  const priceY = 1504;
+  const pricePillW = 1360;
+  const pricePillH = 180;
   const pricePillX = W - M - pricePillW;
 
   ctx.fillStyle = BROWN;
-  ctx.font = '400 78px "Outfit", "Inter", sans-serif';
+  ctx.font = '400 74px "Outfit", "Inter", sans-serif';
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   const refText = `Ref. ${payload.refCode}`;
-  ctx.fillText(refText, M + 28, priceY + pricePillH / 2);
+  ctx.fillText(refText, M + 24, priceY + pricePillH / 2);
 
   const refW = ctx.measureText(refText).width;
   ctx.strokeStyle = GOLD;
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(M + 86 + refW, priceY + pricePillH / 2);
-  ctx.lineTo(pricePillX - 66, priceY + pricePillH / 2);
+  ctx.moveTo(M + 80 + refW, priceY + pricePillH / 2);
+  ctx.lineTo(pricePillX - 60, priceY + pricePillH / 2);
   ctx.stroke();
 
   // Pastilla crema suave redondeada
@@ -371,14 +370,15 @@ export async function renderA3PosterCanvas(
   ctx.fill();
 
   ctx.fillStyle = PRICE_BROWN;
-  ctx.font = '600 124px "Inter", Arial, Helvetica, sans-serif';
+  ctx.font = '600 120px "Inter", Arial, Helvetica, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(payload.priceFormatted, pricePillX + pricePillW / 2, priceY + pricePillH / 2 + 4);
 
   // ── 4. FILA DE ICONOS DE LUJO CON SEPARADORES VERTICALES DORADOS ──
-  const iconRowTopY = 1835;
-  const iconSize = 148;
+  const iconRowTopY = 1742;
+  const iconSize = featureItems.length >= 7 ? 120 : 134;
+  const iconFontSize = featureItems.length >= 7 ? 50 : 56;
   const colW = usableW / featureItems.length;
 
   featureItems.forEach((item, idx) => {
@@ -389,7 +389,7 @@ export async function renderA3PosterCanvas(
     }
 
     ctx.fillStyle = BROWN;
-    ctx.font = '400 62px "Outfit", "Inter", sans-serif';
+    ctx.font = `400 ${iconFontSize}px "Outfit", "Inter", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillText(item.label, cx, iconRowTopY + iconSize + 14);
@@ -397,66 +397,82 @@ export async function renderA3PosterCanvas(
     if (idx < featureItems.length - 1) {
       const sepX = M + colW * (idx + 1);
       ctx.strokeStyle = GOLD;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
-      ctx.moveTo(sepX, iconRowTopY + 18);
-      ctx.lineTo(sepX, iconRowTopY + iconSize + 72);
+      ctx.moveTo(sepX, iconRowTopY + 14);
+      ctx.lineTo(sepX, iconRowTopY + iconSize + 68);
       ctx.stroke();
     }
   });
 
-  // ── 5. FILA INFERIOR: TELÉFONO | EMAIL | QR REAL ──
-  const footMidY = 2175;
-  const contactIconSize = 86;
+  // ── 5. PIE LIMPIO Y EQUILIBRADO: CONTACTO + DIRECCIÓN (IZQ) | QR REAL (DCHA) ──
+  const footLine1Y = 2110;
+  const footLine2Y = 2190;
+  const contactIconSize = 58;
 
-  // Teléfono
-  const phoneStartX = M + 100;
-  ctx.drawImage(phoneIcon, phoneStartX, footMidY - contactIconSize / 2, contactIconSize, contactIconSize);
+  // Bloque izquierdo: Teléfono | Email en línea 1, Dirección discreta debajo
+  let leftX = M + 20;
+  ctx.drawImage(phoneIcon, leftX, footLine1Y - contactIconSize / 2, contactIconSize, contactIconSize);
+  leftX += contactIconSize + 20;
+
   ctx.fillStyle = BROWN;
-  ctx.font = '400 76px "Outfit", "Inter", sans-serif';
+  ctx.font = '500 58px "Outfit", "Inter", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(payload.phone, phoneStartX + contactIconSize + 30, footMidY + 2);
+  ctx.fillText(payload.phone, leftX, footLine1Y + 2);
+  leftX += ctx.measureText(payload.phone).width + 48;
 
-  // Separador 1
-  const sep1X = 1020;
+  // Separador dorado fino entre teléfono y email
   ctx.strokeStyle = GOLD;
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 3.5;
   ctx.beginPath();
-  ctx.moveTo(sep1X, footMidY - 76);
-  ctx.lineTo(sep1X, footMidY + 76);
+  ctx.moveTo(leftX, footLine1Y - 34);
+  ctx.lineTo(leftX, footLine1Y + 34);
   ctx.stroke();
+  leftX += 48;
 
-  // Email
-  const mailStartX = 1140;
-  ctx.drawImage(mailIcon, mailStartX, footMidY - contactIconSize / 2, contactIconSize, contactIconSize);
+  ctx.drawImage(mailIcon, leftX, footLine1Y - contactIconSize / 2, contactIconSize, contactIconSize);
+  leftX += contactIconSize + 22;
+
   ctx.fillStyle = BROWN;
-  ctx.font = '400 72px "Outfit", "Inter", sans-serif';
-  ctx.fillText(payload.email, mailStartX + contactIconSize + 36, footMidY + 2);
+  ctx.font = '400 54px "Outfit", "Inter", sans-serif';
+  ctx.fillText(payload.email, leftX, footLine1Y + 2);
 
-  // Separador 2
-  const sep2X = 2475;
+  // Dirección en la esquina inferior izquierda (discreta y bien alineada)
+  const addressLine =
+    payload.address?.trim() || 'Edificio Imperator, C/ Camilo José Cela, 13 · 29602 Marbella';
+  ctx.fillStyle = '#6E5443';
+  ctx.font = '400 42px "Outfit", "Inter", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(addressLine, M + 20, footLine2Y);
+
+  // Bloque derecho: QR limpio con holgura total respecto a iconos y onda
+  const qrSize = 196;
+  const qrTextBlockW = 240;
+  const qrRightEdge = W - M - 16;
+  const qrTextX = qrRightEdge - qrTextBlockW;
+  const qrX = qrTextX - qrSize - 32;
+  const qrY = 2052;
+
+  // Separador vertical dorado antes del QR
   ctx.strokeStyle = GOLD;
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 3.5;
   ctx.beginPath();
-  ctx.moveTo(sep2X, footMidY - 76);
-  ctx.lineTo(sep2X, footMidY + 76);
+  ctx.moveTo(qrX - 58, qrY + 18);
+  ctx.lineTo(qrX - 58, qrY + qrSize - 18);
   ctx.stroke();
 
-  // QR real + texto "Descubre esta propiedad"
-  const qrSize = 236;
-  const qrX = 2620;
-  const qrY = footMidY - qrSize / 2 - 4;
   ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
 
   ctx.fillStyle = BROWN;
-  ctx.font = '400 58px "Outfit", "Inter", sans-serif';
+  ctx.font = '400 48px "Outfit", "Inter", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  const qrTextX = qrX + qrSize + 44;
-  ctx.fillText('Descubre', qrTextX, footMidY - 66);
-  ctx.fillText('esta', qrTextX, footMidY - 2);
-  ctx.fillText('propiedad', qrTextX, footMidY + 62);
+  const qrMidY = qrY + qrSize / 2;
+  ctx.fillText('Descubre', qrTextX, qrMidY - 52);
+  ctx.fillText('esta', qrTextX, qrMidY);
+  ctx.fillText('propiedad', qrTextX, qrMidY + 52);
 
   // ── 6. ONDA ORIGINAL EXACTA DEL FOLLETO DE REFERENCIA ──
   if (waveImg && waveImg.naturalWidth > 0) {

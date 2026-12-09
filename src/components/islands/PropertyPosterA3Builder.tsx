@@ -1,22 +1,10 @@
 import { useEffect, useState } from 'react';
-import {
-  Download,
-  Phone,
-  Mail,
-  BedDouble,
-  Bath,
-  Home,
-  Waves,
-  Car,
-  Sun,
-  Check,
-  AlertCircle,
-  QrCode,
-} from 'lucide-react';
+import { Download, Check, AlertCircle, QrCode, LayoutGrid } from 'lucide-react';
 import {
   downloadA3PosterPdf,
-  generateQrDataUrl,
+  renderA3PosterCanvas,
   type PosterExtraKey,
+  type PosterLayoutMode,
 } from '../../lib/a3-poster-pdf';
 import type { PropertySummaryRow } from './OwnersDashboard';
 
@@ -53,14 +41,23 @@ function getDefaultExtras(p: PropertySummaryRow): PosterExtraKey[] {
   return out.slice(0, 3);
 }
 
+function getDefaultPhotos(gallery: string[], cover: string): string[] {
+  const base = gallery.length > 0 ? gallery : cover ? [cover] : [];
+  return [
+    base[0] || '',
+    base[1] || base[0] || '',
+    base[2] || base[1] || base[0] || '',
+    base[3] || base[2] || base[0] || '',
+    base[4] || base[3] || base[0] || '',
+  ];
+}
+
 export default function PropertyPosterA3Builder({ property, gallery }: Props) {
-  const [selectedPhotos, setSelectedPhotos] = useState<[string, string, string, string]>([
-    gallery[0] || property.coverImage || '',
-    gallery[1] || gallery[0] || '',
-    gallery[2] || gallery[1] || gallery[0] || '',
-    gallery[3] || gallery[2] || gallery[0] || '',
-  ]);
-  const [activeSlot, setActiveSlot] = useState<0 | 1 | 2 | 3>(0);
+  const [layout, setLayout] = useState<PosterLayoutMode>('2+3');
+  const [selectedPhotos, setSelectedPhotos] = useState<string[]>(() =>
+    getDefaultPhotos(gallery, property.coverImage)
+  );
+  const [activeSlot, setActiveSlot] = useState<number>(0);
 
   const [zoneLabel, setZoneLabel] = useState(() => formatZoneHeader(property.zone));
   const [phone, setPhone] = useState('952 775 793');
@@ -68,19 +65,26 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
   const [qrUrl, setQrUrl] = useState(`https://www.bobismarbella.com/propiedades/${property.slug}`);
   const [extras, setExtras] = useState<PosterExtraKey[]>(() => getDefaultExtras(property));
 
-  const [qrPreview, setQrPreview] = useState('');
+  const [previewDataUrl, setPreviewDataUrl] = useState('');
+  const [renderingPreview, setRenderingPreview] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  // Sincronizar si cambia de propiedad
+  const slotCount = layout === '2+3' ? 5 : 4;
+  const slotLabels =
+    layout === '2+3'
+      ? [
+          '1 · Superior izq.',
+          '2 · Superior dcha.',
+          '3 · Inferior izq.',
+          '4 · Inferior centro',
+          '5 · Inferior dcha.',
+        ]
+      : ['1 · Panorámica', '2 · Inferior izq.', '3 · Inferior centro', '4 · Inferior dcha.'];
+
   useEffect(() => {
-    setSelectedPhotos([
-      gallery[0] || property.coverImage || '',
-      gallery[1] || gallery[0] || '',
-      gallery[2] || gallery[1] || gallery[0] || '',
-      gallery[3] || gallery[2] || gallery[0] || '',
-    ]);
+    setSelectedPhotos(getDefaultPhotos(gallery, property.coverImage));
     setZoneLabel(formatZoneHeader(property.zone));
     setQrUrl(`https://www.bobismarbella.com/propiedades/${property.slug}`);
     setExtras(getDefaultExtras(property));
@@ -89,27 +93,57 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
     setErrorMsg('');
   }, [property.slug]);
 
-  // Regenerar QR real en vista previa al cambiar URL
   useEffect(() => {
-    let active = true;
-    const cleanUrl = qrUrl.trim() || `https://www.bobismarbella.com/propiedades/${property.slug}`;
-    generateQrDataUrl(cleanUrl)
-      .then((dataUrl) => {
-        if (active) setQrPreview(dataUrl);
-      })
-      .catch(() => {});
+    if (activeSlot >= slotCount) setActiveSlot(0);
+  }, [slotCount, activeSlot]);
+
+  // Vista previa 100% IDÉNTICA al PDF final usando el mismo motor renderA3PosterCanvas
+  useEffect(() => {
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      setRenderingPreview(true);
+      try {
+        const canvas = await renderA3PosterCanvas(
+          {
+            refCode: property.refCode,
+            zoneLabel,
+            priceFormatted: property.priceFormatted,
+            builtSqm: property.builtSqm,
+            bedrooms: property.bedrooms,
+            bathrooms: property.bathrooms,
+            terraceSqm: property.terraceSqm,
+            extras,
+            layout,
+            photos: selectedPhotos.slice(0, slotCount),
+            phone,
+            email,
+            qrUrl: qrUrl.trim() || `https://www.bobismarbella.com/propiedades/${property.slug}`,
+          },
+          0.42
+        );
+        if (!cancelled) {
+          setPreviewDataUrl(canvas.toDataURL('image/jpeg', 0.85));
+        }
+      } catch {
+        // Silencioso en vista previa
+      } finally {
+        if (!cancelled) setRenderingPreview(false);
+      }
+    }, 180);
+
     return () => {
-      active = false;
+      cancelled = true;
+      window.clearTimeout(timer);
     };
-  }, [qrUrl, property.slug]);
+  }, [property, zoneLabel, phone, email, qrUrl, extras, layout, selectedPhotos, slotCount]);
 
   function assignPhotoToActiveSlot(photoUrl: string) {
     setSelectedPhotos((prev) => {
-      const next: [string, string, string, string] = [...prev] as [string, string, string, string];
+      const next = [...prev];
       next[activeSlot] = photoUrl;
       return next;
     });
-    setActiveSlot((cur) => (cur < 3 ? ((cur + 1) as 0 | 1 | 2 | 3) : 0));
+    setActiveSlot((cur) => (cur + 1 < slotCount ? cur + 1 : 0));
     setSuccessMsg('');
   }
 
@@ -135,12 +169,15 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
         bathrooms: property.bathrooms,
         terraceSqm: property.terraceSqm,
         extras,
-        photos: selectedPhotos,
+        layout,
+        photos: selectedPhotos.slice(0, slotCount),
         phone,
         email,
         qrUrl: qrUrl.trim() || `https://www.bobismarbella.com/propiedades/${property.slug}`,
       });
-      setSuccessMsg(`Cartel A3 «Cartel-A3-${property.refCode}-Bobis-Marbella.pdf» descargado y listo para imprimir.`);
+      setSuccessMsg(
+        `Cartel A3 «Cartel-A3-${property.refCode}-Bobis-Marbella.pdf» descargado con calidad de imprenta.`
+      );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'No se pudo generar el PDF A3.');
     } finally {
@@ -148,34 +185,51 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
     }
   }
 
-  const slotLabels: Record<0 | 1 | 2 | 3, string> = {
-    0: '1 · Panorámica principal',
-    1: '2 · Inferior izquierda',
-    2: '3 · Inferior centro',
-    3: '4 · Inferior derecha',
-  };
-
   return (
     <div className="space-y-6">
-      {/* Barra superior con botón principal de descarga A3 */}
+      {/* Barra superior con selector de composición (5 fotos 2+3 o 4 fotos 1+3) + botón de descarga */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-gold/40 bg-gold-soft/40 p-4">
         <div>
           <p className="font-serif text-lg font-semibold text-navy-950">
             Cartel de Escaparate A3 Horizontal (420 × 297 mm)
           </p>
           <p className="text-xs text-ink-soft">
-            Elige las 4 fotos, revisa los datos y el QR real, y descarga el PDF A3 ligero listo para imprenta.
+            Lo que ves en la vista previa es exactamente el PDF A3 de imprenta (fotos panorámicas center-center + QR real).
           </p>
         </div>
-        <button
-          type="button"
-          disabled={generating}
-          onClick={handleDownloadPdf}
-          className="btn-tactile btn-brand-gold inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-xl px-6 text-sm font-bold shadow-md disabled:opacity-60"
-        >
-          <Download className="h-4 w-4" />
-          {generating ? 'Generando PDF A3...' : 'Descargar Cartel A3 (PDF)'}
-        </button>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex rounded-xl border border-ivory-300 bg-white p-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setLayout('2+3')}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 transition-colors ${
+                layout === '2+3' ? 'bg-navy-950 text-gold-light' : 'text-ink-soft hover:text-navy-950'
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" /> 2 + 3 fotos (5)
+            </button>
+            <button
+              type="button"
+              onClick={() => setLayout('1+3')}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 transition-colors ${
+                layout === '1+3' ? 'bg-navy-950 text-gold-light' : 'text-ink-soft hover:text-navy-950'
+              }`}
+            >
+              1 + 3 fotos (4)
+            </button>
+          </div>
+
+          <button
+            type="button"
+            disabled={generating}
+            onClick={handleDownloadPdf}
+            className="btn-tactile btn-brand-gold inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl px-6 text-sm font-bold shadow-md disabled:opacity-60"
+          >
+            <Download className="h-4 w-4" />
+            {generating ? 'Generando PDF A3...' : 'Descargar Cartel A3 (PDF)'}
+          </button>
+        </div>
       </div>
 
       {successMsg && (
@@ -189,16 +243,15 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
         </p>
       )}
 
-      {/* Bloque de configuración: 4 fotos + textos + QR */}
+      {/* Bloque de configuración */}
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Columna izquierda: selector de las 4 fotos */}
         <div className="space-y-4 lg:col-span-7">
           <div>
             <p className="text-xs font-bold tracking-wide text-navy-950 uppercase">
-              1. Elige las 4 fotos del cartel (haz clic en un hueco y luego en la foto)
+              1. Elige las {slotCount} fotos panorámicas (haz clic en un hueco y luego en la foto)
             </p>
-            <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              {([0, 1, 2, 3] as const).map((slot) => (
+            <div className={`mt-2.5 grid gap-2 ${layout === '2+3' ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4'}`}>
+              {Array.from({ length: slotCount }, (_, slot) => (
                 <button
                   key={slot}
                   type="button"
@@ -209,12 +262,12 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
                       : 'border-ivory-300 hover:border-gold/70'
                   }`}
                 >
-                  <div className="relative aspect-[16/10] bg-ivory-100">
+                  <div className="relative aspect-[16/9] bg-ivory-100">
                     {selectedPhotos[slot] ? (
                       <img
                         src={selectedPhotos[slot]}
                         alt={slotLabels[slot]}
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover object-center"
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center text-[10px] text-ink-muted">
@@ -235,29 +288,29 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
 
           <div>
             <p className="text-xs font-semibold text-ink-soft">
-              Galería de esta propiedad — haciendo clic rellenas el hueco{' '}
+              Galería — haciendo clic rellenas el hueco{' '}
               <strong className="text-navy-950">{slotLabels[activeSlot]}</strong>:
             </p>
             {gallery.length === 0 ? (
               <p className="mt-2 rounded-xl border border-ivory-200 bg-ivory-50 p-4 text-xs text-ink-muted">
-                Esta propiedad aún no tiene fotos. Sube fotos primero en la pestaña <strong>Fotos</strong>.
+                Esta propiedad aún no tiene fotos. Súbelas primero en la pestaña <strong>Fotos</strong>.
               </p>
             ) : (
               <div className="mt-2 grid max-h-56 grid-cols-4 gap-2 overflow-y-auto rounded-xl border border-ivory-200 bg-ivory-50 p-2 sm:grid-cols-6">
                 {gallery.map((url, idx) => {
-                  const usedIdx = selectedPhotos.indexOf(url);
+                  const usedIdx = selectedPhotos.slice(0, slotCount).indexOf(url);
                   return (
                     <button
                       key={`${url}-${idx}`}
                       type="button"
                       onClick={() => assignPhotoToActiveSlot(url)}
-                      className={`group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-lg border transition-all ${
+                      className={`relative aspect-[16/10] cursor-pointer overflow-hidden rounded-lg border transition-all ${
                         usedIdx >= 0
                           ? 'border-2 border-emerald-500 ring-1 ring-emerald-400'
                           : 'border-ivory-300 hover:border-gold'
                       }`}
                     >
-                      <img src={url} alt={`Galería ${idx + 1}`} loading="lazy" className="h-full w-full object-cover" />
+                      <img src={url} alt={`Galería ${idx + 1}`} loading="lazy" className="h-full w-full object-cover object-center" />
                       {usedIdx >= 0 && (
                         <span className="absolute top-1 right-1 rounded bg-emerald-600 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
                           #{usedIdx + 1}
@@ -271,7 +324,6 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
           </div>
         </div>
 
-        {/* Columna derecha: textos, extras y URL del QR */}
         <div className="space-y-3 rounded-xl border border-ivory-200 bg-ivory-50/70 p-4 lg:col-span-5">
           <p className="text-xs font-bold tracking-wide text-navy-950 uppercase">
             2. Datos y Código QR del Cartel
@@ -365,132 +417,27 @@ export default function PropertyPosterA3Builder({ property, gallery }: Props) {
         </div>
       </div>
 
-      {/* VISTA PREVIA FIEL A3 HORIZONTAL */}
+      {/* VISTA PREVIA REAL PÍXEL POR PÍXEL DEL PDF FINAL */}
       <div className="space-y-2">
-        <p className="text-xs font-bold tracking-wide text-navy-950 uppercase">
-          3. Vista previa en vivo del Cartel A3 (puedes escanear el QR con tu móvil ahora mismo)
-        </p>
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-bold tracking-wide text-navy-950 uppercase">
+            3. Vista previa exacta del PDF A3 (puedes escanear el QR con tu móvil)
+          </p>
+          {renderingPreview && <span className="text-xs text-ink-muted">Actualizando vista previa...</span>}
+        </div>
 
         <div className="mx-auto w-full max-w-5xl overflow-hidden rounded-xl border border-ivory-300 bg-white shadow-xl">
-          <div className="relative flex aspect-[420/297] flex-col justify-between bg-white px-[3.6%] pt-[2%] pb-[3.2%] text-[#3B1E11]">
-            {/* Cabecera */}
-            <div className="border-b-2 border-[#C49A5C] pb-[1.2%]">
-              <div className="flex items-center justify-center gap-[2.2%]">
-                <img
-                  src="/images/logo-bobis.png"
-                  alt="Inmobiliaria F. Bobis"
-                  className="h-7 w-auto object-contain sm:h-10"
-                />
-                <span className="font-serif text-base tracking-wide text-[#3B1E11] sm:text-2xl md:text-3xl">
-                  INMOBILIARIA F. BOBIS
-                </span>
-                <span className="h-5 w-px bg-[#C49A5C] sm:h-7" />
-                <span className="font-serif text-xs tracking-widest text-[#3B1E11] uppercase sm:text-base md:text-xl">
-                  {zoneLabel}
-                </span>
-              </div>
+          {previewDataUrl ? (
+            <img
+              src={previewDataUrl}
+              alt={`Vista previa Cartel A3 ${property.refCode}`}
+              className="block w-full"
+            />
+          ) : (
+            <div className="flex aspect-[420/297] items-center justify-center bg-ivory-50 text-sm text-ink-muted">
+              Renderizando vista previa editorial A3...
             </div>
-
-            {/* 4 Fotos */}
-            <div className="my-[1.4%] flex flex-1 flex-col gap-[1.4%]">
-              <div className="relative flex-[1.55] overflow-hidden bg-[#F4EFE8]">
-                {selectedPhotos[0] && (
-                  <img src={selectedPhotos[0]} alt="Foto principal" className="h-full w-full object-cover" />
-                )}
-              </div>
-              <div className="grid flex-1 grid-cols-3 gap-[1%]">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="relative overflow-hidden bg-[#F4EFE8]">
-                    {selectedPhotos[i] && (
-                      <img src={selectedPhotos[i]} alt={`Foto ${i + 1}`} className="h-full w-full object-cover" />
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Ref + Precio */}
-            <div className="my-[1%] flex items-center gap-[2%]">
-              <span className="shrink-0 text-xs font-medium sm:text-lg">Ref. {property.refCode}</span>
-              <span className="h-px flex-1 bg-[#C49A5C]" />
-              <div className="shrink-0 rounded-full bg-[#EFE2D0] px-[4%] py-[0.8%] font-serif text-base font-bold text-[#54290C] sm:text-2xl md:text-3xl">
-                {property.priceFormatted}
-              </div>
-            </div>
-
-            {/* Iconos */}
-            <div className="my-[0.8%] grid grid-cols-6 divide-x divide-[#C49A5C] text-center text-[10px] sm:text-xs md:text-sm">
-              <div className="flex flex-col items-center justify-center gap-0.5 px-1">
-                <Home className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span>{property.builtSqm > 0 ? `${property.builtSqm} m²` : 'Consultar'}</span>
-              </div>
-              <div className="flex flex-col items-center justify-center gap-0.5 px-1">
-                <BedDouble className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span>
-                  {property.bedrooms} {property.bedrooms === 1 ? 'dormitorio' : 'dormitorios'}
-                </span>
-              </div>
-              <div className="flex flex-col items-center justify-center gap-0.5 px-1">
-                <Bath className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span>
-                  {property.bathrooms} {property.bathrooms === 1 ? 'baño' : 'baños'}
-                </span>
-              </div>
-              {extras.slice(0, 3).map((ex) => (
-                <div key={ex} className="flex flex-col items-center justify-center gap-0.5 px-1">
-                  {ex === 'pool' && <Waves className="h-4 w-4 sm:h-5 sm:w-5" />}
-                  {ex === 'garage' && <Car className="h-4 w-4 sm:h-5 sm:w-5" />}
-                  {ex === 'terrace' && <Sun className="h-4 w-4 sm:h-5 sm:w-5" />}
-                  {ex === 'beachfront' && <Waves className="h-4 w-4 sm:h-5 sm:w-5" />}
-                  {ex === 'seaview' && <Sun className="h-4 w-4 sm:h-5 sm:w-5" />}
-                  <span>
-                    {ex === 'terrace' && property.terraceSqm > 0
-                      ? `Terraza ${property.terraceSqm} m²`
-                      : ALL_EXTRAS.find((a) => a.key === ex)?.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* Contacto + QR */}
-            <div className="mt-[0.8%] flex items-center justify-between gap-2 text-[10px] sm:text-sm md:text-base">
-              <div className="flex items-center gap-1.5">
-                <Phone className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
-                <span>{phone}</span>
-              </div>
-              <span className="h-5 w-px bg-[#C49A5C]" />
-              <div className="flex items-center gap-1.5">
-                <Mail className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
-                <span className="truncate">{email}</span>
-              </div>
-              <span className="h-5 w-px bg-[#C49A5C]" />
-              <div className="flex items-center gap-2">
-                {qrPreview && (
-                  <img
-                    src={qrPreview}
-                    alt="Código QR propiedad"
-                    className="h-10 w-10 rounded border border-ivory-200 sm:h-14 sm:w-14"
-                  />
-                )}
-                <div className="text-[9px] leading-tight sm:text-xs">
-                  <div>Descubre</div>
-                  <div>esta</div>
-                  <div>propiedad</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Onda decorativa inferior */}
-            <svg
-              viewBox="0 0 1200 60"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute right-0 bottom-0 left-0 h-[3.2%] w-full"
-              aria-hidden="true"
-            >
-              <path d="M0,26 C340,-10 780,55 1200,18 L1200,60 L0,60 Z" fill="#EFE2D0" />
-              <path d="M0,26 C340,-10 780,55 1200,18" fill="none" stroke="#C49A5C" strokeWidth="4" />
-            </svg>
-          </div>
+          )}
         </div>
       </div>
     </div>

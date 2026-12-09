@@ -48,11 +48,17 @@ export default function HeroReelBobis({
   ];
 
   const [active, setActive] = useState(0);
+  const [prevActive, setPrevActive] = useState<number | null>(null);
+  const [cycle, setCycle] = useState(0);
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setActive((prev) => (prev + 1) % slides.length);
-    }, 5800);
+      setActive((current) => {
+        setPrevActive(current);
+        return (current + 1) % slides.length;
+      });
+      setCycle((c) => c + 1);
+    }, 6000);
     return () => window.clearInterval(id);
   }, [slides.length]);
 
@@ -60,27 +66,46 @@ export default function HeroReelBobis({
 
   return (
     <section className="relative z-20 -mt-[88px] bg-[#F5F1E9] pb-10">
+      <style>{`
+        @keyframes bobisKenBurns {
+          from { transform: scale(1); }
+          to { transform: scale(1.09); }
+        }
+        .bobis-ken-burns {
+          animation: bobisKenBurns 8.5s linear forwards;
+          will-change: transform;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .bobis-ken-burns { animation: none; }
+        }
+      `}</style>
       {/* Hero inmersivo: sube por detrás del Header transparente y remata con onda orgánica curva */}
       <div className="relative overflow-hidden">
         {/* Fotografía 100% clara y visible (sin difuminado opaco a la izquierda) */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          {slides.map((slide, idx) => (
-            <div
-              key={slide.src}
-              className={`absolute inset-0 transition-opacity duration-1000 ${
-                idx === active ? 'opacity-100' : 'opacity-0'
-              }`}
-            >
-              <img
-                src={slide.src}
-                alt={`Marbella — ${slide.tagEs}`}
-                loading={idx === 0 ? 'eager' : 'lazy'}
-                className={`h-full w-full object-cover object-center transition-transform duration-[6500ms] ease-out ${
-                  idx === active ? 'scale-105' : 'scale-100'
+          {slides.map((slide, idx) => {
+            const isCurrent = idx === active;
+            const isLeaving = idx === prevActive && !isCurrent;
+            const keepAnimating = isCurrent || isLeaving;
+            return (
+              <div
+                key={slide.src}
+                className={`absolute inset-0 transition-opacity duration-[1400ms] ease-in-out ${
+                  isCurrent ? 'z-[2] opacity-100' : isLeaving ? 'z-[1] opacity-0' : 'z-0 opacity-0'
                 }`}
-              />
-            </div>
-          ))}
+              >
+                <img
+                  key={isCurrent ? `${slide.src}-${cycle}` : slide.src}
+                  src={slide.src}
+                  alt={`Marbella — ${slide.tagEs}`}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  className={`h-full w-full object-cover object-center ${
+                    keepAnimating ? 'bobis-ken-burns' : 'scale-100'
+                  }`}
+                />
+              </div>
+            );
+          })}
 
           {/* Halo radial muy ligero solo detrás del texto izquierdo para mantener la foto totalmente nítida */}
           <div

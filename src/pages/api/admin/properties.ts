@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   SESSION_COOKIE_NAME,
+  getOwnerRecord,
   upsertOwnerRecord,
   verifySessionToken,
 } from '../../../lib/owners-store';
@@ -469,6 +470,40 @@ export const PATCH: APIRoute = async ({ cookies, request }) => {
           batch.map((item) => updatePropertyInSupabase(item.slug, item.patch))
         );
         updatedCount += results.filter(Boolean).length;
+
+        // Registrar fecha de venta en el expediente cuando se marca como vendida
+        const todayIso = new Date().toISOString().slice(0, 10);
+        for (let idx = 0; idx < batch.length; idx++) {
+          const item = batch[idx];
+          const updatedProp = results[idx];
+          if (!item || item.patch.status !== 'sold') continue;
+          try {
+            const existingOwner = await getOwnerRecord(item.slug);
+            if (!existingOwner || !existingOwner.soldAt) {
+              await upsertOwnerRecord({
+                propertySlug: item.slug,
+                refCode: existingOwner?.refCode || updatedProp?.data.refCode || 'REF',
+                propertyTitle: existingOwner?.propertyTitle || updatedProp?.data.contentEs.title || '',
+                ownerName: existingOwner?.ownerName || '',
+                ownerPhone: existingOwner?.ownerPhone || '',
+                ownerEmail: existingOwner?.ownerEmail || '',
+                ownerAddress: existingOwner?.ownerAddress || '',
+                commission: existingOwner?.commission || '',
+                keysLocation: existingOwner?.keysLocation || '',
+                privateNote: existingOwner?.privateNote || '',
+                privateAlbumUrl: existingOwner?.privateAlbumUrl || '',
+                communityFeeEur: existingOwner?.communityFeeEur ?? null,
+                ibiEur: existingOwner?.ibiEur ?? null,
+                garbageFeeEur: existingOwner?.garbageFeeEur ?? null,
+                isExclusive: existingOwner?.isExclusive ?? false,
+                acquisitionDate: existingOwner?.acquisitionDate || '',
+                soldAt: todayIso,
+              });
+            }
+          } catch (err) {
+            console.warn('[properties PATCH] No se pudo guardar fecha soldAt:', err);
+          }
+        }
       }
 
       return new Response(JSON.stringify({ ok: true, storage: 'supabase', updatedCount }), {

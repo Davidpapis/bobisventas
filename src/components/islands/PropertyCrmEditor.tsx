@@ -862,6 +862,11 @@ export default function PropertyCrmEditor({
                 <option value="reserved">Reservada</option>
                 <option value="sold">Vendida</option>
               </select>
+              {propForm.status === 'sold' && (
+                <span className="text-[11px] font-medium text-rose-700">
+                  Saldrá con ribbon translúcido VENDIDA durante 30 días y después desaparecerá sola del catálogo público (seguirá en tu historial privado).
+                </span>
+              )}
             </label>
             <label className="grid gap-1 text-xs font-semibold text-navy-900">
               Visibilidad en la web

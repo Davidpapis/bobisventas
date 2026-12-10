@@ -360,6 +360,21 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
                   )}
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/15" />
 
+                  {p.status === 'sold' && (
+                    <div className="pointer-events-none absolute inset-x-0 top-1/2 z-[15] -translate-y-1/2 -rotate-6 scale-110 border-y border-white/45 bg-[#9E1C28]/78 py-2 text-center shadow-lg backdrop-blur-[4px]">
+                      <span className="font-display text-sm font-bold tracking-[0.28em] text-white uppercase drop-shadow-xs sm:text-base">
+                        {lang === 'es' ? 'Vendida' : 'Sold'}
+                      </span>
+                    </div>
+                  )}
+                  {p.status === 'reserved' && (
+                    <div className="pointer-events-none absolute inset-x-0 top-1/2 z-[15] -translate-y-1/2 -rotate-6 scale-110 border-y border-gold-light/60 bg-[#8F641B]/78 py-2 text-center shadow-lg backdrop-blur-[4px]">
+                      <span className="font-display text-sm font-bold tracking-[0.26em] text-white uppercase drop-shadow-xs sm:text-base">
+                        {lang === 'es' ? 'Reservada' : 'Reserved'}
+                      </span>
+                    </div>
+                  )}
+
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                     <span className="draw-frame-btn">
                       <span className="draw-frame-sides" aria-hidden="true" />
@@ -367,7 +382,7 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
                     </span>
                   </div>
 
-                  <div className="absolute top-3 right-3 z-10">
+                  <div className="absolute top-3 right-3 z-20">
                     <FavoriteButton slug={p.slug} lang={lang} />
                   </div>
 

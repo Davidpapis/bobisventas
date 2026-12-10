@@ -40,6 +40,17 @@ interface SupabasePropertyRow {
   cover_image: string;
   gallery: string[];
   legacy_wp_url: string;
+  updated_at?: string;
+}
+
+const SOLD_PUBLIC_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
+function isVisibleInPublicCatalog(row: SupabasePropertyRow): boolean {
+  if (row.status !== 'sold') return true;
+  if (!row.updated_at) return true;
+  const updatedMs = Date.parse(row.updated_at);
+  if (!Number.isFinite(updatedMs)) return true;
+  return Date.now() - updatedMs <= SOLD_PUBLIC_WINDOW_MS;
 }
 
 export function getSupabaseServerConfig(): { url: string; serviceKey: string } | null {
@@ -123,7 +134,7 @@ export async function getActiveProperties(): Promise<PropertyEntry[]> {
     }
     const rows = (await res.json()) as SupabasePropertyRow[];
     if (rows.length > 0) {
-      return rows.map(mapRowToEntry);
+      return rows.filter(isVisibleInPublicCatalog).map(mapRowToEntry);
     }
   }
 
@@ -149,7 +160,7 @@ export async function getAllPropertiesForAdmin(): Promise<PropertyEntry[]> {
     }
     const rows = (await res.json()) as SupabasePropertyRow[];
     if (rows.length > 0) {
-      return rows.map(mapRowToEntry);
+      return rows.filter(isVisibleInPublicCatalog).map(mapRowToEntry);
     }
   }
 

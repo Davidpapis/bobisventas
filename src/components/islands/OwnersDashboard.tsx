@@ -146,6 +146,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
   const createFormRef = useRef<HTMLFormElement | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [createProgress, setCreateProgress] = useState('');
   const [createError, setCreateError] = useState('');
   const [createSuccess, setCreateSuccess] = useState('');
   const [generatingCopyMode, setGeneratingCopyMode] = useState<'generate' | 'improve' | null>(null);
@@ -543,6 +544,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
   async function handleCreateProperty(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setCreating(true);
+    setCreateProgress('');
     setCreateError('');
     setCreateSuccess('');
     try {
@@ -554,21 +556,26 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
         fd.set(flag, input?.checked ? 'true' : 'false');
       }
 
-      // Optimizar imágenes en el navegador (máx. 1600px, WebP/JPEG 82%) antes de subir a Supabase Storage
+      // Extraer fotos y enviar primero solo la portada (evita superar el límite de 4,5 MB de Vercel)
       const rawPhotos = fd.getAll('photos').filter((item): item is File => item instanceof File && item.size > 0);
-      if (rawPhotos.length > 0) {
-        fd.delete('photos');
-        for (const photo of rawPhotos) {
-          const optimized = await optimizeImageForUpload(photo);
-          fd.append('photos', optimized);
-        }
+      fd.delete('photos');
+
+      if (rawPhotos.length > 0 && rawPhotos[0]) {
+        setCreateProgress(
+          rawPhotos.length > 1
+            ? `Optimizando portada (1 / ${rawPhotos.length})...`
+            : 'Optimizando fotografía...'
+        );
+        const coverOptimized = await optimizeImageForUpload(rawPhotos[0]);
+        fd.append('photos', coverOptimized);
       }
 
+      setCreateProgress('Creando ficha de propiedad...');
       const res = await fetch('/api/admin/properties', {
         method: 'POST',
         body: fd,
       });
-      const data = (await res.json()) as {
+      const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
         slug?: string;
@@ -576,13 +583,53 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
         href?: string;
         photosSaved?: number;
       };
-      if (!res.ok || !data.ok) {
-        setCreateError(data.error || 'No se pudo dar de alta la propiedad.');
+      if (!res.ok || !data.ok || !data.slug) {
+        setCreateError(data.error || `No se pudo dar de alta la propiedad (HTTP ${res.status}).`);
         return;
       }
 
+      let totalUploaded = data.photosSaved || (rawPhotos.length > 0 ? 1 : 0);
+      const remaining = rawPhotos.slice(1);
+      const BATCH_SIZE = 3;
+
+      for (let i = 0; i < remaining.length; i += BATCH_SIZE) {
+        const chunk = remaining.slice(i, i + BATCH_SIZE);
+        setCreateProgress(
+          `Optimizando y subiendo fotos (${totalUploaded + 1}–${Math.min(
+            totalUploaded + chunk.length,
+            rawPhotos.length
+          )} / ${rawPhotos.length})...`
+        );
+        const batchFd = new FormData();
+        batchFd.append('slug', data.slug);
+        for (const photo of chunk) {
+          const optimized = await optimizeImageForUpload(photo);
+          batchFd.append('photos', optimized);
+        }
+
+        const batchRes = await fetch('/api/admin/photos', {
+          method: 'POST',
+          body: batchFd,
+        });
+        const batchData = (await batchRes.json().catch(() => ({}))) as {
+          ok?: boolean;
+          added?: number;
+          error?: string;
+        };
+        if (!batchRes.ok || !batchData.ok) {
+          setCreateError(
+            `La propiedad ${data.refCode} se creó con ${totalUploaded} fotos, pero falló un lote (${
+              batchData.error || `HTTP ${batchRes.status}`
+            }). Entra en su pestaña Fotos para subir las restantes.`
+          );
+          return;
+        }
+        totalUploaded += batchData.added || chunk.length;
+      }
+
+      setCreateProgress('');
       setCreateSuccess(
-        `¡Propiedad ${data.refCode} publicada con ${data.photosSaved || 0} fotos! Recargando lista...`
+        `¡Propiedad ${data.refCode} publicada con ${totalUploaded} fotos! Recargando lista...`
       );
       window.setTimeout(() => {
         window.location.reload();
@@ -591,6 +638,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
       setCreateError('Error de conexión al publicar la propiedad.');
     } finally {
       setCreating(false);
+      setCreateProgress('');
     }
   }
 
@@ -1307,6 +1355,11 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
                 <textarea name="privateNote" rows={2} placeholder="Notas internas privadas..." className="w-full rounded-lg border border-white/15 bg-navy-950 p-2.5 text-xs text-white" />
               </div>
 
+              {createProgress && (
+                <p className="rounded-lg border border-gold/40 bg-gold-soft/50 px-3 py-2 text-xs font-semibold text-navy-900">
+                  {createProgress}
+                </p>
+              )}
               {createError && (
                 <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
                   {createError}
@@ -1331,7 +1384,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
                   disabled={creating}
                   className="btn-tactile btn-brand-gold min-h-[44px] cursor-pointer rounded-lg px-6 text-sm font-bold disabled:opacity-60"
                 >
-                  {creating ? 'Publicando...' : 'Publicar propiedad'}
+                  {creating ? createProgress || 'Publicando...' : 'Publicar propiedad'}
                 </button>
               </div>
             </form>

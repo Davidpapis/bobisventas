@@ -384,36 +384,59 @@ export default function PropertyCrmEditor({
     setUploadingPhotos(true);
     setPhotoMsg('');
     setPhotoErr('');
+    const BATCH_SIZE = 3;
+    let totalAdded = 0;
+    let latestGallery = gallery;
+    let latestCover = property.coverImage;
+
     try {
-      const fd = new FormData();
-      fd.append('slug', property.slug);
-      for (const file of files) {
-        const optimized = await optimizeImage(file);
-        fd.append('photos', optimized);
+      for (let i = 0; i < files.length; i += BATCH_SIZE) {
+        const chunk = files.slice(i, i + BATCH_SIZE);
+        setPhotoMsg(
+          `Optimizando y subiendo fotos (${i + 1}–${Math.min(i + chunk.length, files.length)} / ${files.length})...`
+        );
+        const fd = new FormData();
+        fd.append('slug', property.slug);
+        for (const file of chunk) {
+          const optimized = await optimizeImage(file);
+          fd.append('photos', optimized);
+        }
+
+        const res = await fetch('/api/admin/photos', { method: 'POST', body: fd });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          gallery?: string[];
+          coverImage?: string;
+          added?: number;
+          error?: string;
+        };
+        if (!res.ok || !data.ok) {
+          setPhotoErr(
+            totalAdded > 0
+              ? `Se subieron ${totalAdded} foto(s), pero falló un lote (${data.error || `HTTP ${res.status}`}). Vuelve a seleccionar las restantes.`
+              : data.error || `Error subiendo fotos (HTTP ${res.status}).`
+          );
+          return;
+        }
+        totalAdded += data.added || chunk.length;
+        latestGallery = data.gallery || latestGallery;
+        latestCover = data.coverImage || latestGallery[0] || '';
+        setGallery(latestGallery);
+        setGalleryDirty(false);
+        onPropertyUpdated({
+          ...property,
+          gallery: latestGallery,
+          coverImage: latestCover,
+        });
       }
-      const res = await fetch('/api/admin/photos', { method: 'POST', body: fd });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        gallery?: string[];
-        coverImage?: string;
-        added?: number;
-        error?: string;
-      };
-      if (!res.ok || !data.ok) {
-        setPhotoErr(data.error || 'Error subiendo fotos.');
-        return;
-      }
-      const nextGallery = data.gallery || gallery;
-      setGallery(nextGallery);
-      setGalleryDirty(false);
-      setPhotoMsg(`${data.added || files.length} foto(s) optimizadas y subidas correctamente.`);
-      onPropertyUpdated({
-        ...property,
-        gallery: nextGallery,
-        coverImage: data.coverImage || nextGallery[0] || '',
-      });
+
+      setPhotoMsg(`${totalAdded} foto(s) optimizadas a WebP y subidas correctamente.`);
     } catch {
-      setPhotoErr('Error de conexión al subir fotos.');
+      setPhotoErr(
+        totalAdded > 0
+          ? `Se subieron ${totalAdded} foto(s) antes de perder la conexión.`
+          : 'Error de conexión al subir fotos.'
+      );
     } finally {
       setUploadingPhotos(false);
       input.value = '';

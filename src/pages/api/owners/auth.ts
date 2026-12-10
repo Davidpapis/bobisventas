@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import QRCode from 'qrcode';
 import {
   MFA_PENDING_COOKIE_NAME,
   SESSION_COOKIE_NAME,
@@ -243,11 +244,23 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     const enrollData = (await enrollRes.json()) as {
       id?: string;
-      totp?: { qr_code?: string; secret?: string };
+      totp?: { qr_code?: string; secret?: string; uri?: string };
     };
-    if (!enrollData.id || !enrollData.totp?.qr_code) {
+    if (!enrollData.id || (!enrollData.totp?.uri && !enrollData.totp?.secret)) {
       return json({ ok: false, error: 'Supabase no devolvió el código QR 2FA.' }, 500);
     }
+
+    const otpauthUri =
+      enrollData.totp.uri ||
+      `otpauth://totp/Inmobiliaria%20F.%20Bobis:${encodeURIComponent(userEmail)}?secret=${encodeURIComponent(
+        enrollData.totp.secret || ''
+      )}&issuer=Inmobiliaria%20F.%20Bobis`;
+
+    const qrCodeDataUrl = await QRCode.toDataURL(otpauthUri, {
+      width: 240,
+      margin: 2,
+      color: { dark: '#1d1b19', light: '#ffffff' },
+    });
 
     const challengeRes = await fetch(
       `${sb.url}/auth/v1/factors/${encodeURIComponent(enrollData.id)}/challenge`,
@@ -292,7 +305,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       ok: true,
       step: 'mfa_enroll',
       email: userEmail,
-      qrCode: enrollData.totp.qr_code,
+      qrCode: qrCodeDataUrl,
       secret: enrollData.totp.secret || '',
     });
   } catch {

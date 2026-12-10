@@ -650,7 +650,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
                 autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="ventas@bobismarbella.com"
+                placeholder="correo@ejemplo.com"
                 className="min-h-[46px] rounded-lg border border-white/20 bg-navy-950 px-3 text-sm text-white"
               />
             </label>

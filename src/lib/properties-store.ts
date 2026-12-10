@@ -330,6 +330,8 @@ export async function updatePropertyInSupabase(
     summary_en: string;
     description_en: string;
     features_en: string[];
+    location_lat: number;
+    location_lng: number;
     cover_image: string;
     gallery: string[];
   }>

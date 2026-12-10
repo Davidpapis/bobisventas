@@ -2,10 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PropertyCard from './PropertyCard.astro';
 import PropertyGallery from './islands/PropertyGallery';
+import PropertyAreaMap, { type NearbyMapProperty } from './islands/PropertyAreaMap';
 import OwnerPrivateDrawer from './islands/OwnerPrivateDrawer';
 import FavoriteButton from './islands/FavoriteButton';
 import siteSettings from '../content/singletons/site-settings.json';
 import { formatPriceEur, type Lang } from '../lib/i18n';
+import { applyPrivacyOffset, distanceKm } from '../lib/geo-privacy';
 import {
   getMailtoPropertyUrl,
   getPropertyTypeLabel,
@@ -59,6 +61,38 @@ for (const feat of localized.features) {
 
 // Propiedades similares sugeridas (misma zona / tipología / dormitorios)
 const allActive = (await getActiveProperties()).filter((item) => item.data.slug !== d.slug);
+
+const baseLat = Number.isFinite(d.location?.latitude) ? d.location.latitude : 36.5099;
+const baseLng = Number.isFinite(d.location?.longitude) ? d.location.longitude : -4.8862;
+const approxCenter = applyPrivacyOffset(baseLat, baseLng, d.slug, 110, 175);
+
+const nearbyProperties: NearbyMapProperty[] = allActive
+  .map((item) => {
+    const itemLat = Number.isFinite(item.data.location?.latitude) ? item.data.location.latitude : 36.5099;
+    const itemLng = Number.isFinite(item.data.location?.longitude) ? item.data.location.longitude : -4.8862;
+    const offset = applyPrivacyOffset(itemLat, itemLng, item.data.slug, 110, 220);
+    const dist = distanceKm(approxCenter.lat, approxCenter.lng, offset.lat, offset.lng);
+    const itemLocalized = lang === 'es' ? item.data.contentEs : item.data.contentEn;
+    return {
+      dist,
+      row: {
+        slug: item.data.slug,
+        refCode: item.data.refCode,
+        title: itemLocalized.title,
+        zone: item.data.zone,
+        priceFormatted: formatPriceEur(item.data.priceEur, lang),
+        bedrooms: item.data.bedrooms,
+        coverImage: item.data.coverImage || item.data.gallery[0] || '',
+        href: lang === 'es' ? `/propiedades/${item.data.slug}` : `/en/properties/${item.data.slug}`,
+        lat: offset.lat,
+        lng: offset.lng,
+      } satisfies NearbyMapProperty,
+    };
+  })
+  .filter((entry) => entry.dist <= 6)
+  .sort((a, b) => a.dist - b.dist)
+  .slice(0, 20)
+  .map((entry) => entry.row);
 const suggested = allActive
   .map((item) => {
     let score = 0;
@@ -314,6 +348,21 @@ const schemas = [
             ))}
           </div>
         </section>
+
+        <!-- Mapa de ubicación aproximada (círculo de privacidad + propiedades cercanas) -->
+        <PropertyAreaMap
+          lang={lang}
+          currentProperty={{
+            refCode: d.refCode,
+            title: localized.title,
+            zone: d.zone,
+            priceFormatted,
+            lat: approxCenter.lat,
+            lng: approxCenter.lng,
+          }}
+          nearbyProperties={nearbyProperties}
+          client:visible
+        />
       </div>
 
       <!-- Sidebar sticky de consulta privada (luminosa mediterránea) -->

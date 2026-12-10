@@ -7,6 +7,8 @@ import {
   upsertOwnerRecord,
   verifySessionToken,
 } from '../../../lib/owners-store';
+import { isSupabasePropertiesEnabled, updatePropertyInSupabase } from '../../../lib/properties-store';
+import { geocodeApproximateAddress } from '../../../lib/geo-privacy';
 
 export const prerender = false;
 
@@ -62,6 +64,23 @@ export const PUT: APIRoute = async ({ cookies, request }) => {
     }
 
     const record = await upsertOwnerRecord(parsed.data);
+
+    // Si hay dirección exacta guardada y Supabase está activo, recalcular zona aproximada en el mapa público
+    if (record.ownerAddress && isSupabasePropertiesEnabled()) {
+      const approx = await geocodeApproximateAddress({
+        rawAddress: record.ownerAddress,
+        seed: record.propertySlug,
+      });
+      if (approx) {
+        await updatePropertyInSupabase(record.propertySlug, {
+          location_lat: approx.lat,
+          location_lng: approx.lng,
+        }).catch((err) => {
+          console.warn('[owners PUT] No se pudo actualizar coordenadas aproximadas:', err);
+        });
+      }
+    }
+
     return new Response(JSON.stringify({ ok: true, record }), {
       status: 200,
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },

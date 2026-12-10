@@ -16,6 +16,7 @@ import {
   uploadPropertyPhotoToSupabase,
 } from '../../../lib/properties-store';
 import { translateFeaturesEsToEn } from '../../../lib/property-extras';
+import { formatPrivateAddress, geocodeApproximateAddress } from '../../../lib/geo-privacy';
 
 export const prerender = false;
 
@@ -97,14 +98,34 @@ export const POST: APIRoute = async ({ cookies, request }) => {
     const ownerName = String(formData.get('ownerName') || '').trim();
     const ownerPhone = String(formData.get('ownerPhone') || '').trim();
     const ownerEmail = String(formData.get('ownerEmail') || '').trim();
+    const propertyStreet = String(formData.get('propertyStreet') || '').trim();
+    const propertyBlock = String(formData.get('propertyBlock') || '').trim();
+    const propertyNumber = String(formData.get('propertyNumber') || '').trim();
+    const propertyPostalCode = String(formData.get('propertyPostalCode') || '').trim();
+    const ownerAddress = formatPrivateAddress({
+      street: propertyStreet,
+      block: propertyBlock,
+      number: propertyNumber,
+      postalCode: propertyPostalCode,
+    });
     const commission = String(formData.get('commission') || '').trim();
     const keysLocation = String(formData.get('keysLocation') || '').trim();
     const privateNote = String(formData.get('privateNote') || '').trim();
     const privateAlbumUrl = String(formData.get('privateAlbumUrl') || '').trim();
 
     const hasOwnerData = Boolean(
-      ownerName || ownerPhone || ownerEmail || commission || keysLocation || privateNote || privateAlbumUrl
+      ownerName || ownerPhone || ownerEmail || ownerAddress || commission || keysLocation || privateNote || privateAlbumUrl
     );
+
+    const approxCoords = await geocodeApproximateAddress({
+      street: propertyStreet,
+      number: propertyNumber,
+      postalCode: propertyPostalCode,
+      zone,
+      seed: slug,
+    });
+    const locationLat = approxCoords?.lat ?? 36.5099;
+    const locationLng = approxCoords?.lng ?? -4.8862;
 
     const uploadedFiles = formData.getAll('photos');
     const gallery: string[] = [];
@@ -159,8 +180,8 @@ export const POST: APIRoute = async ({ cookies, request }) => {
           orientation: '',
           energy_rating: '',
           location_address: `${zone}, Marbella, Málaga`,
-          location_lat: 36.50798,
-          location_lng: -4.89563,
+          location_lat: locationLat,
+          location_lng: locationLng,
           title_es: titleEs.slice(0, 140),
           summary_es: summaryEs.slice(0, 255),
           description_es: descriptionEs || summaryEs,
@@ -178,7 +199,7 @@ export const POST: APIRoute = async ({ cookies, request }) => {
               owner_name: ownerName,
               owner_phone: ownerPhone,
               owner_email: ownerEmail,
-              owner_address: '',
+              owner_address: ownerAddress,
               commission,
               keys_location: keysLocation,
               private_note: privateNote,
@@ -247,8 +268,8 @@ export const POST: APIRoute = async ({ cookies, request }) => {
       energyRating: '',
       location: {
         address: `${zone}, Marbella, Málaga`,
-        latitude: 36.50798,
-        longitude: -4.89563,
+        latitude: locationLat,
+        longitude: locationLng,
       },
       contentEs: {
         title: titleEs.slice(0, 140),

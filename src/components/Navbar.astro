@@ -183,32 +183,177 @@ const cleanCurrent = currentPath === '/' ? '/' : currentPath.replace(/\/$/, '');
         {lang === 'es' ? 'Valorar mi Casa' : 'Value My Home'}
       </a>
 
-      <!-- Menú móvil nativo -->
-      <details class="relative lg:hidden">
-        <summary
-          aria-label="Abrir menú"
-          class="inline-flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-lg border border-ivory-300 bg-ivory-50 text-navy-900"
-        >
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
-        </summary>
-        <div class="absolute right-0 mt-2 w-60 rounded-2xl border border-ivory-200 bg-white p-3 shadow-2xl">
-          <nav class="flex flex-col gap-1">
-            {navItems.map((item) => (
-              <a
-                href={item.href}
-                class="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-900 hover:bg-gold-soft hover:text-bronze"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        </div>
-      </details>
+      <!-- Botón abrir menú móvil pantalla completa -->
+      <button
+        type="button"
+        id="mobile-menu-open-btn"
+        aria-label={lang === 'es' ? 'Abrir menú' : 'Open menu'}
+        aria-expanded="false"
+        aria-controls="mobile-menu-overlay"
+        class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-ivory-300 bg-ivory-50 text-navy-900 lg:hidden"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
     </div>
   </div>
 </header>
+
+<!-- Menú móvil a pantalla completa (fuera de header para evitar recorte por backdrop-blur) -->
+<div
+  id="mobile-menu-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-label={lang === 'es' ? 'Menú de navegación' : 'Navigation menu'}
+  class="fixed inset-0 z-[100] hidden h-[100dvh] flex-col bg-[#1d1b19] text-white lg:hidden"
+>
+  <div class="flex items-center justify-between border-b border-white/10 px-5 py-4">
+    <a href={homeHref} class="inline-flex items-center">
+      <img
+        src="/images/logo-bobis.png"
+        alt="Inmobiliaria F. Bobis — Marbella Real Estate"
+        width="160"
+        height="114"
+        class="h-11 w-auto object-contain"
+      />
+    </a>
+    <button
+      type="button"
+      id="mobile-menu-close-btn"
+      aria-label={lang === 'es' ? 'Cerrar menú' : 'Close menu'}
+      class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-gold hover:text-gold-light"
+    >
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  </div>
+
+  <nav
+    aria-label={lang === 'es' ? 'Navegación móvil' : 'Mobile navigation'}
+    class="flex flex-1 flex-col items-center justify-center gap-3 overflow-y-auto px-6 py-8 text-center"
+  >
+    {navItems.map((item) => {
+      const isActive = cleanCurrent === item.href;
+      return (
+        <a
+          href={item.href}
+          aria-current={isActive ? 'page' : undefined}
+          class:list={[
+            'font-display py-2 text-2xl font-medium tracking-wide transition-colors',
+            isActive ? 'text-gold-light' : 'text-white/90 hover:text-gold-light',
+          ]}
+        >
+          {item.label}
+        </a>
+      );
+    })}
+
+    <a
+      href={lang === 'es' ? '/quieres-vender-tu-casa-en-marbella' : '/en/sell-your-property'}
+      class="btn-tactile btn-shimmer btn-brand-gold mt-5 inline-flex min-h-[46px] items-center rounded-full px-7 text-xs font-bold tracking-widest uppercase"
+    >
+      {lang === 'es' ? 'Valorar mi Casa' : 'Value My Home'}
+    </a>
+  </nav>
+
+  <div class="border-t border-white/10 px-6 py-6 text-center">
+    <div class="flex items-center justify-center gap-3" role="group" aria-label={lang === 'es' ? 'Idioma' : 'Language'}>
+      <a
+        href={esHref}
+        aria-current={lang === 'es' ? 'true' : undefined}
+        class:list={[
+          'inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 text-xs font-semibold transition-colors',
+          lang === 'es'
+            ? 'border-gold bg-white/10 text-gold-light'
+            : 'border-white/20 text-white/75 hover:border-white/40 hover:text-white',
+        ]}
+      >
+        <svg class="h-[14px] w-[20px] shrink-0 overflow-hidden rounded-[2px]" viewBox="0 0 21 15" aria-hidden="true">
+          <rect width="21" height="15" fill="#AA151B" />
+          <rect y="3.75" width="21" height="7.5" fill="#F1BF00" />
+          <rect x="4.5" y="5.7" width="2.4" height="3.6" rx="0.5" fill="#AA151B" />
+        </svg>
+        <span>Español</span>
+      </a>
+      <a
+        href={enHref}
+        aria-current={lang === 'en' ? 'true' : undefined}
+        class:list={[
+          'inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 text-xs font-semibold transition-colors',
+          lang === 'en'
+            ? 'border-gold bg-white/10 text-gold-light'
+            : 'border-white/20 text-white/75 hover:border-white/40 hover:text-white',
+        ]}
+      >
+        <svg class="h-[14px] w-[20px] shrink-0 overflow-hidden rounded-[2px]" viewBox="0 0 21 15" aria-hidden="true">
+          <rect width="21" height="15" fill="#012169" />
+          <path d="M0 0L21 15M21 0L0 15" stroke="#FFFFFF" stroke-width="3" />
+          <path d="M0 0L21 15M21 0L0 15" stroke="#C8102E" stroke-width="1.5" />
+          <path d="M10.5 0V15M0 7.5H21" stroke="#FFFFFF" stroke-width="4.5" />
+          <path d="M10.5 0V15M0 7.5H21" stroke="#C8102E" stroke-width="2.5" />
+        </svg>
+        <span>English</span>
+      </a>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-white/75">
+      <a href={`tel:${siteSettings.phoneOffice.replace(/\s+/g, '')}`} class="hover:text-gold-light tabular-nums">
+        {siteSettings.phoneOffice}
+      </a>
+      <span aria-hidden="true" class="text-white/30">·</span>
+      <a
+        href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
+          lang === 'es'
+            ? 'Hola Inmobiliaria F. Bobis, estoy interesado en recibir información sobre vuestras propiedades en Marbella.'
+            : 'Hello Inmobiliaria F. Bobis, I am interested in receiving information about your properties in Marbella.'
+        )}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-semibold text-emerald-300 hover:text-emerald-200"
+      >
+        WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var openBtn = document.getElementById('mobile-menu-open-btn');
+    var closeBtn = document.getElementById('mobile-menu-close-btn');
+    var overlay = document.getElementById('mobile-menu-overlay');
+    if (!openBtn || !closeBtn || !overlay) return;
+
+    function openMenu() {
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      openBtn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      openBtn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+
+    openBtn.addEventListener('click', openMenu);
+    closeBtn.addEventListener('click', closeMenu);
+
+    overlay.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !overlay.classList.contains('hidden')) {
+        closeMenu();
+      }
+    });
+  })();
+</script>
 
 {transparent && (
   <script is:inline>

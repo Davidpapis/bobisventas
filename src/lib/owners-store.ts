@@ -4,6 +4,7 @@ import path from 'node:path';
 import { z } from 'astro/zod';
 
 export const SESSION_COOKIE_NAME = 'bobis_owner_session';
+export const MFA_PENDING_COOKIE_NAME = 'bobis_mfa_pending';
 const PRIVATE_DIR = path.resolve('private-data');
 const DB_FILE = path.join(PRIVATE_DIR, 'owners-db.json');
 const SEED_FILE = path.join(PRIVATE_DIR, 'owners-seed.json');
@@ -60,24 +61,96 @@ export function verifyPassword(input: string): boolean {
   return crypto.timingSafeEqual(a, b);
 }
 
-export function createSessionToken(): string {
-  const expiresAt = Date.now() + 1000 * 60 * 60 * 12; // 12 horas
-  const payload = String(expiresAt);
+export interface MfaPendingPayload {
+  accessToken: string;
+  email: string;
+  factorId: string;
+  challengeId: string;
+  mode: 'enroll' | 'verify';
+  exp: number;
+}
+
+export function createSessionToken(email = ''): string {
+  const expiresAt = Date.now() + 1000 * 60 * 60 * 2; // 2 horas máximo
+  const payload = Buffer.from(
+    JSON.stringify({ exp: expiresAt, email: email.trim().toLowerCase() }),
+    'utf8'
+  ).toString('base64url');
   const sig = crypto.createHmac('sha256', getSessionSecret()).update(payload).digest('hex');
   return `${payload}.${sig}`;
 }
 
-export function verifySessionToken(token: string | undefined): boolean {
-  if (!token || !token.includes('.')) return false;
-  const [payload, sig] = token.split('.');
-  if (!payload || !sig) return false;
-  const expiresAt = Number(payload);
-  if (!Number.isFinite(expiresAt) || Date.now() > expiresAt) return false;
+export function getSessionUser(token: string | undefined): { email: string; expiresAt: number } | null {
+  if (!token || !token.includes('.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  if (!payload || !sig) return null;
+
   const expectedSig = crypto.createHmac('sha256', getSessionSecret()).update(payload).digest('hex');
   const a = Buffer.from(sig, 'utf8');
   const b = Buffer.from(expectedSig, 'utf8');
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+
+  try {
+    // Compatibilidad con formato antiguo numérico y nuevo formato JSON base64url
+    if (/^\d+$/.test(payload)) {
+      const exp = Number(payload);
+      if (!Number.isFinite(exp) || Date.now() > exp) return null;
+      return { email: '', expiresAt: exp };
+    }
+    const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      exp?: number;
+      email?: string;
+    };
+    if (!decoded.exp || !Number.isFinite(decoded.exp) || Date.now() > decoded.exp) return null;
+    return { email: String(decoded.email || ''), expiresAt: decoded.exp };
+  } catch {
+    return null;
+  }
+}
+
+export function verifySessionToken(token: string | undefined): boolean {
+  return Boolean(getSessionUser(token));
+}
+
+function getMfaCipherKey(): Buffer {
+  return crypto.createHash('sha256').update(`mfa-pending::${getSessionSecret()}`).digest();
+}
+
+export function encryptMfaPending(data: MfaPendingPayload): string {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', getMfaCipherKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(JSON.stringify(data), 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `${iv.toString('base64url')}.${tag.toString('base64url')}.${encrypted.toString('base64url')}`;
+}
+
+export function decryptMfaPending(token: string | undefined): MfaPendingPayload | null {
+  if (!token) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [ivB64, tagB64, dataB64] = parts;
+  if (!ivB64 || !tagB64 || !dataB64) return null;
+  try {
+    const decipher = crypto.createDecipheriv(
+      'aes-256-gcm',
+      getMfaCipherKey(),
+      Buffer.from(ivB64, 'base64url')
+    );
+    decipher.setAuthTag(Buffer.from(tagB64, 'base64url'));
+    const decrypted = Buffer.concat([
+      decipher.update(Buffer.from(dataB64, 'base64url')),
+      decipher.final(),
+    ]).toString('utf8');
+    const parsed = JSON.parse(decrypted) as MfaPendingPayload;
+    if (!parsed.exp || Date.now() > parsed.exp || !parsed.accessToken || !parsed.factorId || !parsed.challengeId) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
 }
 
 function getSupabaseConfig(): { url: string; serviceKey: string } | null {

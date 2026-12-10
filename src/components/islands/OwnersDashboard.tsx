@@ -19,6 +19,7 @@ import {
   MessageSquare,
   Users,
   Sparkles,
+  ShieldCheck,
 } from 'lucide-react';
 import type { OwnerRecord, StandaloneOwner } from '../../lib/owners-store';
 import PropertyCrmEditor from './PropertyCrmEditor';
@@ -95,9 +96,17 @@ function computeNextRefCode(
 
 export default function OwnersDashboard({ properties: initialProps }: Props) {
   const [authenticated, setAuthenticated] = useState(false);
+  const [userEmail, setUserEmail] = useState('');
   const [storageMode, setStorageMode] = useState<'local' | 'supabase'>('local');
   const [checking, setChecking] = useState(true);
+  const [loginStep, setLoginStep] = useState<'credentials' | 'mfa_enroll' | 'mfa_verify'>('credentials');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [mfaCode, setMfaCode] = useState('');
+  const [mfaQrCode, setMfaQrCode] = useState('');
+  const [mfaSecret, setMfaSecret] = useState('');
+  const [mfaEmail, setMfaEmail] = useState('');
+  const [authSubmitting, setAuthSubmitting] = useState(false);
   const [authError, setAuthError] = useState('');
 
   const [propsList, setPropsList] = useState<PropertySummaryRow[]>(initialProps);
@@ -209,8 +218,13 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
     setChecking(true);
     try {
       const authRes = await fetch('/api/owners/auth');
-      const authData = (await authRes.json()) as { authenticated: boolean; storageMode: 'local' | 'supabase' };
+      const authData = (await authRes.json()) as {
+        authenticated: boolean;
+        userEmail?: string;
+        storageMode: 'local' | 'supabase';
+      };
       setAuthenticated(authData.authenticated);
+      setUserEmail(authData.userEmail || '');
       setStorageMode(authData.storageMode);
 
       if (authData.authenticated) {
@@ -255,29 +269,117 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
     void fetchAll();
   }, []);
 
-  async function handleLogin(e: SyntheticEvent) {
-    e.preventDefault();
-    setAuthError('');
-    const res = await fetch('/api/owners/auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
-    });
-    if (!res.ok) {
-      const err = (await res.json()) as { error?: string };
-      setAuthError(err.error || 'Contraseña incorrecta');
-      return;
-    }
-    setPassword('');
-    await fetchAll();
-  }
-
-  async function handleLogout() {
-    await fetch('/api/owners/auth', { method: 'DELETE' });
+  const handleLogout = useCallback(async (reasonMsg = '') => {
+    await fetch('/api/owners/auth', { method: 'DELETE' }).catch(() => {});
     setAuthenticated(false);
+    setUserEmail('');
     setRecords({});
     setEditingSlug(null);
     setDraft(null);
+    setLoginStep('credentials');
+    setMfaCode('');
+    setMfaQrCode('');
+    setMfaSecret('');
+    setMfaEmail('');
+    setAuthError(reasonMsg);
+  }, []);
+
+  // Cierre automático tras 20 minutos de inactividad
+  useEffect(() => {
+    if (!authenticated) return;
+    const INACTIVITY_MS = 20 * 60 * 1000;
+    let timer = window.setTimeout(() => {
+      void handleLogout('Sesión cerrada automáticamente tras 20 minutos de inactividad.');
+    }, INACTIVITY_MS);
+
+    let lastReset = Date.now();
+    const resetTimer = () => {
+      const now = Date.now();
+      if (now - lastReset < 10_000) return;
+      lastReset = now;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        void handleLogout('Sesión cerrada automáticamente tras 20 minutos de inactividad.');
+      }, INACTIVITY_MS);
+    };
+
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'scroll', 'mousemove'];
+    for (const ev of events) {
+      window.addEventListener(ev, resetTimer, { passive: true });
+    }
+    return () => {
+      window.clearTimeout(timer);
+      for (const ev of events) {
+        window.removeEventListener(ev, resetTimer);
+      }
+    };
+  }, [authenticated, handleLogout]);
+
+  async function handleLogin(e: SyntheticEvent) {
+    e.preventDefault();
+    setAuthError('');
+    setAuthSubmitting(true);
+    try {
+      const res = await fetch('/api/owners/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'login', email, password }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        step?: 'mfa_enroll' | 'mfa_verify';
+        email?: string;
+        qrCode?: string;
+        secret?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setAuthError(data.error || 'Email o contraseña incorrectos');
+        return;
+      }
+      setPassword('');
+      setMfaEmail(data.email || email);
+      setMfaCode('');
+      if (data.step === 'mfa_enroll') {
+        setMfaQrCode(data.qrCode || '');
+        setMfaSecret(data.secret || '');
+        setLoginStep('mfa_enroll');
+      } else {
+        setMfaQrCode('');
+        setMfaSecret('');
+        setLoginStep('mfa_verify');
+      }
+    } finally {
+      setAuthSubmitting(false);
+    }
+  }
+
+  async function handleVerifyMfa(e: SyntheticEvent) {
+    e.preventDefault();
+    setAuthError('');
+    setAuthSubmitting(true);
+    try {
+      const res = await fetch('/api/owners/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'verify_mfa', code: mfaCode }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setAuthError(data.error || 'Código 2FA incorrecto');
+        return;
+      }
+      setMfaCode('');
+      setMfaQrCode('');
+      setMfaSecret('');
+      setLoginStep('credentials');
+      await fetchAll();
+    } finally {
+      setAuthSubmitting(false);
+    }
   }
 
   function startEdit(prop: PropertySummaryRow) {
@@ -527,39 +629,130 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
       <div className="mx-auto max-w-md rounded-2xl border border-gold/40 bg-navy-900 p-8 text-white shadow-xl">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold/15 text-gold-light">
-            <Lock className="h-5 w-5" />
+            {loginStep === 'credentials' ? <Lock className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}
           </div>
           <div>
-            <p className="font-mono text-[11px] tracking-widest text-gold-light uppercase">Acceso Restringido</p>
+            <p className="font-mono text-[11px] tracking-widest text-gold-light uppercase">
+              {loginStep === 'credentials' ? 'Acceso Restringido · 2FA' : 'Verificación en 2 pasos (Apple / TOTP)'}
+            </p>
             <h2 className="font-display text-xl font-semibold">Panel de Agencia Bobis</h2>
           </div>
         </div>
 
-        <form onSubmit={handleLogin} className="mt-6 space-y-4">
-          <label className="flex flex-col gap-1.5 text-xs">
-            <span className="font-semibold tracking-wider text-gold-light uppercase">Contraseña de agencia</span>
-            <input
-              type="password"
-              required
-              autoFocus
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Introduce tu clave privada"
-              className="min-h-[46px] rounded-lg border border-white/20 bg-navy-950 px-3 text-sm text-white"
-            />
-          </label>
-          {authError && (
-            <p role="alert" className="rounded-lg border border-red-400/40 bg-red-950/60 px-3 py-2 text-xs text-red-200">
-              {authError}
+        {loginStep === 'credentials' ? (
+          <form onSubmit={handleLogin} className="mt-6 space-y-4">
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="font-semibold tracking-wider text-gold-light uppercase">Correo del agente</span>
+              <input
+                type="email"
+                required
+                autoFocus
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="ventas@bobismarbella.com"
+                className="min-h-[46px] rounded-lg border border-white/20 bg-navy-950 px-3 text-sm text-white"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="font-semibold tracking-wider text-gold-light uppercase">Contraseña</span>
+              <input
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Introduce tu contraseña"
+                className="min-h-[46px] rounded-lg border border-white/20 bg-navy-950 px-3 text-sm text-white"
+              />
+            </label>
+            {authError && (
+              <p role="alert" className="rounded-lg border border-red-400/40 bg-red-950/60 px-3 py-2 text-xs text-red-200">
+                {authError}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={authSubmitting}
+              className="btn-tactile btn-brand-gold min-h-[48px] w-full cursor-pointer rounded-lg px-5 text-sm font-bold disabled:opacity-60"
+            >
+              {authSubmitting ? 'Verificando...' : 'Continuar'}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleVerifyMfa} className="mt-6 space-y-4">
+            <p className="text-xs leading-relaxed text-white/80">
+              Agente: <strong className="text-gold-light">{mfaEmail}</strong>
             </p>
-          )}
-          <button
-            type="submit"
-            className="btn-tactile btn-brand-gold min-h-[48px] w-full cursor-pointer rounded-lg px-5 text-sm font-bold"
-          >
-            Entrar al panel privado
-          </button>
-        </form>
+
+            {loginStep === 'mfa_enroll' && mfaQrCode && (
+              <div className="space-y-3 rounded-xl border border-gold/40 bg-white p-4 text-center text-navy-900">
+                <p className="text-xs font-bold">
+                  Primera activación: escanea este QR con la app <strong>Contraseñas</strong> de tu iPhone/Mac (o Google Authenticator)
+                </p>
+                <img
+                  src={mfaQrCode}
+                  alt="Código QR 2FA"
+                  width={180}
+                  height={180}
+                  className="mx-auto h-44 w-44 rounded-lg border border-ivory-200"
+                />
+                {mfaSecret && (
+                  <p className="font-mono text-[11px] break-all text-ink-soft">
+                    Clave manual: <strong className="text-navy-900">{mfaSecret}</strong>
+                  </p>
+                )}
+              </div>
+            )}
+
+            <label className="flex flex-col gap-1.5 text-xs">
+              <span className="font-semibold tracking-wider text-gold-light uppercase">
+                Código de 6 dígitos
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                required
+                autoFocus
+                autoComplete="one-time-code"
+                value={mfaCode}
+                onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                placeholder="123456"
+                className="min-h-[48px] rounded-lg border border-white/20 bg-navy-950 px-3 text-center font-mono text-lg tracking-[0.4em] text-white"
+              />
+            </label>
+
+            {authError && (
+              <p role="alert" className="rounded-lg border border-red-400/40 bg-red-950/60 px-3 py-2 text-xs text-red-200">
+                {authError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={authSubmitting}
+              className="btn-tactile btn-brand-gold min-h-[48px] w-full cursor-pointer rounded-lg px-5 text-sm font-bold disabled:opacity-60"
+            >
+              {authSubmitting ? 'Comprobando código...' : 'Verificar y entrar'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setLoginStep('credentials');
+                setMfaCode('');
+                setMfaQrCode('');
+                setMfaSecret('');
+                setAuthError('');
+              }}
+              className="w-full cursor-pointer text-center text-xs text-white/70 underline hover:text-gold-light"
+            >
+              Volver / cambiar de usuario
+            </button>
+          </form>
+        )}
       </div>
     );
   }
@@ -578,9 +771,9 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
             <p className="font-display text-2xl font-bold tabular-nums">{assignedCount}</p>
           </div>
           <div>
-            <p className="text-[11px] font-semibold tracking-wider text-white/60 uppercase">Almacenamiento</p>
-            <p className="font-mono text-xs text-gold-light uppercase">
-              {storageMode === 'supabase' ? 'Supabase RLS' : 'Local privado'}
+            <p className="text-[11px] font-semibold tracking-wider text-white/60 uppercase">Sesión segura (2FA)</p>
+            <p className="font-mono text-xs text-gold-light">
+              {userEmail || (storageMode === 'supabase' ? 'Supabase RLS' : 'Local privado')}
             </p>
           </div>
         </div>
@@ -626,10 +819,10 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
 
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={() => void handleLogout('')}
             className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-lg border border-white/20 px-3.5 text-xs font-semibold text-white/85 hover:border-gold hover:text-gold-light"
           >
-            <LogOut className="h-4 w-4" /> Bloquear
+            <LogOut className="h-4 w-4" /> Cerrar sesión
           </button>
         </div>
       </div>

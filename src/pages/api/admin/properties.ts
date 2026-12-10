@@ -59,10 +59,15 @@ export const POST: APIRoute = async ({ cookies, request }) => {
     const builtSqm = Math.max(0, Math.round(Number(formData.get('builtSqm') || 0)));
     const sortOrder = Math.round(Number(formData.get('sortOrder') || 1));
     const descriptionEs = String(formData.get('descriptionEs') || '').trim();
+    const descriptionEn = String(formData.get('descriptionEn') || '').trim();
     const summaryEs =
       String(formData.get('summaryEs') || '').trim() ||
       descriptionEs.split('\n')[0]?.slice(0, 220) ||
       `${titleEs} en ${zone}, Marbella.`;
+    const summaryEn =
+      String(formData.get('summaryEn') || '').trim() ||
+      descriptionEn.split('\n')[0]?.slice(0, 220) ||
+      summaryEs;
     const featuresRaw = String(formData.get('features') || '').trim();
     const features = featuresRaw
       ? featuresRaw
@@ -159,8 +164,8 @@ export const POST: APIRoute = async ({ cookies, request }) => {
           description_es: descriptionEs || summaryEs,
           features_es: features,
           title_en: titleEn.slice(0, 140),
-          summary_en: summaryEs.slice(0, 255),
-          description_en: descriptionEs || summaryEs,
+          summary_en: summaryEn.slice(0, 255),
+          description_en: descriptionEn || descriptionEs || summaryEs,
           features_en: features,
           cover_image: gallery[0] || '',
           gallery,
@@ -251,8 +256,8 @@ export const POST: APIRoute = async ({ cookies, request }) => {
       },
       contentEn: {
         title: titleEn.slice(0, 140),
-        summary: summaryEs.slice(0, 255),
-        description: descriptionEs || summaryEs,
+        summary: summaryEn.slice(0, 255),
+        description: descriptionEn || descriptionEs || summaryEs,
         features,
       },
       coverImage: gallery[0] || '',

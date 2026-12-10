@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type SyntheticEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
 import {
   Lock,
   Search,
@@ -18,6 +18,7 @@ import {
   Building2,
   MessageSquare,
   Users,
+  Sparkles,
 } from 'lucide-react';
 import type { OwnerRecord, StandaloneOwner } from '../../lib/owners-store';
 import PropertyCrmEditor from './PropertyCrmEditor';
@@ -52,6 +53,44 @@ export interface PropertySummaryRow {
 
 interface Props {
   properties: PropertySummaryRow[];
+}
+
+const REF_PREFIX_BY_TYPE: Record<PropertySummaryRow['propertyType'], string> = {
+  apartment: 'AP',
+  penthouse: 'AT',
+  villa: 'V',
+  townhouse: 'CS',
+  duplex: 'D',
+  studio: 'AP',
+  commercial: 'L',
+};
+
+function computeNextRefCode(
+  propertyType: PropertySummaryRow['propertyType'],
+  existingProps: PropertySummaryRow[],
+  isDirect: boolean
+): string {
+  const prefix = REF_PREFIX_BY_TYPE[propertyType] || 'AP';
+  // Para casas adosadas ('CS'), considerar también referencias históricas 'C' para mantener correlativo
+  const prefixesToScan = propertyType === 'townhouse' ? ['CS', 'C'] : [prefix];
+  let maxNum = 100;
+
+  for (const p of existingProps) {
+    const clean = (p.refCode || '').trim().toUpperCase().replace(/^\*+/, '');
+    for (const candidate of prefixesToScan) {
+      if (clean.startsWith(candidate)) {
+        const rest = clean.slice(candidate.length).replace(/[^0-9]/g, '');
+        if (rest) {
+          const num = parseInt(rest, 10);
+          if (Number.isFinite(num) && num < 9000 && num > maxNum) {
+            maxNum = num;
+          }
+        }
+      }
+    }
+  }
+
+  return `${isDirect ? '*' : ''}${prefix}${maxNum + 1}`;
 }
 
 export default function OwnersDashboard({ properties: initialProps }: Props) {
@@ -94,10 +133,77 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
   );
 
   // Modal de Alta Rápida de Nueva Propiedad
+  const createFormRef = useRef<HTMLFormElement | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
   const [createSuccess, setCreateSuccess] = useState('');
+  const [generatingCopy, setGeneratingCopy] = useState(false);
+  const [aiCopyMsg, setAiCopyMsg] = useState('');
+  const [aiTitleEn, setAiTitleEn] = useState('');
+  const [aiDescriptionEn, setAiDescriptionEn] = useState('');
+  const [createPropertyType, setCreatePropertyType] = useState<PropertySummaryRow['propertyType']>('apartment');
+  const [createIsDirect, setCreateIsDirect] = useState(false);
+  const [createRefCode, setCreateRefCode] = useState(() => computeNextRefCode('apartment', initialProps, false));
+
+  async function handleGenerateCreateCopy() {
+    const formEl = createFormRef.current;
+    if (!formEl) return;
+    setGeneratingCopy(true);
+    setCreateError('');
+    setAiCopyMsg('');
+    try {
+      const fd = new FormData(formEl);
+      const isChecked = (name: string) => Boolean((formEl.elements.namedItem(name) as HTMLInputElement | null)?.checked);
+      const res = await fetch('/api/admin/generate-copy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          propertyType: String(fd.get('propertyType') || 'apartment'),
+          zone: String(fd.get('zone') || 'Marbella Centro'),
+          priceEur: Number(fd.get('priceEur') || 0),
+          bedrooms: Number(fd.get('bedrooms') || 0),
+          bathrooms: Number(fd.get('bathrooms') || 0),
+          builtSqm: Number(fd.get('builtSqm') || 0),
+          beachfront: isChecked('beachfront'),
+          seaView: isChecked('seaView'),
+          hasPool: isChecked('hasPool'),
+          hasGarage: isChecked('hasGarage'),
+          currentTitle: String(fd.get('titleEs') || ''),
+          currentDescription: String(fd.get('descriptionEs') || ''),
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        source?: 'gemini' | 'fallback';
+        titleEs?: string;
+        titleEn?: string;
+        descriptionEs?: string;
+        descriptionEn?: string;
+      };
+      if (!res.ok || !data.ok || !data.titleEs || !data.descriptionEs) {
+        setCreateError(data.error || 'No se pudo generar el texto automático.');
+        return;
+      }
+
+      const titleInput = formEl.elements.namedItem('titleEs') as HTMLInputElement | null;
+      const descInput = formEl.elements.namedItem('descriptionEs') as HTMLTextAreaElement | null;
+      if (titleInput) titleInput.value = data.titleEs;
+      if (descInput) descInput.value = data.descriptionEs;
+      setAiTitleEn(data.titleEn || data.titleEs);
+      setAiDescriptionEn(data.descriptionEn || data.descriptionEs);
+      setAiCopyMsg(
+        data.source === 'gemini'
+          ? 'Título y descripción generados con IA (ES + EN).'
+          : 'Título y descripción generados (ES + EN).'
+      );
+    } catch {
+      setCreateError('Error de conexión al generar el texto.');
+    } finally {
+      setGeneratingCopy(false);
+    }
+  }
 
   async function fetchAll() {
     setChecking(true);
@@ -486,6 +592,12 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
               setShowCreate(true);
               setCreateError('');
               setCreateSuccess('');
+              setAiCopyMsg('');
+              setAiTitleEn('');
+              setAiDescriptionEn('');
+              setCreatePropertyType('apartment');
+              setCreateIsDirect(false);
+              setCreateRefCode(computeNextRefCode('apartment', propsList, false));
             }}
             className="btn-tactile btn-brand-gold inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-lg px-4 text-xs font-bold"
           >
@@ -829,20 +941,73 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
               </button>
             </div>
 
-            <form onSubmit={handleCreateProperty} className="max-h-[80vh] space-y-5 overflow-y-auto p-6">
+            <form ref={createFormRef} onSubmit={handleCreateProperty} className="max-h-[80vh] space-y-5 overflow-y-auto p-6">
+              <input type="hidden" name="titleEn" value={aiTitleEn} />
+              <input type="hidden" name="descriptionEn" value={aiDescriptionEn} />
               {/* Bloque 1: Datos Públicos */}
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid items-end gap-4 sm:grid-cols-3">
                 <label className="flex flex-col gap-1 text-xs">
-                  <span className="font-semibold text-bronze uppercase">Referencia *</span>
-                  <input name="refCode" required placeholder="Ej. AP425" className="min-h-[42px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm" />
+                  <span className="font-semibold text-bronze uppercase">Tipología</span>
+                  <select
+                    name="propertyType"
+                    value={createPropertyType}
+                    onChange={(e) => {
+                      const nextType = e.target.value as PropertySummaryRow['propertyType'];
+                      setCreatePropertyType(nextType);
+                      setCreateRefCode(computeNextRefCode(nextType, propsList, createIsDirect));
+                    }}
+                    className="min-h-[42px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm"
+                  >
+                    <option value="apartment">Apartamento / Piso (AP)</option>
+                    <option value="penthouse">Ático (AT)</option>
+                    <option value="villa">Villa (V)</option>
+                    <option value="townhouse">Casa Adosada (CS)</option>
+                    <option value="duplex">Dúplex (D)</option>
+                    <option value="studio">Estudio (AP)</option>
+                    <option value="commercial">Local (L)</option>
+                  </select>
                 </label>
-                <label className="flex flex-col gap-1 text-xs sm:col-span-2">
-                  <span className="font-semibold text-bronze uppercase">Título de la propiedad *</span>
-                  <input name="titleEs" required placeholder="Ej. Ático en primera línea de playa con terraza panorámica" className="min-h-[42px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm" />
+
+                <label className="flex flex-col gap-1 text-xs">
+                  <span className="font-semibold text-bronze uppercase">Referencia automática *</span>
+                  <input
+                    name="refCode"
+                    required
+                    value={createRefCode}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCreateRefCode(val);
+                      setCreateIsDirect(val.trim().startsWith('*'));
+                    }}
+                    placeholder="Ej. AP425"
+                    className="min-h-[42px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 font-mono text-sm font-semibold"
+                  />
+                </label>
+
+                <label className="flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-lg border border-gold/50 bg-gold-soft/50 px-3.5 text-xs font-semibold text-navy-900">
+                  <input
+                    type="checkbox"
+                    checked={createIsDirect}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setCreateIsDirect(checked);
+                      setCreateRefCode((prev) => {
+                        const clean = prev.trim().replace(/^\*+/, '');
+                        return checked ? `*${clean}` : clean;
+                      });
+                    }}
+                    className="h-4 w-4 accent-navy-900"
+                  />
+                  <span>Propiedad directa (*)</span>
                 </label>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-4">
+              <label className="flex flex-col gap-1 text-xs">
+                <span className="font-semibold text-bronze uppercase">Título de la propiedad *</span>
+                <input name="titleEs" required placeholder="Ej. Ático en primera línea de playa con terraza panorámica (o usa el botón de IA)" className="min-h-[42px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm" />
+              </label>
+
+              <div className="grid gap-4 sm:grid-cols-3">
                 <label className="flex flex-col gap-1 text-xs">
                   <span className="font-semibold text-bronze uppercase">Precio (€)</span>
                   <input name="priceEur" type="number" min="0" placeholder="695000" className="min-h-[42px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm" />
@@ -850,18 +1015,6 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
                 <label className="flex flex-col gap-1 text-xs">
                   <span className="font-semibold text-bronze uppercase">Zona</span>
                   <input name="zone" defaultValue="Marbella Centro" className="min-h-[42px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm" />
-                </label>
-                <label className="flex flex-col gap-1 text-xs">
-                  <span className="font-semibold text-bronze uppercase">Tipología</span>
-                  <select name="propertyType" defaultValue="apartment" className="min-h-[42px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm">
-                    <option value="apartment">Apartamento / Piso</option>
-                    <option value="penthouse">Ático</option>
-                    <option value="duplex">Dúplex</option>
-                    <option value="villa">Villa</option>
-                    <option value="townhouse">Casa Adosada</option>
-                    <option value="studio">Estudio</option>
-                    <option value="commercial">Local</option>
-                  </select>
                 </label>
                 <label className="flex flex-col gap-1 text-xs">
                   <span className="font-semibold text-bronze uppercase">Posición (Orden)</span>
@@ -892,10 +1045,24 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
                 <label className="inline-flex items-center gap-2"><input type="checkbox" name="featured" defaultChecked /> Destacada en portada</label>
               </div>
 
-              <label className="flex flex-col gap-1 text-xs">
-                <span className="font-semibold text-bronze uppercase">Descripción pública</span>
-                <textarea name="descriptionEs" rows={3} placeholder="Describe la vivienda, orientación, calidades y cercanía a la playa..." className="rounded-lg border border-ivory-300 bg-ivory-50 p-3 text-sm" />
-              </label>
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-bronze uppercase">Descripción pública</span>
+                  <button
+                    type="button"
+                    disabled={generatingCopy}
+                    onClick={() => void handleGenerateCreateCopy()}
+                    className="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-lg border border-gold bg-gold-soft/70 px-3 text-xs font-bold text-navy-900 transition-colors hover:bg-gold disabled:opacity-60"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-bronze" />
+                    {generatingCopy ? 'Redactando ES + EN...' : 'Generar título y descripción con IA (ES + EN)'}
+                  </button>
+                </div>
+                <textarea name="descriptionEs" rows={4} placeholder="Describe la vivienda, orientación, calidades y cercanía a la playa... (o rellena zona/m²/extras y pulsa 'Generar con IA')" className="w-full rounded-lg border border-ivory-300 bg-ivory-50 p-3 text-sm" />
+                {aiCopyMsg && (
+                  <p className="text-[11px] font-semibold text-emerald-700">{aiCopyMsg}</p>
+                )}
+              </div>
 
               <label className="flex flex-col gap-1 text-xs">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-bronze uppercase">

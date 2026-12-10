@@ -17,6 +17,7 @@ import {
   Archive,
   GripVertical,
   Printer,
+  Sparkles,
 } from 'lucide-react';
 import type { OwnerRecord } from '../../lib/owners-store';
 import type { DocumentCategory, PropertyDocumentRow } from '../../lib/documents-store';
@@ -95,8 +96,10 @@ export default function PropertyCrmEditor({
     titleEs: property.title,
     titleEn: property.titleEn,
     descriptionEs: property.descriptionEs,
+    descriptionEn: '',
   });
   const [savingProp, setSavingProp] = useState(false);
+  const [generatingPropCopy, setGeneratingPropCopy] = useState(false);
   const [propMsg, setPropMsg] = useState('');
   const [propErr, setPropErr] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -142,6 +145,7 @@ export default function PropertyCrmEditor({
       titleEs: property.title,
       titleEn: property.titleEn,
       descriptionEs: property.descriptionEs,
+      descriptionEn: '',
     });
     setGallery(property.gallery);
     setGalleryDirty(false);
@@ -209,6 +213,7 @@ export default function PropertyCrmEditor({
               titleEs: propForm.titleEs,
               titleEn: propForm.titleEn || propForm.titleEs,
               descriptionEs: propForm.descriptionEs,
+              ...(propForm.descriptionEn ? { descriptionEn: propForm.descriptionEn } : {}),
             },
           ],
         }),
@@ -245,6 +250,62 @@ export default function PropertyCrmEditor({
       setPropErr('Error de conexión al guardar la propiedad.');
     } finally {
       setSavingProp(false);
+    }
+  }
+
+  async function handleGeneratePropertyCopy() {
+    setGeneratingPropCopy(true);
+    setPropErr('');
+    setPropMsg('');
+    try {
+      const res = await fetch('/api/admin/generate-copy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          propertyType: propForm.propertyType,
+          zone: propForm.zone,
+          priceEur: Number(propForm.priceEur) || 0,
+          bedrooms: Number(propForm.bedrooms) || 0,
+          bathrooms: Number(propForm.bathrooms) || 0,
+          builtSqm: Number(propForm.builtSqm) || 0,
+          terraceSqm: Number(propForm.terraceSqm) || 0,
+          beachfront: propForm.beachfront,
+          seaView: propForm.seaView,
+          hasPool: propForm.hasPool,
+          hasGarage: propForm.hasGarage,
+          currentTitle: propForm.titleEs,
+          currentDescription: propForm.descriptionEs,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        source?: 'gemini' | 'fallback';
+        titleEs?: string;
+        titleEn?: string;
+        descriptionEs?: string;
+        descriptionEn?: string;
+      };
+      if (!res.ok || !data.ok || !data.titleEs || !data.descriptionEs) {
+        setPropErr(data.error || 'No se pudo generar el texto automático.');
+        return;
+      }
+      setPropForm((prev) => ({
+        ...prev,
+        titleEs: data.titleEs!,
+        titleEn: data.titleEn || prev.titleEn,
+        descriptionEs: data.descriptionEs!,
+        descriptionEn: data.descriptionEn || prev.descriptionEn,
+      }));
+      setPropMsg(
+        data.source === 'gemini'
+          ? 'Textos regenerados con IA (ES + EN). Revisa y pulsa Guardar cambios.'
+          : 'Textos generados (ES + EN). Revisa y pulsa Guardar cambios.'
+      );
+    } catch {
+      setPropErr('Error de conexión al generar el texto.');
+    } finally {
+      setGeneratingPropCopy(false);
     }
   }
 
@@ -697,6 +758,19 @@ export default function PropertyCrmEditor({
                 <option value="archived">Archivada (oculta, historial intacto)</option>
               </select>
             </label>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span className="text-xs font-semibold text-bronze uppercase">Títulos y descripción</span>
+            <button
+              type="button"
+              disabled={generatingPropCopy}
+              onClick={() => void handleGeneratePropertyCopy()}
+              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-gold bg-gold-soft/70 px-3 text-xs font-bold text-navy-900 transition-colors hover:bg-gold disabled:opacity-60"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-bronze" />
+              {generatingPropCopy ? 'Redactando ES + EN...' : 'Generar título y descripción con IA (ES + EN)'}
+            </button>
           </div>
 
           <label className="grid gap-1 text-xs font-semibold text-navy-900">

@@ -65,6 +65,9 @@ export const PUT: APIRoute = async ({ cookies, request }) => {
 
     const record = await upsertOwnerRecord(parsed.data);
 
+    let mapUpdated = false;
+    let mapWarning = '';
+
     // Si hay dirección exacta guardada y Supabase está activo, recalcular zona aproximada en el mapa público
     if (record.ownerAddress && isSupabasePropertiesEnabled()) {
       const approx = await geocodeApproximateAddress({
@@ -72,16 +75,23 @@ export const PUT: APIRoute = async ({ cookies, request }) => {
         seed: record.propertySlug,
       });
       if (approx) {
-        await updatePropertyInSupabase(record.propertySlug, {
-          location_lat: approx.lat,
-          location_lng: approx.lng,
-        }).catch((err) => {
+        try {
+          await updatePropertyInSupabase(record.propertySlug, {
+            location_lat: approx.lat,
+            location_lng: approx.lng,
+          });
+          mapUpdated = true;
+        } catch (err) {
           console.warn('[owners PUT] No se pudo actualizar coordenadas aproximadas:', err);
-        });
+          mapWarning = 'Dirección guardada, pero no se pudo actualizar la zona del mapa.';
+        }
+      } else {
+        mapWarning =
+          'No encontramos esa calle exacta en el mapa de Marbella. Añade el Código Postal (ej. 29601, 29602, 29660...) o una avenida/urbanización cercana y vuelve a guardar.';
       }
     }
 
-    return new Response(JSON.stringify({ ok: true, record }), {
+    return new Response(JSON.stringify({ ok: true, record, mapUpdated, mapWarning }), {
       status: 200,
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     });

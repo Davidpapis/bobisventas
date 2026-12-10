@@ -435,9 +435,19 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
         body: JSON.stringify(draft),
       });
       if (res.ok) {
-        const data = (await res.json()) as { record: OwnerRecord };
+        const data = (await res.json()) as {
+          record: OwnerRecord;
+          mapUpdated?: boolean;
+          mapWarning?: string;
+        };
         setRecords((prev) => ({ ...prev, [draft.propertySlug]: data.record }));
-        setStatusMsg(`Propietario guardado para ${draft.refCode}`);
+        if (data.mapUpdated) {
+          setStatusMsg(`Propietario guardado para ${draft.refCode} y zona aproximada situada en el mapa.`);
+        } else if (data.mapWarning) {
+          setStatusMsg(`Propietario guardado para ${draft.refCode} · ${data.mapWarning}`);
+        } else {
+          setStatusMsg(`Propietario guardado para ${draft.refCode}`);
+        }
       }
     } finally {
       setSaving(false);

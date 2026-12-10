@@ -102,12 +102,23 @@ export function parsePrivateAddress(raw: string): PrivateAddressParts {
   return { street, block, number, postalCode };
 }
 
+function stripStreetPrefixes(street: string): string {
+  return street
+    .replace(
+      /^(?:calle|c\/|avenida|avda\.?|av\.?|plaza|pza\.?|paseo|urbanizaci[oó]n|urb\.?|camino|carretera|ctra\.?|pasaje|traves[ií]a)\s+/i,
+      ''
+    )
+    .replace(/^(?:de\s+la|de\s+las|de\s+los|del|de)\s+/i, '')
+    .trim();
+}
+
 async function queryNominatim(query: string): Promise<{ lat: number; lng: number } | null> {
-  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=es&q=${encodeURIComponent(
+  // Bounding box acotado a Marbella / Costa del Sol Occidental (evita coincidencias en otras ciudades)
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=es&viewbox=-5.20,36.60,-4.65,36.40&bounded=1&q=${encodeURIComponent(
     query
   )}`;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4000);
+  const timer = setTimeout(() => controller.abort(), 4500);
   try {
     const res = await fetch(url, {
       headers: {
@@ -132,8 +143,9 @@ async function queryNominatim(query: string): Promise<{ lat: number; lng: number
 }
 
 /**
- * Geocodifica una dirección privada o zona de Marbella mediante OpenStreetMap Nominatim
+ * Geocodifica una dirección privada dentro de Marbella / Costa del Sol mediante OpenStreetMap
  * y aplica desplazamiento de privacidad antes de devolver coordenadas aproximadas.
+ * Si se introdujo una calle concreta y no se encuentra, devuelve null (no usa ubicación genérica).
  */
 export async function geocodeApproximateAddress(params: {
   rawAddress?: string;
@@ -150,17 +162,30 @@ export async function geocodeApproximateAddress(params: {
   const zone = (params.zone || '').trim();
 
   const queries: string[] = [];
-  if (street && number) {
-    queries.push(`${street} ${number}, ${postalCode ? `${postalCode} ` : ''}Marbella, Málaga, España`);
-  }
+
   if (street) {
-    queries.push(`${street}, ${postalCode ? `${postalCode} ` : ''}Marbella, Málaga, España`);
-  }
-  if (postalCode && !street) {
-    queries.push(`${postalCode} Marbella, Málaga, España`);
-  }
-  if (zone) {
-    queries.push(`${zone}, Marbella, Málaga, España`);
+    const coreStreet = stripStreetPrefixes(street);
+    const cleanNum = number.split(/[,\s/]/)[0]?.trim() || '';
+
+    if (cleanNum) {
+      queries.push(`${street} ${cleanNum}, ${postalCode ? `${postalCode} ` : ''}Marbella`);
+    }
+    queries.push(`${street}, ${postalCode ? `${postalCode} ` : ''}Marbella`);
+
+    if (coreStreet && coreStreet.toLowerCase() !== street.toLowerCase()) {
+      if (cleanNum) {
+        queries.push(`${coreStreet} ${cleanNum}, ${postalCode ? `${postalCode} ` : ''}Marbella`);
+      }
+      queries.push(`${coreStreet}, ${postalCode ? `${postalCode} ` : ''}Marbella`);
+    }
+
+    if (postalCode) {
+      queries.push(`${postalCode} Marbella`);
+    }
+  } else if (postalCode) {
+    queries.push(`${postalCode} Marbella`);
+  } else if (zone) {
+    queries.push(`${zone}, Marbella`);
   }
 
   for (const q of queries) {

@@ -293,6 +293,38 @@ export async function getOwnerRecord(slug: string): Promise<OwnerRecord | null> 
   return records[slug] || null;
 }
 
+/**
+ * Devuelve únicamente el conjunto de slugs que tienen dirección privada informada
+ * (nunca expone las direcciones en sí al cliente público).
+ */
+export async function getPropertySlugsWithAddress(): Promise<Set<string>> {
+  const sb = getSupabaseConfig();
+  if (sb) {
+    const res = await fetch(`${sb.url}/rest/v1/property_owners?select=property_slug,owner_address&limit=1000`, {
+      headers: {
+        apikey: sb.serviceKey,
+        Authorization: `Bearer ${sb.serviceKey}`,
+      },
+    });
+    if (!res.ok) {
+      return new Set();
+    }
+    const rows = (await res.json()) as Array<{ property_slug: string; owner_address?: string | null }>;
+    return new Set(
+      rows
+        .filter((r) => typeof r.owner_address === 'string' && r.owner_address.trim().length >= 3)
+        .map((r) => r.property_slug)
+    );
+  }
+
+  const db = ensureLocalDb();
+  return new Set(
+    Object.values(db.records)
+      .filter((r) => typeof r.ownerAddress === 'string' && r.ownerAddress.trim().length >= 3)
+      .map((r) => r.propertySlug)
+  );
+}
+
 export async function upsertOwnerRecord(input: OwnerRecord): Promise<OwnerRecord> {
   const validated = OwnerRecordSchema.parse(input);
   const now = new Date().toISOString();

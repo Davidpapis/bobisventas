@@ -354,15 +354,15 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
     }
   }
 
-  async function handleVerifyMfa(e: SyntheticEvent) {
-    e.preventDefault();
+  async function submitMfaCode(code: string) {
+    if (authSubmitting || code.length !== 6) return;
     setAuthError('');
     setAuthSubmitting(true);
     try {
       const res = await fetch('/api/owners/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'verify_mfa', code: mfaCode }),
+        body: JSON.stringify({ action: 'verify_mfa', code }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
@@ -380,6 +380,11 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
     } finally {
       setAuthSubmitting(false);
     }
+  }
+
+  async function handleVerifyMfa(e: SyntheticEvent) {
+    e.preventDefault();
+    void submitMfaCode(mfaCode);
   }
 
   function startEdit(prop: PropertySummaryRow) {
@@ -716,11 +721,18 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
                 maxLength={6}
                 required
                 autoFocus
+                disabled={authSubmitting}
                 autoComplete="one-time-code"
                 value={mfaCode}
-                onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+                  setMfaCode(digits);
+                  if (digits.length === 6 && !authSubmitting) {
+                    void submitMfaCode(digits);
+                  }
+                }}
                 placeholder="123456"
-                className="min-h-[48px] rounded-lg border border-white/20 bg-navy-950 px-3 text-center font-mono text-lg tracking-[0.4em] text-white"
+                className="min-h-[48px] rounded-lg border border-white/20 bg-navy-950 px-3 text-center font-mono text-lg tracking-[0.4em] text-white disabled:opacity-60"
               />
             </label>
 

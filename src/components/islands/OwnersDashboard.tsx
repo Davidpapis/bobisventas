@@ -20,6 +20,7 @@ import {
   Users,
   Sparkles,
   ShieldCheck,
+  Wand2,
 } from 'lucide-react';
 import type { OwnerRecord, StandaloneOwner } from '../../lib/owners-store';
 import PropertyCrmEditor from './PropertyCrmEditor';
@@ -147,7 +148,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
   const [createSuccess, setCreateSuccess] = useState('');
-  const [generatingCopy, setGeneratingCopy] = useState(false);
+  const [generatingCopyMode, setGeneratingCopyMode] = useState<'generate' | 'improve' | null>(null);
   const [aiCopyMsg, setAiCopyMsg] = useState('');
   const [aiTitleEn, setAiTitleEn] = useState('');
   const [aiDescriptionEn, setAiDescriptionEn] = useState('');
@@ -155,10 +156,10 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
   const [createIsDirect, setCreateIsDirect] = useState(false);
   const [createRefCode, setCreateRefCode] = useState(() => computeNextRefCode('apartment', initialProps, false));
 
-  async function handleGenerateCreateCopy() {
+  async function handleGenerateCreateCopy(mode: 'generate' | 'improve') {
     const formEl = createFormRef.current;
     if (!formEl) return;
-    setGeneratingCopy(true);
+    setGeneratingCopyMode(mode);
     setCreateError('');
     setAiCopyMsg('');
     try {
@@ -168,6 +169,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          mode,
           propertyType: String(fd.get('propertyType') || 'apartment'),
           zone: String(fd.get('zone') || 'Marbella Centro'),
           priceEur: Number(fd.get('priceEur') || 0),
@@ -203,14 +205,16 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
       setAiTitleEn(data.titleEn || data.titleEs);
       setAiDescriptionEn(data.descriptionEn || data.descriptionEs);
       setAiCopyMsg(
-        data.source === 'gemini'
-          ? 'Título y descripción generados con IA (ES + EN).'
-          : 'Título y descripción generados (ES + EN).'
+        mode === 'improve'
+          ? 'Título y descripción mejorados con IA (ES + EN).'
+          : data.source === 'gemini'
+            ? 'Título y descripción generados con IA (ES + EN).'
+            : 'Título y descripción generados (ES + EN).'
       );
     } catch {
       setCreateError('Error de conexión al generar el texto.');
     } finally {
-      setGeneratingCopy(false);
+      setGeneratingCopyMode(null);
     }
   }
 
@@ -1253,15 +1257,27 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-bronze uppercase">Descripción pública</span>
-                  <button
-                    type="button"
-                    disabled={generatingCopy}
-                    onClick={() => void handleGenerateCreateCopy()}
-                    className="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-lg border border-gold bg-gold-soft/70 px-3 text-xs font-bold text-navy-900 transition-colors hover:bg-gold disabled:opacity-60"
-                  >
-                    <Sparkles className="h-3.5 w-3.5 text-bronze" />
-                    {generatingCopy ? 'Redactando ES + EN...' : 'Generar título y descripción con IA (ES + EN)'}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={generatingCopyMode !== null}
+                      onClick={() => void handleGenerateCreateCopy('generate')}
+                      className="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-lg border border-gold bg-gold-soft/70 px-3 text-xs font-bold text-navy-900 transition-colors hover:bg-gold disabled:opacity-60"
+                    >
+                      <Sparkles className="h-3.5 w-3.5 text-bronze" />
+                      {generatingCopyMode === 'generate' ? 'Redactando...' : 'Generar con IA (ES + EN)'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={generatingCopyMode !== null}
+                      onClick={() => void handleGenerateCreateCopy('improve')}
+                      title="Mejora el título y la descripción que ya hayas escrito conservando todos tus datos"
+                      className="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-lg border border-navy-900/20 bg-white px-3 text-xs font-bold text-navy-900 transition-colors hover:border-gold hover:bg-ivory-50 disabled:opacity-60"
+                    >
+                      <Wand2 className="h-3.5 w-3.5 text-bronze" />
+                      {generatingCopyMode === 'improve' ? 'Mejorando...' : 'Mejorar texto actual'}
+                    </button>
+                  </div>
                 </div>
                 <textarea name="descriptionEs" rows={4} placeholder="Describe la vivienda, orientación, calidades y cercanía a la playa... (o rellena zona/m²/extras y pulsa 'Generar con IA')" className="w-full rounded-lg border border-ivory-300 bg-ivory-50 p-3 text-sm" />
                 {aiCopyMsg && (

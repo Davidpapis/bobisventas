@@ -18,6 +18,7 @@ import {
   GripVertical,
   Printer,
   Sparkles,
+  Wand2,
 } from 'lucide-react';
 import type { OwnerRecord } from '../../lib/owners-store';
 import type { DocumentCategory, PropertyDocumentRow } from '../../lib/documents-store';
@@ -99,7 +100,7 @@ export default function PropertyCrmEditor({
     descriptionEn: '',
   });
   const [savingProp, setSavingProp] = useState(false);
-  const [generatingPropCopy, setGeneratingPropCopy] = useState(false);
+  const [generatingPropCopyMode, setGeneratingPropCopyMode] = useState<'generate' | 'improve' | null>(null);
   const [propMsg, setPropMsg] = useState('');
   const [propErr, setPropErr] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -253,8 +254,8 @@ export default function PropertyCrmEditor({
     }
   }
 
-  async function handleGeneratePropertyCopy() {
-    setGeneratingPropCopy(true);
+  async function handleGeneratePropertyCopy(mode: 'generate' | 'improve') {
+    setGeneratingPropCopyMode(mode);
     setPropErr('');
     setPropMsg('');
     try {
@@ -262,6 +263,7 @@ export default function PropertyCrmEditor({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          mode,
           propertyType: propForm.propertyType,
           zone: propForm.zone,
           priceEur: Number(propForm.priceEur) || 0,
@@ -298,14 +300,16 @@ export default function PropertyCrmEditor({
         descriptionEn: data.descriptionEn || prev.descriptionEn,
       }));
       setPropMsg(
-        data.source === 'gemini'
-          ? 'Textos regenerados con IA (ES + EN). Revisa y pulsa Guardar cambios.'
-          : 'Textos generados (ES + EN). Revisa y pulsa Guardar cambios.'
+        mode === 'improve'
+          ? 'Texto actual mejorado con IA (ES + EN). Revisa y pulsa Guardar cambios.'
+          : data.source === 'gemini'
+            ? 'Textos regenerados con IA (ES + EN). Revisa y pulsa Guardar cambios.'
+            : 'Textos generados (ES + EN). Revisa y pulsa Guardar cambios.'
       );
     } catch {
       setPropErr('Error de conexión al generar el texto.');
     } finally {
-      setGeneratingPropCopy(false);
+      setGeneratingPropCopyMode(null);
     }
   }
 
@@ -762,15 +766,27 @@ export default function PropertyCrmEditor({
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <span className="text-xs font-semibold text-bronze uppercase">Títulos y descripción</span>
-            <button
-              type="button"
-              disabled={generatingPropCopy}
-              onClick={() => void handleGeneratePropertyCopy()}
-              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-gold bg-gold-soft/70 px-3 text-xs font-bold text-navy-900 transition-colors hover:bg-gold disabled:opacity-60"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-bronze" />
-              {generatingPropCopy ? 'Redactando ES + EN...' : 'Generar título y descripción con IA (ES + EN)'}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={generatingPropCopyMode !== null}
+                onClick={() => void handleGeneratePropertyCopy('generate')}
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-gold bg-gold-soft/70 px-3 text-xs font-bold text-navy-900 transition-colors hover:bg-gold disabled:opacity-60"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-bronze" />
+                {generatingPropCopyMode === 'generate' ? 'Redactando...' : 'Generar con IA (ES + EN)'}
+              </button>
+              <button
+                type="button"
+                disabled={generatingPropCopyMode !== null}
+                onClick={() => void handleGeneratePropertyCopy('improve')}
+                title="Mejora el título y la descripción actuales conservando todos los datos"
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-navy-900/20 bg-white px-3 text-xs font-bold text-navy-900 transition-colors hover:border-gold hover:bg-ivory-50 disabled:opacity-60"
+              >
+                <Wand2 className="h-3.5 w-3.5 text-bronze" />
+                {generatingPropCopyMode === 'improve' ? 'Mejorando...' : 'Mejorar texto actual'}
+              </button>
+            </div>
           </div>
 
           <label className="grid gap-1 text-xs font-semibold text-navy-900">

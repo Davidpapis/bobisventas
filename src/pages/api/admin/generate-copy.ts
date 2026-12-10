@@ -5,6 +5,7 @@ import { SESSION_COOKIE_NAME, verifySessionToken } from '../../../lib/owners-sto
 export const prerender = false;
 
 const GenerateCopySchema = z.object({
+  mode: z.enum(['generate', 'improve']).optional().default('generate'),
   propertyType: z.string().trim().max(40).optional().default('apartment'),
   zone: z.string().trim().max(120).optional().default('Marbella'),
   priceEur: z.coerce.number().min(0).optional().default(0),
@@ -131,6 +132,13 @@ export const POST: APIRoute = async ({ cookies, request }) => {
   }
 
   const input = parsed.data;
+  if (input.mode === 'improve' && !input.currentTitle && !input.currentDescription) {
+    return json(
+      { ok: false, error: 'Escribe primero un título o una descripción para poder mejorarlos.' },
+      400
+    );
+  }
+
   const apiKey = (process.env.GEMINI_API_KEY || import.meta.env.GEMINI_API_KEY || '').trim();
 
   if (!apiKey) {
@@ -160,7 +168,21 @@ export const POST: APIRoute = async ({ cookies, request }) => {
     .filter(Boolean)
     .join('\n');
 
-  const prompt = `Eres redactor inmobiliario senior de "Inmobiliaria F. Bobis" (Marbella desde 1975).
+  const prompt =
+    input.mode === 'improve'
+      ? `Eres editor inmobiliario senior de "Inmobiliaria F. Bobis" (Marbella desde 1975).
+TU TAREA: Revisar y MEJORAR el título y la descripción actuales escritos por el agente, elevando su estilo a prosa editorial de lujo en Marbella, corrigiendo ortografía/gramática y creando también la versión equivalente en inglés.
+
+REGLAS ESTRICTAS PARA MEJORAR:
+1. Devuelve ÚNICAMENTE un JSON válido con las claves exactas: "titleEs", "titleEn", "descriptionEs", "descriptionEn".
+2. CONSERVA TODOS los datos reales que mencionó el agente (edificio, calidades, reformas, orientación, terraza, garaje, distancias, entorno) sin omitir información útil.
+3. NO inventes características ni extras que no estén ni en el texto original ni en los datos de la ficha.
+4. Títulos ("titleEs" y "titleEn"): entre 45 y 95 caracteres, atractivos y claros, SIN referencia interna (no pongas códigos tipo AP...), SIN precio y SIN emojis.
+5. Descripciones ("descriptionEs" y "descriptionEn"): 2 o 3 párrafos bien estructurados y fluidos, separados por doble salto de línea, cerrando con una invitación sobria a contactar con Inmobiliaria F. Bobis / F. Bobis Real Estate para concertar una visita.
+
+DATOS Y TEXTO ACTUAL DEL AGENTE:
+${facts}`
+      : `Eres redactor inmobiliario senior de "Inmobiliaria F. Bobis" (Marbella desde 1975).
 Con los datos reales de la propiedad que aparecen abajo, redacta un título y descripción atractivos en español y su versión equivalente en inglés.
 
 REGLAS ESTRICTAS:

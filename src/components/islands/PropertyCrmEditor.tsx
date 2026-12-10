@@ -127,6 +127,16 @@ export default function PropertyCrmEditor({
   const [uploadingDoc, setUploadingDoc] = useState(false);
   const [docMsg, setDocMsg] = useState('');
   const [docErr, setDocErr] = useState('');
+  const [addrFields, setAddrFields] = useState(() => parsePrivateAddress(ownerDraft.ownerAddress || ''));
+
+  function updateAddressField(patch: Partial<typeof addrFields>) {
+    const next = { ...addrFields, ...patch };
+    setAddrFields(next);
+    onChangeOwnerDraft({
+      ...ownerDraft,
+      ownerAddress: formatPrivateAddress(next),
+    });
+  }
 
   // Sincronizar al cambiar de propiedad seleccionada
   useEffect(() => {
@@ -161,6 +171,7 @@ export default function PropertyCrmEditor({
     setDocMsg('');
     setDocErr('');
     setConfirmDelete(false);
+    setAddrFields(parsePrivateAddress(ownerDraft.ownerAddress || ''));
   }, [property.slug]);
 
   async function loadDocuments(slug: string) {
@@ -670,63 +681,53 @@ export default function PropertyCrmEditor({
                 />
               </label>
             </div>
-            {(() => {
-              const addr = parsePrivateAddress(ownerDraft.ownerAddress || '');
-              const updateAddr = (patch: Partial<typeof addr>) =>
-                onChangeOwnerDraft({
-                  ...ownerDraft,
-                  ownerAddress: formatPrivateAddress({ ...addr, ...patch }),
-                });
-              return (
-                <div className="space-y-1.5 rounded-xl border border-ivory-200 bg-ivory-50/70 p-3">
-                  <p className="text-xs font-semibold text-navy-900">
-                    Dirección exacta del inmueble (privada · actualiza la zona aproximada del mapa)
-                  </p>
-                  <div className="grid gap-2.5 sm:grid-cols-6">
-                    <label className="grid gap-1 text-[11px] font-medium text-ink-soft sm:col-span-3">
-                      Calle / Avenida / Urb.
-                      <input
-                        type="text"
-                        value={addr.street}
-                        onChange={(e) => updateAddr({ street: e.target.value })}
-                        placeholder="Ej. Calle Camilo José Cela"
-                        className="min-h-[38px] rounded-lg border border-ivory-300 bg-white px-3 text-sm font-normal text-ink"
-                      />
-                    </label>
-                    <label className="grid gap-1 text-[11px] font-medium text-ink-soft sm:col-span-1">
-                      Bloque / Edif.
-                      <input
-                        type="text"
-                        value={addr.block}
-                        onChange={(e) => updateAddr({ block: e.target.value })}
-                        placeholder="Blq. 2"
-                        className="min-h-[38px] rounded-lg border border-ivory-300 bg-white px-3 text-sm font-normal text-ink"
-                      />
-                    </label>
-                    <label className="grid gap-1 text-[11px] font-medium text-ink-soft sm:col-span-1">
-                      Nº / Puerta
-                      <input
-                        type="text"
-                        value={addr.number}
-                        onChange={(e) => updateAddr({ number: e.target.value })}
-                        placeholder="13, 4ºB"
-                        className="min-h-[38px] rounded-lg border border-ivory-300 bg-white px-3 text-sm font-normal text-ink"
-                      />
-                    </label>
-                    <label className="grid gap-1 text-[11px] font-medium text-ink-soft sm:col-span-1">
-                      CP
-                      <input
-                        type="text"
-                        value={addr.postalCode}
-                        onChange={(e) => updateAddr({ postalCode: e.target.value })}
-                        placeholder="29602"
-                        className="min-h-[38px] rounded-lg border border-ivory-300 bg-white px-3 text-sm font-normal text-ink"
-                      />
-                    </label>
-                  </div>
-                </div>
-              );
-            })()}
+            <div className="space-y-2.5 rounded-xl border border-ivory-200 bg-ivory-50/70 p-3.5">
+              <p className="text-xs font-semibold text-navy-900">
+                Dirección exacta del inmueble (privada · actualiza la zona aproximada del mapa)
+              </p>
+              <label className="grid min-w-0 gap-1 text-[11px] font-medium text-ink-soft">
+                Calle / Avenida / Urbanización
+                <input
+                  type="text"
+                  value={addrFields.street}
+                  onChange={(e) => updateAddressField({ street: e.target.value })}
+                  placeholder="Ej. Calle Camilo José Cela"
+                  className="min-h-[40px] w-full min-w-0 rounded-lg border border-ivory-300 bg-white px-3 text-sm font-normal text-ink"
+                />
+              </label>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <label className="grid min-w-0 gap-1 text-[11px] font-medium text-ink-soft">
+                  Bloque / Edificio
+                  <input
+                    type="text"
+                    value={addrFields.block}
+                    onChange={(e) => updateAddressField({ block: e.target.value })}
+                    placeholder="Ej. Blq. 2"
+                    className="min-h-[40px] w-full min-w-0 rounded-lg border border-ivory-300 bg-white px-3 text-sm font-normal text-ink"
+                  />
+                </label>
+                <label className="grid min-w-0 gap-1 text-[11px] font-medium text-ink-soft">
+                  Nº / Portal / Puerta
+                  <input
+                    type="text"
+                    value={addrFields.number}
+                    onChange={(e) => updateAddressField({ number: e.target.value })}
+                    placeholder="Ej. 13, 4ºB"
+                    className="min-h-[40px] w-full min-w-0 rounded-lg border border-ivory-300 bg-white px-3 text-sm font-normal text-ink"
+                  />
+                </label>
+                <label className="grid min-w-0 gap-1 text-[11px] font-medium text-ink-soft">
+                  Código Postal
+                  <input
+                    type="text"
+                    value={addrFields.postalCode}
+                    onChange={(e) => updateAddressField({ postalCode: e.target.value })}
+                    placeholder="29602"
+                    className="min-h-[40px] w-full min-w-0 rounded-lg border border-ivory-300 bg-white px-3 text-sm font-normal text-ink"
+                  />
+                </label>
+              </div>
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="grid gap-1 text-xs font-semibold text-navy-900">
                 Ubicación de llaves

@@ -1395,30 +1395,30 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
                   <input name="commission" placeholder="Comisión (ej. 5%)" className="min-h-[40px] rounded-lg border border-white/15 bg-navy-950 px-3 text-xs text-white" />
                   <input name="keysLocation" placeholder="Llaves (ej. En oficina)" className="min-h-[40px] rounded-lg border border-white/15 bg-navy-950 px-3 text-xs text-white" />
                 </div>
-                <div className="space-y-1.5 rounded-lg border border-white/10 bg-navy-950/60 p-3">
+                <div className="space-y-2.5 rounded-lg border border-white/10 bg-navy-950/60 p-3">
                   <p className="text-[11px] font-semibold text-gold-light">
                     Dirección exacta del inmueble (solo uso interno · sitúa el círculo aproximado en el mapa)
                   </p>
-                  <div className="grid gap-2.5 sm:grid-cols-6">
-                    <input
-                      name="propertyStreet"
-                      placeholder="Calle / Avenida / Urb."
-                      className="min-h-[38px] rounded-lg border border-white/15 bg-navy-950 px-3 text-xs text-white sm:col-span-3"
-                    />
+                  <input
+                    name="propertyStreet"
+                    placeholder="Calle / Avenida / Urbanización"
+                    className="min-h-[38px] w-full min-w-0 rounded-lg border border-white/15 bg-navy-950 px-3 text-xs text-white"
+                  />
+                  <div className="grid gap-2.5 sm:grid-cols-3">
                     <input
                       name="propertyBlock"
                       placeholder="Bloque / Edificio"
-                      className="min-h-[38px] rounded-lg border border-white/15 bg-navy-950 px-3 text-xs text-white sm:col-span-1"
+                      className="min-h-[38px] w-full min-w-0 rounded-lg border border-white/15 bg-navy-950 px-3 text-xs text-white"
                     />
                     <input
                       name="propertyNumber"
-                      placeholder="Nº / Puerta"
-                      className="min-h-[38px] rounded-lg border border-white/15 bg-navy-950 px-3 text-xs text-white sm:col-span-1"
+                      placeholder="Nº / Portal / Puerta"
+                      className="min-h-[38px] w-full min-w-0 rounded-lg border border-white/15 bg-navy-950 px-3 text-xs text-white"
                     />
                     <input
                       name="propertyPostalCode"
-                      placeholder="CP (29602)"
-                      className="min-h-[38px] rounded-lg border border-white/15 bg-navy-950 px-3 text-xs text-white sm:col-span-1"
+                      placeholder="Código Postal (29602)"
+                      className="min-h-[38px] w-full min-w-0 rounded-lg border border-white/15 bg-navy-950 px-3 text-xs text-white"
                     />
                   </div>
                 </div>

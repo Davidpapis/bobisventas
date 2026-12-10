@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import type { OwnerRecord } from '../../lib/owners-store';
 import type { DocumentCategory, PropertyDocumentRow } from '../../lib/documents-store';
+import { PROPERTY_EXTRAS_CATALOG } from '../../lib/property-extras';
 import type { PropertySummaryRow } from './OwnersDashboard';
 import PropertyPosterA3Builder from './PropertyPosterA3Builder';
 
@@ -98,6 +99,7 @@ export default function PropertyCrmEditor({
     titleEn: property.titleEn,
     descriptionEs: property.descriptionEs,
     descriptionEn: '',
+    featuresEs: property.featuresEs || [],
   });
   const [savingProp, setSavingProp] = useState(false);
   const [generatingPropCopyMode, setGeneratingPropCopyMode] = useState<'generate' | 'improve' | null>(null);
@@ -147,6 +149,7 @@ export default function PropertyCrmEditor({
       titleEn: property.titleEn,
       descriptionEs: property.descriptionEs,
       descriptionEn: '',
+      featuresEs: property.featuresEs || [],
     });
     setGallery(property.gallery);
     setGalleryDirty(false);
@@ -214,6 +217,7 @@ export default function PropertyCrmEditor({
               titleEs: propForm.titleEs,
               titleEn: propForm.titleEn || propForm.titleEs,
               descriptionEs: propForm.descriptionEs,
+              featuresEs: propForm.featuresEs,
               ...(propForm.descriptionEn ? { descriptionEn: propForm.descriptionEn } : {}),
             },
           ],
@@ -245,6 +249,7 @@ export default function PropertyCrmEditor({
         title: propForm.titleEs,
         titleEn: propForm.titleEn || propForm.titleEs,
         descriptionEs: propForm.descriptionEs,
+        featuresEs: propForm.featuresEs,
       });
       setPropMsg('Cambios de propiedad guardados en Supabase.');
     } catch {
@@ -954,6 +959,45 @@ export default function PropertyCrmEditor({
               />
               Garaje
             </label>
+          </div>
+
+          <div className="space-y-1.5">
+            <span className="text-xs font-semibold text-bronze uppercase">Extras y calidades</span>
+            <div className="flex flex-wrap gap-2">
+              {PROPERTY_EXTRAS_CATALOG.map((extra) => {
+                const checked = propForm.featuresEs.some(
+                  (f) => f.trim().toLowerCase() === extra.es.toLowerCase()
+                );
+                return (
+                  <label
+                    key={extra.es}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                      checked
+                        ? 'border-gold bg-gold-soft text-navy-900'
+                        : 'border-ivory-300 bg-ivory-50 text-ink-soft hover:border-gold/60'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={(e) => {
+                        const on = e.target.checked;
+                        setPropForm((prev) => ({
+                          ...prev,
+                          featuresEs: on
+                            ? [...prev.featuresEs, extra.es]
+                            : prev.featuresEs.filter(
+                                (item) => item.trim().toLowerCase() !== extra.es.toLowerCase()
+                              ),
+                        }));
+                      }}
+                      className="h-3.5 w-3.5 accent-navy-900"
+                    />
+                    <span>{extra.es}</span>
+                  </label>
+                );
+              })}
+            </div>
           </div>
 
           <label className="grid gap-1 text-xs font-semibold text-navy-900">

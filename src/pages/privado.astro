@@ -35,6 +35,7 @@ const rows: PropertySummaryRow[] = allProps.map((p, idx) => ({
   beachfront: p.data.beachfront,
   hasPool: p.data.hasPool,
   hasGarage: p.data.hasGarage,
+  featuresEs: p.data.contentEs.features || [],
   href: `/propiedades/${p.data.slug}`,
   coverImage: p.data.coverImage || p.data.gallery[0] || '',
   gallery: p.data.gallery.length > 0 ? p.data.gallery : p.data.coverImage ? [p.data.coverImage] : [],

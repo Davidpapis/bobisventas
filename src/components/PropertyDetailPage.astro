@@ -36,6 +36,27 @@ const paragraphs = localized.description
   .map((p) => p.trim())
   .filter(Boolean);
 
+const hasTerrace = (d.terraceSqm ?? 0) > 0;
+const highlightExtras: string[] = [];
+const seenExtraKeys = new Set<string>();
+const pushExtra = (label: string) => {
+  const clean = label.trim();
+  const key = clean.toLowerCase();
+  if (!clean || seenExtraKeys.has(key)) return;
+  seenExtraKeys.add(key);
+  highlightExtras.push(clean);
+};
+
+if (d.beachfront) pushExtra(lang === 'es' ? 'Primera línea de playa' : 'Beachfront');
+if (d.seaView) pushExtra(lang === 'es' ? 'Vistas al mar' : 'Sea views');
+if (d.hasPool) pushExtra(lang === 'es' ? 'Piscina' : 'Swimming pool');
+if (d.hasGarage) pushExtra(lang === 'es' ? 'Garaje' : 'Garage');
+if (hasTerrace) pushExtra(lang === 'es' ? `Terraza (${d.terraceSqm} m²)` : `Terrace (${d.terraceSqm} sqm)`);
+for (const feat of localized.features) {
+  if (hasTerrace && feat.trim().toLowerCase() === (lang === 'es' ? 'terraza' : 'terrace')) continue;
+  pushExtra(feat);
+}
+
 // Propiedades similares sugeridas (misma zona / tipología / dormitorios)
 const allActive = (await getActiveProperties()).filter((item) => item.data.slug !== d.slug);
 const suggested = allActive
@@ -165,31 +186,122 @@ const schemas = [
     <!-- Contenido principal + Sidebar sticky de consulta -->
     <div class="mt-10 grid gap-10 lg:grid-cols-3">
       <div class="space-y-8 lg:col-span-2">
-        <!-- Especificaciones clave -->
-        <dl class="grid grid-cols-2 gap-4 rounded-2xl border border-ivory-200 bg-surface p-6 sm:grid-cols-4">
-          <div>
-            <dt class="text-xs text-ink-muted">{lang === 'es' ? 'Dormitorios' : 'Bedrooms'}</dt>
-            <dd class="mt-1 font-display text-2xl font-semibold text-navy-900 tabular-nums">{d.bedrooms}</dd>
+        <!-- Especificaciones clave con iconos -->
+        <dl
+          class:list={[
+            'grid grid-cols-2 gap-4 rounded-2xl border border-ivory-200 bg-surface p-5 sm:p-6',
+            hasTerrace ? 'sm:grid-cols-5' : 'sm:grid-cols-4',
+          ]}
+        >
+          <div class="flex items-start gap-3">
+            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-bronze">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 4v16" />
+                <path d="M2 8h18a2 2 0 0 1 2 2v10" />
+                <path d="M2 17h20" />
+                <path d="M6 8v9" />
+              </svg>
+            </span>
+            <div>
+              <dt class="text-xs text-ink-muted">{lang === 'es' ? 'Dormitorios' : 'Bedrooms'}</dt>
+              <dd class="mt-0.5 font-display text-2xl font-semibold text-navy-900 tabular-nums">{d.bedrooms}</dd>
+            </div>
           </div>
-          <div>
-            <dt class="text-xs text-ink-muted">{lang === 'es' ? 'Baños' : 'Bathrooms'}</dt>
-            <dd class="mt-1 font-display text-2xl font-semibold text-navy-900 tabular-nums">{d.bathrooms}</dd>
+
+          <div class="flex items-start gap-3">
+            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-bronze">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-.5C4.683 3 4 3.683 4 4.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" />
+                <line x1="10" x2="8" y1="5" y2="7" />
+                <line x1="2" x2="22" y1="12" y2="12" />
+                <line x1="7" x2="7" y1="19" y2="21" />
+                <line x1="17" x2="17" y1="19" y2="21" />
+              </svg>
+            </span>
+            <div>
+              <dt class="text-xs text-ink-muted">{lang === 'es' ? 'Baños' : 'Bathrooms'}</dt>
+              <dd class="mt-0.5 font-display text-2xl font-semibold text-navy-900 tabular-nums">{d.bathrooms}</dd>
+            </div>
           </div>
-          <div>
-            <dt class="text-xs text-ink-muted">{lang === 'es' ? 'Construidos' : 'Built Area'}</dt>
-            <dd class="mt-1 font-display text-2xl font-semibold text-navy-900 tabular-nums">
-              {d.builtSqm > 0 ? `${d.builtSqm} m²` : '—'}
-            </dd>
+
+          <div class="flex items-start gap-3">
+            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-bronze">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v3" />
+                <path d="M21 16v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3" />
+                <path d="M4 12h16" />
+                <path d="m8 9-3 3 3 3" />
+                <path d="m16 9 3 3-3 3" />
+              </svg>
+            </span>
+            <div>
+              <dt class="text-xs text-ink-muted">{lang === 'es' ? 'Construidos' : 'Built Area'}</dt>
+              <dd class="mt-0.5 font-display text-2xl font-semibold text-navy-900 tabular-nums">
+                {d.builtSqm > 0 ? `${d.builtSqm} m²` : '—'}
+              </dd>
+            </div>
           </div>
-          <div>
-            <dt class="text-xs text-ink-muted">{lang === 'es' ? 'Extras' : 'Extras'}</dt>
-            <dd class="mt-1 text-sm font-semibold text-navy-900">
-              {[d.hasPool ? (lang === 'es' ? 'Piscina' : 'Pool') : '', d.hasGarage ? (lang === 'es' ? 'Garaje' : 'Garage') : '']
-                .filter(Boolean)
-                .join(' · ') || '—'}
-            </dd>
+
+          {hasTerrace && (
+            <div class="flex items-start gap-3">
+              <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-bronze">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2" />
+                  <path d="M12 20v2" />
+                  <path d="m4.93 4.93 1.41 1.41" />
+                  <path d="m17.66 17.66 1.41 1.41" />
+                  <path d="M2 12h2" />
+                  <path d="M20 12h2" />
+                  <path d="m6.34 17.66-1.41 1.41" />
+                  <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+              </span>
+              <div>
+                <dt class="text-xs text-ink-muted">{lang === 'es' ? 'Terraza' : 'Terrace'}</dt>
+                <dd class="mt-0.5 font-display text-2xl font-semibold text-navy-900 tabular-nums">
+                  {d.terraceSqm} m²
+                </dd>
+              </div>
+            </div>
+          )}
+
+          <div class="flex items-start gap-3">
+            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-bronze">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 9h16" />
+                <path d="M4 15h16" />
+                <path d="M10 3 8 21" />
+                <path d="M16 3l-2 18" />
+              </svg>
+            </span>
+            <div>
+              <dt class="text-xs text-ink-muted">{lang === 'es' ? 'Referencia' : 'Reference'}</dt>
+              <dd class="mt-1 font-mono text-base font-bold text-navy-900">{d.refCode}</dd>
+            </div>
           </div>
         </dl>
+
+        <!-- Extras destacados con iconos -->
+        {highlightExtras.length > 0 && (
+          <section aria-label={lang === 'es' ? 'Extras y calidades' : 'Extras & Amenities'}>
+            <h2 class="font-display text-xl font-semibold text-navy-900">
+              {lang === 'es' ? 'Extras y calidades' : 'Features & Amenities'}
+            </h2>
+            <ul class="mt-3.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {highlightExtras.map((extra) => (
+                <li class="flex items-center gap-2.5 rounded-xl border border-ivory-200 bg-surface px-3.5 py-2.5 text-sm font-medium text-navy-900">
+                  <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold-soft text-bronze">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </span>
+                  <span>{extra}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <!-- Descripción -->
         <section>
@@ -202,23 +314,6 @@ const schemas = [
             ))}
           </div>
         </section>
-
-        <!-- Características -->
-        {localized.features.length > 0 && (
-          <section>
-            <h2 class="font-display text-2xl font-semibold text-navy-900">
-              {lang === 'es' ? 'Características y calidades' : 'Features & Amenities'}
-            </h2>
-            <ul class="mt-4 grid gap-2.5 sm:grid-cols-2">
-              {localized.features.map((feat) => (
-                <li class="flex items-center gap-2.5 rounded-xl border border-ivory-200 bg-surface px-4 py-3 text-sm text-ink">
-                  <span class="h-2 w-2 rounded-full bg-gold"></span>
-                  <span>{feat}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
       </div>
 
       <!-- Sidebar sticky de consulta privada (luminosa mediterránea) -->

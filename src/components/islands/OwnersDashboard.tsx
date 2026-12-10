@@ -23,6 +23,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import type { OwnerRecord, StandaloneOwner } from '../../lib/owners-store';
+import { PROPERTY_EXTRAS_CATALOG } from '../../lib/property-extras';
 import PropertyCrmEditor from './PropertyCrmEditor';
 import MessagesAndMarketingPanel from './MessagesAndMarketingPanel';
 
@@ -47,6 +48,7 @@ export interface PropertySummaryRow {
   beachfront: boolean;
   hasPool: boolean;
   hasGarage: boolean;
+  featuresEs?: string[];
   href: string;
   coverImage: string;
   gallery: string[];
@@ -156,6 +158,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
   const [createPropertyType, setCreatePropertyType] = useState<PropertySummaryRow['propertyType']>('apartment');
   const [createIsDirect, setCreateIsDirect] = useState(false);
   const [createRefCode, setCreateRefCode] = useState(() => computeNextRefCode('apartment', initialProps, false));
+  const [createFeatures, setCreateFeatures] = useState<string[]>([]);
 
   async function handleGenerateCreateCopy(mode: 'generate' | 'improve') {
     const formEl = createFormRef.current;
@@ -177,6 +180,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
           bedrooms: Number(fd.get('bedrooms') || 0),
           bathrooms: Number(fd.get('bathrooms') || 0),
           builtSqm: Number(fd.get('builtSqm') || 0),
+          terraceSqm: Number(fd.get('terraceSqm') || 0),
           beachfront: isChecked('beachfront'),
           seaView: isChecked('seaView'),
           hasPool: isChecked('hasPool'),
@@ -555,6 +559,9 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
         const input = formEl.elements.namedItem(flag) as HTMLInputElement | null;
         fd.set(flag, input?.checked ? 'true' : 'false');
       }
+      if (createFeatures.length > 0) {
+        fd.set('features', createFeatures.join(', '));
+      }
 
       // Extraer fotos y enviar primero solo la portada (evita superar el límite de 4,5 MB de Vercel)
       const rawPhotos = fd.getAll('photos').filter((item): item is File => item instanceof File && item.size > 0);
@@ -855,6 +862,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
               setCreatePropertyType('apartment');
               setCreateIsDirect(false);
               setCreateRefCode(computeNextRefCode('apartment', propsList, false));
+              setCreateFeatures([]);
             }}
             className="btn-tactile btn-brand-gold inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-lg px-4 text-xs font-bold"
           >
@@ -1279,7 +1287,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
                 </label>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <label className="flex flex-col gap-1 text-xs">
                   <span className="font-semibold text-bronze uppercase">Dormitorios</span>
                   <input name="bedrooms" type="number" min="0" defaultValue={2} className="min-h-[42px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm" />
@@ -1292,6 +1300,10 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
                   <span className="font-semibold text-bronze uppercase">Superficie (m²)</span>
                   <input name="builtSqm" type="number" min="0" placeholder="125" className="min-h-[42px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm" />
                 </label>
+                <label className="flex flex-col gap-1 text-xs">
+                  <span className="font-semibold text-bronze uppercase">Terraza (m²)</span>
+                  <input name="terraceSqm" type="number" min="0" placeholder="25" className="min-h-[42px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm" />
+                </label>
               </div>
 
               <div className="flex flex-wrap gap-4 text-xs font-medium text-navy-900">
@@ -1300,6 +1312,38 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
                 <label className="inline-flex items-center gap-2"><input type="checkbox" name="hasPool" /> Piscina</label>
                 <label className="inline-flex items-center gap-2"><input type="checkbox" name="hasGarage" /> Garaje</label>
                 <label className="inline-flex items-center gap-2"><input type="checkbox" name="featured" defaultChecked /> Destacada en portada</label>
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="text-xs font-semibold text-bronze uppercase">Extras y calidades</span>
+                <div className="flex flex-wrap gap-2">
+                  {PROPERTY_EXTRAS_CATALOG.map((extra) => {
+                    const checked = createFeatures.includes(extra.es);
+                    return (
+                      <label
+                        key={extra.es}
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                          checked
+                            ? 'border-gold bg-gold-soft text-navy-900'
+                            : 'border-ivory-300 bg-ivory-50 text-ink-soft hover:border-gold/60'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            const on = e.target.checked;
+                            setCreateFeatures((prev) =>
+                              on ? [...prev, extra.es] : prev.filter((item) => item !== extra.es)
+                            );
+                          }}
+                          className="h-3.5 w-3.5 accent-navy-900"
+                        />
+                        <span>{extra.es}</span>
+                      </label>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="space-y-1.5">

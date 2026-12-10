@@ -15,6 +15,7 @@ import {
   updatePropertyInSupabase,
   uploadPropertyPhotoToSupabase,
 } from '../../../lib/properties-store';
+import { translateFeaturesEsToEn } from '../../../lib/property-extras';
 
 export const prerender = false;
 
@@ -57,6 +58,7 @@ export const POST: APIRoute = async ({ cookies, request }) => {
     const bedrooms = Math.max(0, Math.min(15, Math.round(Number(formData.get('bedrooms') || 2))));
     const bathrooms = Math.max(0, Math.min(15, Number(formData.get('bathrooms') || 2)));
     const builtSqm = Math.max(0, Math.round(Number(formData.get('builtSqm') || 0)));
+    const terraceSqm = Math.max(0, Math.round(Number(formData.get('terraceSqm') || 0)));
     const sortOrder = Math.round(Number(formData.get('sortOrder') || 1));
     const descriptionEs = String(formData.get('descriptionEs') || '').trim();
     const descriptionEn = String(formData.get('descriptionEn') || '').trim();
@@ -148,7 +150,7 @@ export const POST: APIRoute = async ({ cookies, request }) => {
           bedrooms,
           bathrooms,
           built_sqm: builtSqm,
-          terrace_sqm: 0,
+          terrace_sqm: terraceSqm,
           plot_sqm: 0,
           sea_view: seaView,
           beachfront,
@@ -166,7 +168,7 @@ export const POST: APIRoute = async ({ cookies, request }) => {
           title_en: titleEn.slice(0, 140),
           summary_en: summaryEn.slice(0, 255),
           description_en: descriptionEn || descriptionEs || summaryEs,
-          features_en: features,
+          features_en: translateFeaturesEsToEn(features),
           cover_image: gallery[0] || '',
           gallery,
           legacy_wp_url: '',
@@ -235,7 +237,7 @@ export const POST: APIRoute = async ({ cookies, request }) => {
       bedrooms,
       bathrooms,
       builtSqm,
-      terraceSqm: 0,
+      terraceSqm,
       plotSqm: 0,
       seaView,
       beachfront,
@@ -258,7 +260,7 @@ export const POST: APIRoute = async ({ cookies, request }) => {
         title: titleEn.slice(0, 140),
         summary: summaryEn.slice(0, 255),
         description: descriptionEn || descriptionEs || summaryEs,
-        features,
+        features: translateFeaturesEsToEn(features),
       },
       coverImage: gallery[0] || '',
       gallery,
@@ -352,6 +354,7 @@ export const PATCH: APIRoute = async ({ cookies, request }) => {
         titleEn?: string;
         summaryEn?: string;
         descriptionEn?: string;
+        featuresEs?: string[];
       }>;
     };
 
@@ -427,6 +430,11 @@ export const PATCH: APIRoute = async ({ cookies, request }) => {
           }
           if (typeof u.summaryEn === 'string') patch.summary_en = u.summaryEn.trim().slice(0, 260);
           if (typeof u.descriptionEn === 'string') patch.description_en = u.descriptionEn.trim();
+          if (Array.isArray(u.featuresEs)) {
+            const cleanFeatures = u.featuresEs.map((f) => String(f).trim()).filter(Boolean);
+            patch.features_es = cleanFeatures;
+            patch.features_en = translateFeaturesEsToEn(cleanFeatures);
+          }
 
           return { slug: u.slug, patch };
         })

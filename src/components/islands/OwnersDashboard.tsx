@@ -25,6 +25,7 @@ import {
 import type { OwnerRecord, StandaloneOwner } from '../../lib/owners-store';
 import { PROPERTY_EXTRAS_CATALOG } from '../../lib/property-extras';
 import PropertyCrmEditor from './PropertyCrmEditor';
+import type { MapSelectionValue } from './AdminLocationPicker';
 import MessagesAndMarketingPanel from './MessagesAndMarketingPanel';
 
 export interface PropertySummaryRow {
@@ -53,6 +54,9 @@ export interface PropertySummaryRow {
   coverImage: string;
   gallery: string[];
   sortOrder: number;
+  locationLat?: number;
+  locationLng?: number;
+  locationAddress?: string;
 }
 
 interface Props {
@@ -423,7 +427,7 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
     );
   }
 
-  async function handleSaveOwner(e: SyntheticEvent) {
+  async function handleSaveOwner(e: SyntheticEvent, mapSelection?: MapSelectionValue) {
     e.preventDefault();
     if (!draft) return;
     setSaving(true);
@@ -432,23 +436,49 @@ export default function OwnersDashboard({ properties: initialProps }: Props) {
       const res = await fetch('/api/owners', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(draft),
+        body: JSON.stringify(mapSelection ? { ...draft, mapSelection } : draft),
       });
-      if (res.ok) {
-        const data = (await res.json()) as {
-          record: OwnerRecord;
-          mapUpdated?: boolean;
-          mapWarning?: string;
-        };
-        setRecords((prev) => ({ ...prev, [draft.propertySlug]: data.record }));
-        if (data.mapUpdated) {
-          setStatusMsg(`Propietario guardado para ${draft.refCode} y zona aproximada situada en el mapa.`);
-        } else if (data.mapWarning) {
-          setStatusMsg(`Propietario guardado para ${draft.refCode} · ${data.mapWarning}`);
-        } else {
-          setStatusMsg(`Propietario guardado para ${draft.refCode}`);
-        }
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        record?: OwnerRecord;
+        mapMessage?: string;
+        mapUpdated?: boolean;
+        mapWarning?: string;
+        locationLat?: number;
+        locationLng?: number;
+        locationAddress?: string;
+      };
+      if (!res.ok || !data.ok || !data.record) {
+        setStatusMsg(data.error || `No se pudo guardar la ficha de ${draft.refCode}.`);
+        return;
       }
+
+      setRecords((prev) => ({ ...prev, [draft.propertySlug]: data.record! }));
+      if (typeof data.locationLat === 'number' && typeof data.locationLng === 'number') {
+        const nextLat = data.locationLat;
+        const nextLng = data.locationLng;
+        const nextAddr = data.locationAddress ?? '';
+        setPropsList((prev) =>
+          prev.map((item) =>
+            item.slug === draft.propertySlug
+              ? { ...item, locationLat: nextLat, locationLng: nextLng, locationAddress: nextAddr }
+              : item
+          )
+        );
+      }
+
+      if (data.mapMessage) {
+        setStatusMsg(`Propietario guardado para ${draft.refCode} · ${data.mapMessage}`);
+      } else if (data.mapUpdated) {
+        setStatusMsg(`Propietario guardado para ${draft.refCode} y zona aproximada situada en el mapa.`);
+      } else if (data.mapWarning) {
+        setStatusMsg(`Propietario guardado para ${draft.refCode} · ${data.mapWarning}`);
+      } else {
+        setStatusMsg(`Propietario guardado para ${draft.refCode}`);
+      }
+    } catch {
+      setStatusMsg('Error de conexión al guardar la ficha.');
     } finally {
       setSaving(false);
     }

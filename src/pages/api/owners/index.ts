@@ -8,7 +8,7 @@ import {
   verifySessionToken,
 } from '../../../lib/owners-store';
 import { isSupabasePropertiesEnabled, updatePropertyInSupabase } from '../../../lib/properties-store';
-import { geocodeApproximateAddress } from '../../../lib/geo-privacy';
+import { geocodeApproximateAddress, isValidPublicMapCoord } from '../../../lib/geo-privacy';
 
 export const prerender = false;
 
@@ -67,9 +67,58 @@ export const PUT: APIRoute = async ({ cookies, request }) => {
 
     let mapUpdated = false;
     let mapWarning = '';
+    let mapMessage = '';
+    let locationLat: number | undefined;
+    let locationLng: number | undefined;
+    let locationAddress: string | undefined;
 
-    // Si hay dirección exacta guardada y Supabase está activo, recalcular zona aproximada en el mapa público
-    if (record.ownerAddress && isSupabasePropertiesEnabled()) {
+    const rawMapSel =
+      body && typeof body === 'object' && 'mapSelection' in body
+        ? (body as { mapSelection?: { showOnMap?: boolean; lat?: number | null; lng?: number | null } }).mapSelection
+        : undefined;
+
+    if (isSupabasePropertiesEnabled() && rawMapSel && typeof rawMapSel.showOnMap === 'boolean') {
+      if (rawMapSel.showOnMap === false) {
+        try {
+          await updatePropertyInSupabase(record.propertySlug, {
+            location_lat: 0,
+            location_lng: 0,
+            location_address: '',
+          });
+          locationLat = 0;
+          locationLng = 0;
+          locationAddress = '';
+          mapUpdated = true;
+          mapMessage = 'Propiedad ocultada del mapa público.';
+        } catch (err) {
+          console.warn('[owners PUT] No se pudo ocultar propiedad del mapa:', err);
+          mapWarning = 'Dirección guardada, pero no se pudo ocultar del mapa público.';
+        }
+      } else if (
+        typeof rawMapSel.lat === 'number' &&
+        typeof rawMapSel.lng === 'number' &&
+        isValidPublicMapCoord(rawMapSel.lat, rawMapSel.lng)
+      ) {
+        try {
+          await updatePropertyInSupabase(record.propertySlug, {
+            location_lat: rawMapSel.lat,
+            location_lng: rawMapSel.lng,
+            location_address: 'Mapa verificado',
+          });
+          locationLat = rawMapSel.lat;
+          locationLng = rawMapSel.lng;
+          locationAddress = 'Mapa verificado';
+          mapUpdated = true;
+          mapMessage = 'Ubicación guardada (en la web se muestra como círculo aproximado).';
+        } catch (err) {
+          console.warn('[owners PUT] No se pudo guardar ubicación elegida en el mapa:', err);
+          mapWarning = 'Ficha guardada, pero no se pudo actualizar la ubicación en el mapa.';
+        }
+      } else {
+        mapMessage = 'Selecciona un punto en el mapa para mostrarla públicamente.';
+      }
+    } else if (record.ownerAddress && isSupabasePropertiesEnabled()) {
+      // Compatibilidad si se guarda sin pasar mapSelection
       const approx = await geocodeApproximateAddress({
         rawAddress: record.ownerAddress,
         seed: record.propertySlug,
@@ -80,6 +129,8 @@ export const PUT: APIRoute = async ({ cookies, request }) => {
             location_lat: approx.lat,
             location_lng: approx.lng,
           });
+          locationLat = approx.lat;
+          locationLng = approx.lng;
           mapUpdated = true;
         } catch (err) {
           console.warn('[owners PUT] No se pudo actualizar coordenadas aproximadas:', err);
@@ -87,14 +138,26 @@ export const PUT: APIRoute = async ({ cookies, request }) => {
         }
       } else {
         mapWarning =
-          'No encontramos esa calle exacta en el mapa de Marbella. Añade el Código Postal (ej. 29601, 29602, 29660...) o una avenida/urbanización cercana y vuelve a guardar.';
+          'No encontramos esa calle exacta automáticamente; usa el buscador del mapa para marcarla manualmente.';
       }
     }
 
-    return new Response(JSON.stringify({ ok: true, record, mapUpdated, mapWarning }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
-    });
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        record,
+        mapUpdated,
+        mapWarning,
+        mapMessage,
+        locationLat,
+        locationLng,
+        locationAddress,
+      }),
+      {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      }
+    );
   } catch (err) {
     return new Response(
       JSON.stringify({

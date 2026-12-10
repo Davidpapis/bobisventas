@@ -40,6 +40,9 @@ const rows: PropertySummaryRow[] = allProps.map((p, idx) => ({
   coverImage: p.data.coverImage || p.data.gallery[0] || '',
   gallery: p.data.gallery.length > 0 ? p.data.gallery : p.data.coverImage ? [p.data.coverImage] : [],
   sortOrder: p.data.sortOrder ?? (idx + 1) * 10,
+  locationLat: p.data.location?.latitude,
+  locationLng: p.data.location?.longitude,
+  locationAddress: p.data.location?.address || '',
 }));
 ---
 

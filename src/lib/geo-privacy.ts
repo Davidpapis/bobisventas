@@ -41,6 +41,62 @@ export function applyPrivacyOffset(
   };
 }
 
+export function isValidPublicMapCoord(
+  lat: number | undefined | null,
+  lng: number | undefined | null
+): boolean {
+  if (typeof lat !== 'number' || typeof lng !== 'number') return false;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
+  // (0, 0) = explícitamente oculto ("No mostrar en el mapa")
+  if (Math.abs(lat) < 0.01 && Math.abs(lng) < 0.01) return false;
+  // Antiguas coordenadas por defecto / oficina
+  if (Math.abs(lat - 36.50798) < 0.00025 && Math.abs(lng - -4.89563) < 0.00025) return false;
+  if (Math.abs(lat - 36.5099) < 0.00025 && Math.abs(lng - -4.8862) < 0.00025) return false;
+  // Rango válido Costa del Sol / Málaga
+  return lat >= 36.1 && lat <= 36.9 && lng >= -5.6 && lng <= -4.1;
+}
+
+export function parseCoordsFromTextOrUrl(input: string): { lat: number; lng: number } | null {
+  const raw = (input || '').trim();
+  if (!raw) return null;
+
+  const validate = (latNum: number, lngNum: number): { lat: number; lng: number } | null => {
+    if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) return null;
+    if (latNum < -90 || latNum > 90 || lngNum < -180 || lngNum > 180) return null;
+    return { lat: Number(latNum.toFixed(6)), lng: Number(lngNum.toFixed(6)) };
+  };
+
+  // 1. Marcador exacto en URLs de Google Maps (!3dLAT!4dLNG — prioridad sobre @LAT,LNG)
+  const d3d4 = raw.match(/!3d(-?\d{1,3}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/);
+  if (d3d4?.[1] && d3d4[2]) {
+    const coords = validate(Number(d3d4[1]), Number(d3d4[2]));
+    if (coords) return coords;
+  }
+
+  // 2. Parámetros q=, ll=, center=
+  const qp = raw.match(/[?&](?:q|ll|center)=(-?\d{1,3}\.\d+)[,%2C;\s]+(-?\d{1,3}\.\d+)/i);
+  if (qp?.[1] && qp[2]) {
+    const coords = validate(Number(qp[1]), Number(qp[2]));
+    if (coords) return coords;
+  }
+
+  // 3. Vista @LAT,LNG de Google Maps
+  const atMatch = raw.match(/@(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/);
+  if (atMatch?.[1] && atMatch[2]) {
+    const coords = validate(Number(atMatch[1]), Number(atMatch[2]));
+    if (coords) return coords;
+  }
+
+  // 4. Coordenadas directas pegadas: "36.4927, -4.9651" o "36.4927 -4.9651"
+  const plain = raw.match(/^\s*(-?\d{1,2}\.\d{3,})[\s,;]+(-?\d{1,3}\.\d{3,})\s*$/);
+  if (plain?.[1] && plain[2]) {
+    const coords = validate(Number(plain[1]), Number(plain[2]));
+    if (coords) return coords;
+  }
+
+  return null;
+}
+
 export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;

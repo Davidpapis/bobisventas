@@ -23,9 +23,14 @@ import {
 import type { OwnerRecord } from '../../lib/owners-store';
 import type { DocumentCategory, PropertyDocumentRow } from '../../lib/documents-store';
 import { PROPERTY_EXTRAS_CATALOG } from '../../lib/property-extras';
-import { formatPrivateAddress, parsePrivateAddress } from '../../lib/geo-privacy';
+import {
+  formatPrivateAddress,
+  isValidPublicMapCoord,
+  parsePrivateAddress,
+} from '../../lib/geo-privacy';
 import type { PropertySummaryRow } from './OwnersDashboard';
 import PropertyPosterA3Builder from './PropertyPosterA3Builder';
+import AdminLocationPicker, { type MapSelectionValue } from './AdminLocationPicker';
 
 type TabKey = 'owner' | 'property' | 'photos' | 'docs' | 'poster';
 
@@ -33,7 +38,7 @@ interface Props {
   property: PropertySummaryRow;
   ownerDraft: OwnerRecord;
   onChangeOwnerDraft: (next: OwnerRecord) => void;
-  onSaveOwner: (e: SyntheticEvent) => Promise<void>;
+  onSaveOwner: (e: SyntheticEvent, mapSelection?: MapSelectionValue) => Promise<void>;
   savingOwner: boolean;
   ownerStatusMsg: string;
   optimizeImage: (file: File) => Promise<File>;
@@ -63,6 +68,21 @@ function formatEur(price: number): string {
     currency: 'EUR',
     maximumFractionDigits: 0,
   }).format(price);
+}
+
+function deriveInitialMapSelection(
+  property: PropertySummaryRow,
+  ownerAddress: string
+): MapSelectionValue {
+  const hasValidPin = isValidPublicMapCoord(property.locationLat, property.locationLng);
+  const showOnMap =
+    hasValidPin &&
+    (Boolean(ownerAddress.trim()) || property.locationAddress === 'Mapa verificado');
+  return {
+    showOnMap,
+    lat: hasValidPin ? (property.locationLat ?? null) : null,
+    lng: hasValidPin ? (property.locationLng ?? null) : null,
+  };
 }
 
 export default function PropertyCrmEditor({
@@ -128,6 +148,9 @@ export default function PropertyCrmEditor({
   const [docMsg, setDocMsg] = useState('');
   const [docErr, setDocErr] = useState('');
   const [addrFields, setAddrFields] = useState(() => parsePrivateAddress(ownerDraft.ownerAddress || ''));
+  const [mapSelection, setMapSelection] = useState<MapSelectionValue>(() =>
+    deriveInitialMapSelection(property, ownerDraft.ownerAddress || '')
+  );
 
   function updateAddressField(patch: Partial<typeof addrFields>) {
     const next = { ...addrFields, ...patch };
@@ -172,6 +195,7 @@ export default function PropertyCrmEditor({
     setDocErr('');
     setConfirmDelete(false);
     setAddrFields(parsePrivateAddress(ownerDraft.ownerAddress || ''));
+    setMapSelection(deriveInitialMapSelection(property, ownerDraft.ownerAddress || ''));
   }, [property.slug]);
 
   async function loadDocuments(slug: string) {
@@ -650,7 +674,7 @@ export default function PropertyCrmEditor({
 
       {/* PESTAÑA 1: PROPIETARIO PRIVADO */}
       {tab === 'owner' && (
-        <form onSubmit={onSaveOwner} className="space-y-3">
+        <form onSubmit={(e) => onSaveOwner(e, mapSelection)} className="space-y-3">
           <div className="grid gap-3">
             <label className="grid gap-1 text-xs font-semibold text-navy-900">
               Nombre del propietario / contacto
@@ -728,6 +752,16 @@ export default function PropertyCrmEditor({
                 </label>
               </div>
             </div>
+
+            <AdminLocationPicker
+              key={property.slug}
+              zone={property.zone}
+              initialLat={mapSelection.lat}
+              initialLng={mapSelection.lng}
+              initialShowOnMap={mapSelection.showOnMap}
+              onChange={setMapSelection}
+            />
+
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="grid gap-1 text-xs font-semibold text-navy-900">
                 Ubicación de llaves

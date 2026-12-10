@@ -7,7 +7,7 @@ import OwnerPrivateDrawer from './islands/OwnerPrivateDrawer';
 import FavoriteButton from './islands/FavoriteButton';
 import siteSettings from '../content/singletons/site-settings.json';
 import { formatPriceEur, type Lang } from '../lib/i18n';
-import { applyPrivacyOffset, distanceKm } from '../lib/geo-privacy';
+import { applyPrivacyOffset, distanceKm, isValidPublicMapCoord } from '../lib/geo-privacy';
 import {
   getMailtoPropertyUrl,
   getPropertyTypeLabel,
@@ -74,18 +74,19 @@ function getExtraIconKind(label: string): ExtraIconKind {
 const allActive = (await getActiveProperties()).filter((item) => item.data.slug !== d.slug);
 const slugsWithAddress = await getPropertySlugsWithAddress();
 
-const isDefaultPlaceholderCoord = (lat: number, lng: number) =>
-  !Number.isFinite(lat) ||
-  !Number.isFinite(lng) ||
-  (Math.abs(lat - 36.50798) < 0.00025 && Math.abs(lng - -4.89563) < 0.00025);
+const canShowOnMap = (
+  slug: string,
+  lat: number | undefined,
+  lng: number | undefined,
+  addr: string | undefined
+) => isValidPublicMapCoord(lat, lng) && (addr === 'Mapa verificado' || slugsWithAddress.has(slug));
 
 const rawLat = d.location?.latitude;
 const rawLng = d.location?.longitude;
 const showPropertyMap =
-  slugsWithAddress.has(d.slug) &&
   typeof rawLat === 'number' &&
   typeof rawLng === 'number' &&
-  !isDefaultPlaceholderCoord(rawLat, rawLng);
+  canShowOnMap(d.slug, rawLat, rawLng, d.location?.address);
 
 const approxCenter = showPropertyMap
   ? applyPrivacyOffset(rawLat, rawLng, d.slug, 110, 175)
@@ -93,16 +94,14 @@ const approxCenter = showPropertyMap
 
 const nearbyProperties: NearbyMapProperty[] = showPropertyMap
   ? allActive
-      .filter((item) => {
-        if (!slugsWithAddress.has(item.data.slug)) return false;
-        const itemLat = item.data.location?.latitude;
-        const itemLng = item.data.location?.longitude;
-        return (
-          typeof itemLat === 'number' &&
-          typeof itemLng === 'number' &&
-          !isDefaultPlaceholderCoord(itemLat, itemLng)
-        );
-      })
+      .filter((item) =>
+        canShowOnMap(
+          item.data.slug,
+          item.data.location?.latitude,
+          item.data.location?.longitude,
+          item.data.location?.address
+        )
+      )
       .map((item) => {
         const offset = applyPrivacyOffset(item.data.location.latitude, item.data.location.longitude, item.data.slug, 110, 220);
         const dist = distanceKm(approxCenter.lat, approxCenter.lng, offset.lat, offset.lng);

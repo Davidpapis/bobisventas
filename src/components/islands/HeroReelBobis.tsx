@@ -19,7 +19,7 @@ interface Props {
 export default function HeroReelBobis({
   lang,
   subheadline,
-  totalCount,
+  totalCount: _totalCount,
   zones,
   featuredSeaPhoto,
   propsHref,
@@ -29,21 +29,61 @@ export default function HeroReelBobis({
       src: '/images/hero/playa-marbella.jpg',
       tagEs: 'Playa',
       tagEn: 'Beachfront',
+      badgeEs: 'Inmobiliaria en Marbella · Desde 1975',
+      badgeEn: 'Marbella Real Estate · Since 1975',
+      titleLine1Es: 'Despierta cada día',
+      titleHighlightEs: 'con vistas al mar',
+      titleLine1En: 'Wake Up Every Day',
+      titleHighlightEn: 'With Sea Views',
+      subtitleEs:
+        'Apartamentos frente al mar y viviendas luminosas en primera línea de playa en Marbella.',
+      subtitleEn:
+        'Beachfront apartments and sunlit Mediterranean homes right on the Marbella coastline.',
     },
     {
       src: '/images/hero/golf-marbella.jpg',
       tagEs: 'Golf',
       tagEn: 'Golf',
+      badgeEs: '320 días de sol · Valle del Golf',
+      badgeEn: '320 Days of Sun · Golf Valley',
+      titleLine1Es: 'Marbella: sol, golf',
+      titleHighlightEs: 'y calidad de vida',
+      titleLine1En: 'Marbella: Sunshine,',
+      titleHighlightEn: 'Golf & Lifestyle',
+      subtitleEs:
+        'Vive rodeado de los mejores campos de golf, clima privilegiado todo el año y un entorno internacional único.',
+      subtitleEn:
+        'Live surrounded by world-class golf courses, year-round sunshine, and a vibrant international community.',
     },
     {
       src: '/images/hero/paseo-maritimo.jpg',
       tagEs: 'Paseo Marítimo',
       tagEn: 'Promenade',
+      badgeEs: 'Estilo de vida · Paseo Marítimo',
+      badgeEn: 'Lifestyle · Seafront Promenade',
+      titleLine1Es: 'El privilegio de vivir',
+      titleHighlightEs: 'junto al paseo marítimo',
+      titleLine1En: 'Mediterranean Living',
+      titleHighlightEn: 'Steps From the Sea',
+      subtitleEs:
+        'Salir a caminar frente al mar, disfrutar de la gastronomía y tener el centro de Marbella a un paso.',
+      subtitleEn:
+        'Morning walks by the sea, fine dining, beach clubs, and the heart of Marbella right at your doorstep.',
     },
     {
       src: featuredSeaPhoto || '/images/rentals/2-dormitorios/01.jpg',
-      tagEs: 'Áticos',
-      tagEn: 'Penthouses',
+      tagEs: 'Áticos y Villas',
+      tagEn: 'Penthouses & Villas',
+      badgeEs: 'Desde 1975 · Asesoramiento personal',
+      badgeEn: 'Since 1975 · Personal Advisory',
+      titleLine1Es: 'Áticos, villas y hogares',
+      titleHighlightEs: 'para disfrutar Marbella',
+      titleLine1En: 'Penthouses, Villas &',
+      titleHighlightEn: 'Homes to Love',
+      subtitleEs:
+        'Más de 50 años acompañando a compradores y propietarios con trato cercano, claridad y total confianza.',
+      subtitleEn:
+        'Over 50 years guiding buyers and homeowners in Marbella with personal care and total transparency.',
     },
   ];
 
@@ -72,6 +112,7 @@ export default function HeroReelBobis({
     return () => window.clearInterval(id);
   }, [slides.length]);
 
+  const currentSlide = slides[active] ?? slides[0]!;
   const sellHref = lang === 'es' ? '/quieres-vender-tu-casa-en-marbella' : '/en/sell-your-property';
 
   return (
@@ -81,12 +122,38 @@ export default function HeroReelBobis({
           from { transform: scale(1); }
           to { transform: scale(1.09); }
         }
+        @keyframes bobisTitleReveal {
+          0% {
+            opacity: 0;
+            transform: translateY(18px);
+            filter: blur(4px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+          }
+        }
         .bobis-ken-burns {
           animation: bobisKenBurns 9s linear forwards;
           will-change: transform;
         }
+        .bobis-reveal-1 {
+          animation: bobisTitleReveal 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .bobis-reveal-2 {
+          animation: bobisTitleReveal 780ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+        }
+        .bobis-reveal-3 {
+          animation: bobisTitleReveal 820ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
+        }
         @media (prefers-reduced-motion: reduce) {
-          .bobis-ken-burns { animation: none; }
+          .bobis-ken-burns,
+          .bobis-reveal-1,
+          .bobis-reveal-2,
+          .bobis-reveal-3 {
+            animation: none;
+          }
         }
       `}</style>
       {/* Hero inmersivo: sube por detrás del Header transparente y remata con onda orgánica curva */}
@@ -144,28 +211,30 @@ export default function HeroReelBobis({
         {/* Contenido editorial */}
         <div className="relative z-10 mx-auto max-w-7xl px-4 pt-36 pb-36 sm:px-6 lg:px-8 lg:pt-40 lg:pb-44">
           <div className="max-w-xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-gold/45 bg-white/90 px-4 py-1.5 text-xs font-semibold tracking-wide text-navy-900 shadow-xs backdrop-blur-sm">
-              <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
-              {lang === 'es' ? 'Inmobiliaria en Marbella · Desde 1975' : 'Marbella Real Estate · Since 1975'}
-            </span>
+            <div key={active} className="min-h-[215px] sm:min-h-[235px]">
+              <span className="bobis-reveal-1 inline-flex items-center gap-2 rounded-full border border-gold/45 bg-white/90 px-4 py-1.5 text-xs font-semibold tracking-wide text-navy-900 shadow-xs backdrop-blur-sm">
+                <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
+                {lang === 'es' ? currentSlide.badgeEs : currentSlide.badgeEn}
+              </span>
 
-            <h1 className="mt-5 font-display text-4xl leading-[1.05] font-medium tracking-tight text-navy-950 drop-shadow-[0_1px_12px_rgba(255,255,255,0.65)] sm:text-5xl lg:text-6xl">
-              {lang === 'es' ? (
-                <>
-                  Descubre Tu Hogar{' '}
-                  <span className="font-semibold text-bronze">Ideal en Marbella</span>
-                </>
-              ) : (
-                <>
-                  Discover Your{' '}
-                  <span className="font-semibold text-bronze">Perfect Home</span> in Marbella
-                </>
-              )}
-            </h1>
+              <h1 className="bobis-reveal-2 mt-5 font-display text-4xl leading-[1.05] font-medium tracking-tight text-navy-950 drop-shadow-[0_1px_12px_rgba(255,255,255,0.65)] sm:text-5xl lg:text-6xl">
+                {lang === 'es' ? (
+                  <>
+                    {currentSlide.titleLine1Es}{' '}
+                    <span className="font-semibold text-bronze">{currentSlide.titleHighlightEs}</span>
+                  </>
+                ) : (
+                  <>
+                    {currentSlide.titleLine1En}{' '}
+                    <span className="font-semibold text-bronze">{currentSlide.titleHighlightEn}</span>
+                  </>
+                )}
+              </h1>
 
-            <p className="mt-4 max-w-md text-base leading-relaxed font-medium text-navy-950/85 drop-shadow-[0_1px_10px_rgba(255,255,255,0.75)] sm:text-lg">
-              {subheadline}
-            </p>
+              <p className="bobis-reveal-3 mt-4 max-w-md text-base leading-relaxed font-medium text-navy-950/85 drop-shadow-[0_1px_10px_rgba(255,255,255,0.75)] sm:text-lg">
+                {(lang === 'es' ? currentSlide.subtitleEs : currentSlide.subtitleEn) || subheadline}
+              </p>
+            </div>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <a
@@ -327,7 +396,7 @@ export default function HeroReelBobis({
                 className="btn-tactile btn-shimmer btn-brand-gold inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-sm font-bold"
               >
                 <Search className="h-4 w-4 text-navy-950" />
-                <span>{lang === 'es' ? `Buscar (${totalCount})` : `Search (${totalCount})`}</span>
+                <span>{lang === 'es' ? 'Buscar' : 'Search'}</span>
               </button>
             </div>
           </div>

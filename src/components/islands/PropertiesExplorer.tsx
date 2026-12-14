@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Search, SlidersHorizontal, Waves, Car, Sparkles, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Search, SlidersHorizontal, Waves, Car, Sparkles, X, Loader2 } from 'lucide-react';
 import FavoriteButton from './FavoriteButton';
 import type { PropertyCardData } from '../../lib/properties';
 import { PRICE_STEPS_50K, formatPriceEur, type Lang } from '../../lib/i18n';
@@ -11,6 +11,32 @@ interface Props {
 }
 
 type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'sqm-desc';
+type SourceFilter = 'all' | 'personal' | 'resales';
+
+function interleaveProperties(own: PropertyCardData[], resales: PropertyCardData[]): PropertyCardData[] {
+  if (resales.length === 0) return own;
+  if (own.length === 0) return resales;
+
+  const result: PropertyCardData[] = [];
+  let i = 0;
+  let j = 0;
+
+  // Primeras 2 filas (6 propiedades) con cartera propia destacada
+  while (i < 6 && i < own.length) {
+    result.push(own[i++]!);
+  }
+
+  // Después alternamos bloques de 3 de Resales y 3 propias para que ambas redes convivan desde la 1ª página
+  while (i < own.length || j < resales.length) {
+    for (let k = 0; k < 3 && j < resales.length; k++) {
+      result.push(resales[j++]!);
+    }
+    for (let k = 0; k < 3 && i < own.length; k++) {
+      result.push(own[i++]!);
+    }
+  }
+  return result;
+}
 
 export default function PropertiesExplorer({ properties, zones, lang }: Props) {
   const [query, setQuery] = useState('');
@@ -23,9 +49,16 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
   const [onlySeaView, setOnlySeaView] = useState(false);
   const [onlyPool, setOnlyPool] = useState(false);
   const [onlyGarage, setOnlyGarage] = useState(false);
-  const [onlyPersonal, setOnlyPersonal] = useState(false);
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   const [sortBy, setSortBy] = useState<SortKey>('featured');
   const [visibleCount, setVisibleCount] = useState(18);
+  const [hydrated, setHydrated] = useState(false);
+  const [resalesItems, setResalesItems] = useState<PropertyCardData[]>([]);
+  const [resalesPage, setResalesPage] = useState(1);
+  const [resalesHasMore, setResalesHasMore] = useState(false);
+  const [resalesLoading, setResalesLoading] = useState(false);
+  const [resalesLoadingMore, setResalesLoadingMore] = useState(false);
+  const loadMoreAbortRef = useRef<AbortController | null>(null);
 
   // Sincronizar filtros iniciales desde la query string del buscador del Hero
   useEffect(() => {
@@ -37,7 +70,93 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
     setMinPrice(params.get('minPrice') || '');
     setMaxPrice(params.get('maxPrice') || '');
     setQuery(params.get('q') || '');
+    setHydrated(true);
   }, []);
+
+  function buildResalesSearchUrl(pageNum: number): string {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set('q', query.trim());
+    if (zone) params.set('zone', zone);
+    if (type) params.set('type', type);
+    if (minBeds) params.set('beds', minBeds);
+    if (minPrice) params.set('minPrice', minPrice);
+    if (maxPrice) params.set('maxPrice', maxPrice);
+    if (onlyBeachfront) params.set('onlyBeachfront', '1');
+    if (onlySeaView) params.set('onlySeaView', '1');
+    if (onlyPool) params.set('onlyPool', '1');
+    if (onlyGarage) params.set('onlyGarage', '1');
+    params.set('sortBy', sortBy);
+    params.set('page', String(pageNum));
+    params.set('lang', lang);
+    return `/api/resales/search?${params.toString()}`;
+  }
+
+  useEffect(() => {
+    if (!hydrated) return;
+
+    if (loadMoreAbortRef.current) {
+      loadMoreAbortRef.current.abort();
+      loadMoreAbortRef.current = null;
+    }
+
+    setVisibleCount(18);
+
+    if (sourceFilter === 'personal') {
+      setResalesItems([]);
+      setResalesPage(1);
+      setResalesHasMore(false);
+      setResalesLoading(false);
+      setResalesLoadingMore(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setResalesLoading(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await fetch(buildResalesSearchUrl(1), { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as {
+          ok?: boolean;
+          items?: PropertyCardData[];
+          hasMore?: boolean;
+        };
+        if (controller.signal.aborted) return;
+        setResalesItems(Array.isArray(data.items) ? data.items : []);
+        setResalesPage(1);
+        setResalesHasMore(Boolean(data.hasMore));
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return;
+        setResalesItems([]);
+        setResalesHasMore(false);
+      } finally {
+        if (!controller.signal.aborted) {
+          setResalesLoading(false);
+          setResalesLoadingMore(false);
+        }
+      }
+    }, 300);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [
+    hydrated,
+    query,
+    zone,
+    type,
+    minBeds,
+    minPrice,
+    maxPrice,
+    onlyBeachfront,
+    onlySeaView,
+    onlyPool,
+    onlyGarage,
+    sourceFilter,
+    sortBy,
+    lang,
+  ]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -55,7 +174,8 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
       if (onlySeaView && !p.seaView) return false;
       if (onlyPool && !p.hasPool) return false;
       if (onlyGarage && !p.hasGarage) return false;
-      if (onlyPersonal && p.source !== 'personal') return false;
+      if (sourceFilter === 'personal' && p.source !== 'personal') return false;
+      if (sourceFilter === 'resales' && p.source !== 'resales') return false;
       if (q) {
         const hay = `${p.refCode} ${p.title} ${p.zone} ${p.typeLabel} ${p.summary}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -73,10 +193,10 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
       return [...list].sort((a, b) => b.builtSqm - a.builtSqm);
     }
     return list;
-  }, [properties, query, zone, type, minBeds, minPrice, maxPrice, onlyBeachfront, onlySeaView, onlyPool, onlyGarage, onlyPersonal, sortBy]);
+  }, [properties, query, zone, type, minBeds, minPrice, maxPrice, onlyBeachfront, onlySeaView, onlyPool, onlyGarage, sourceFilter, sortBy]);
 
   const hasActiveFilters = Boolean(
-    query || zone || type || minBeds || minPrice || maxPrice || onlyBeachfront || onlySeaView || onlyPool || onlyGarage || onlyPersonal
+    query || zone || type || minBeds || minPrice || maxPrice || onlyBeachfront || onlySeaView || onlyPool || onlyGarage || sourceFilter !== 'all'
   );
 
   function resetFilters() {
@@ -90,11 +210,89 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
     setOnlySeaView(false);
     setOnlyPool(false);
     setOnlyGarage(false);
-    setOnlyPersonal(false);
+    setSourceFilter('all');
     setVisibleCount(18);
   }
 
-  const visible = filtered.slice(0, visibleCount);
+  const combined = useMemo(() => {
+    if (sourceFilter === 'personal') return filtered;
+
+    const sortList = (items: PropertyCardData[]) => {
+      if (sortBy === 'price-asc') {
+        return [...items].sort((a, b) => (a.priceEur || Number.MAX_SAFE_INTEGER) - (b.priceEur || Number.MAX_SAFE_INTEGER));
+      }
+      if (sortBy === 'price-desc') {
+        return [...items].sort((a, b) => b.priceEur - a.priceEur);
+      }
+      if (sortBy === 'sqm-desc') {
+        return [...items].sort((a, b) => b.builtSqm - a.builtSqm);
+      }
+      return items;
+    };
+
+    if (sourceFilter === 'resales') {
+      return sortList(resalesItems);
+    }
+
+    if (resalesItems.length === 0) return filtered;
+
+    const seenRefs = new Set(filtered.map((p) => p.refCode.trim().toUpperCase()));
+    const extraResales = resalesItems.filter((p) => {
+      const key = p.refCode.trim().toUpperCase();
+      if (!key || seenRefs.has(key)) return false;
+      seenRefs.add(key);
+      return true;
+    });
+
+    if (sortBy !== 'featured') {
+      return sortList([...filtered, ...extraResales]);
+    }
+    return interleaveProperties(filtered, extraResales);
+  }, [filtered, resalesItems, sourceFilter, sortBy]);
+
+  const visible = combined.slice(0, visibleCount);
+
+  async function handleLoadMore() {
+    const nextVisible = visibleCount + 18;
+    setVisibleCount(nextVisible);
+
+    if (sourceFilter !== 'personal' && resalesHasMore && !resalesLoadingMore && nextVisible >= combined.length) {
+      const nextPage = resalesPage + 1;
+      const controller = new AbortController();
+      loadMoreAbortRef.current = controller;
+      setResalesLoadingMore(true);
+      try {
+        const res = await fetch(buildResalesSearchUrl(nextPage), { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as {
+          items?: PropertyCardData[];
+          hasMore?: boolean;
+        };
+        if (controller.signal.aborted) return;
+        const nextItems = Array.isArray(data.items) ? data.items : [];
+        setResalesItems((prev) => {
+          const seen = new Set(prev.map((item) => item.refCode.trim().toUpperCase()));
+          const uniqueNext = nextItems.filter((item) => {
+            const key = item.refCode.trim().toUpperCase();
+            if (!key || seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          });
+          return [...prev, ...uniqueNext];
+        });
+        setResalesPage(nextPage);
+        setResalesHasMore(Boolean(data.hasMore));
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          setResalesHasMore(false);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setResalesLoadingMore(false);
+        }
+      }
+    }
+  }
 
   return (
     <div className="space-y-8">
@@ -212,13 +410,33 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setOnlyPersonal((v) => !v)}
-              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${onlyPersonal
+              onClick={() => setSourceFilter('all')}
+              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${sourceFilter === 'all'
+                ? 'border-navy-900 bg-navy-900 text-gold'
+                : 'border-ivory-300 bg-ivory-50 text-ink hover:border-gold'
+                }`}
+            >
+              {lang === 'es' ? 'Todas' : 'All'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSourceFilter((v) => (v === 'personal' ? 'all' : 'personal'))}
+              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${sourceFilter === 'personal'
                 ? 'btn-brand-gold'
                 : 'border-gold/50 bg-gold-soft text-bronze-dark hover:border-gold'
                 }`}
             >
               ★ {lang === 'es' ? 'Destacadas Bobis' : 'Bobis Featured'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSourceFilter((v) => (v === 'resales' ? 'all' : 'resales'))}
+              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${sourceFilter === 'resales'
+                ? 'border-navy-900 bg-navy-900 text-gold'
+                : 'border-ivory-300 bg-ivory-50 text-ink hover:border-gold'
+                }`}
+            >
+              {lang === 'es' ? 'Red Resales' : 'Resales Network'}
             </button>
             <button
               type="button"
@@ -293,19 +511,20 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
         </div>
       </div>
 
-      {/* Contador de resultados */}
-      <div className="flex items-center justify-between text-sm text-ink-muted" aria-live="polite">
-        <p>
-          {lang === 'es' ? 'Mostrando ' : 'Showing '}
-          <strong className="font-semibold text-navy-900 tabular-nums">{visible.length}</strong>
-          {lang === 'es' ? ' de ' : ' of '}
-          <strong className="font-semibold text-navy-900 tabular-nums">{filtered.length}</strong>
-          {lang === 'es' ? ' propiedades en venta' : ' properties for sale'}
-        </p>
-      </div>
+      {/* Indicador discreto de búsqueda en red Resales Online */}
+      {resalesLoading && (
+        <div className="flex items-center gap-2 text-xs font-medium text-ink-muted" aria-live="polite">
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-bronze" />
+          <span>
+            {lang === 'es'
+              ? 'Buscando propiedades en cartera propia y red Resales Online...'
+              : 'Searching direct portfolio and Resales Online network...'}
+          </span>
+        </div>
+      )}
 
       {/* Estado vacío vs Grid lleno */}
-      {filtered.length === 0 ? (
+      {combined.length === 0 && !resalesLoading ? (
         <div className="rounded-2xl border border-ivory-200 bg-surface p-12 text-center">
           <p className="font-display text-xl font-semibold text-navy-900">
             {lang === 'es'
@@ -480,16 +699,20 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
             ))}
           </div>
 
-          {visible.length < filtered.length && (
+          {(visible.length < combined.length || (sourceFilter !== 'personal' && resalesHasMore)) && (
             <div className="pt-4 text-center">
               <button
                 type="button"
-                onClick={() => setVisibleCount((n) => n + 18)}
-                className="btn-tactile inline-flex min-h-[48px] cursor-pointer items-center rounded-lg border border-navy-900 bg-surface px-8 text-sm font-semibold text-navy-900 hover:bg-navy-900 hover:text-gold"
+                onClick={handleLoadMore}
+                disabled={resalesLoadingMore}
+                className="btn-tactile inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg border border-navy-900 bg-surface px-8 text-sm font-semibold text-navy-900 hover:bg-navy-900 hover:text-gold disabled:cursor-wait disabled:opacity-60"
               >
-                {lang === 'es'
-                  ? `Cargar más propiedades (${filtered.length - visible.length} restantes)`
-                  : `Load more properties (${filtered.length - visible.length} remaining)`}
+                {resalesLoadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
+                <span>
+                  {lang === 'es'
+                    ? 'Cargar más propiedades'
+                    : 'Load more properties'}
+                </span>
               </button>
             </div>
           )}

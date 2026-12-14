@@ -281,7 +281,7 @@ const schemas = [
           href={propsHref}
           class="btn-tactile btn-brand-gold inline-flex min-h-[44px] items-center rounded-full px-6 text-xs font-bold tracking-wide uppercase"
         >
-          {lang === 'es' ? `Ver las ${allProps.length} propiedades →` : `View all ${allProps.length} properties →`}
+          {lang === 'es' ? 'Ver todas las propiedades →' : 'View all properties →'}
         </a>
       </div>
 
@@ -325,8 +325,12 @@ const schemas = [
               <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01" />
             </svg>
             <div>
-              <p class="font-display text-2xl font-bold tracking-tight text-white tabular-nums sm:text-3xl">{allProps.length}+</p>
-              <p class="text-xs text-white/75">{lang === 'es' ? 'Cartera Propia' : 'Direct Portfolio'}</p>
+              <p class="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                {lang === 'es' ? 'Propia + Red' : 'Direct + MLS'}
+              </p>
+              <p class="text-xs text-white/75">
+                {lang === 'es' ? 'Cartera Propia y Resales' : 'Direct & Resales Network'}
+              </p>
             </div>
           </div>
 
@@ -455,8 +459,8 @@ const schemas = [
                 <h3 class="font-display text-xl font-semibold text-white group-hover:text-gold-light">
                   {z.zone}
                 </h3>
-                <p class="mt-1 text-xs font-medium text-white/85 tabular-nums">
-                  {z.count} {lang === 'es' ? (z.count === 1 ? 'propiedad en venta' : 'propiedades en venta') : 'properties for sale'}
+                <p class="mt-1 text-xs font-medium text-white/85">
+                  {lang === 'es' ? 'Ver propiedades en venta' : 'View properties for sale'}
                 </p>
               </div>
               <span class="rounded-full border border-gold/60 bg-black/45 px-3 py-1 text-xs font-semibold text-gold-light">

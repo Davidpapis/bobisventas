@@ -1,11 +1,18 @@
 ---
 import PropertyDetailPage from '../../../components/PropertyDetailPage.astro';
 import { getPropertyBySlug } from '../../../lib/properties-store';
+import { getResalesPropertyByRef, parseResalesRefFromSlug } from '../../../lib/resales-online';
 
 export const prerender = false;
 
 const slug = Astro.params.slug || '';
-const property = await getPropertyBySlug(slug);
+let property = await getPropertyBySlug(slug);
+if (!property) {
+  const resalesRef = parseResalesRefFromSlug(slug);
+  if (resalesRef) {
+    property = await getResalesPropertyByRef(resalesRef);
+  }
+}
 
 if (!property) {
   return new Response(null, { status: 404, statusText: 'Property not found' });

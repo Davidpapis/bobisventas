@@ -211,7 +211,7 @@ export default function HeroReelBobis({
         {/* Contenido editorial */}
         <div className="relative z-10 mx-auto max-w-7xl px-4 pt-36 pb-36 sm:px-6 lg:px-8 lg:pt-40 lg:pb-44">
           <div className="max-w-xl">
-            <div key={active} className="min-h-[215px] sm:min-h-[235px]">
+            <div key={active} className="h-[310px] overflow-hidden sm:h-[320px] lg:h-[350px]">
               <span className="bobis-reveal-1 inline-flex items-center gap-2 rounded-full border border-gold/45 bg-white/90 px-4 py-1.5 text-xs font-semibold tracking-wide text-navy-900 shadow-xs backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
                 {lang === 'es' ? currentSlide.badgeEs : currentSlide.badgeEn}
@@ -312,7 +312,7 @@ export default function HeroReelBobis({
                 <option value="">{lang === 'es' ? 'Todas las zonas' : 'Any location'}</option>
                 {zones.map((z) => (
                   <option key={z.zone} value={z.zone}>
-                    {z.zone} ({z.count})
+                    {z.zone}
                   </option>
                 ))}
               </select>

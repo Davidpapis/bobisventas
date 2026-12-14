@@ -97,7 +97,7 @@ function getResalesConfig(): ResalesConfig {
 }
 
 export function parseResalesRefFromSlug(slug: string): string | null {
-  const match = slug.trim().match(/^resales-([a-z0-9]+)$/i);
+  const match = slug.trim().match(/^(?:ref|resales)-([a-z0-9]+)$/i);
   return match && match[1] ? match[1].toUpperCase() : null;
 }
 
@@ -384,7 +384,7 @@ function mapRawToCard(raw: Record<string, unknown>, lang: Lang): PropertyCardDat
   const refCode = String(raw.Reference ?? '').trim().toUpperCase();
   if (!refCode) return null;
 
-  const slug = `resales-${refCode.toLowerCase()}`;
+  const slug = `ref-${refCode.toLowerCase()}`;
   const propertyType = mapResalesPropertyType(raw.PropertyType);
   const typeLabel = getDisplayTypeLabel(raw.PropertyType, propertyType, lang);
   const status = mapResalesStatus(raw.Status);
@@ -529,7 +529,7 @@ export async function getResalesPropertyByRef(refId: string): Promise<PropertyEn
   if (!raw || typeof raw !== 'object') return null;
 
   const reference = String(raw.Reference ?? cleanRef).trim().toUpperCase();
-  const slug = `resales-${reference.toLowerCase()}`;
+  const slug = `ref-${reference.toLowerCase()}`;
   const propertyType = mapResalesPropertyType(raw.PropertyType);
   const status = mapResalesStatus(raw.Status);
   const zone = extractMultilangText(raw.Location, 'es') || extractMultilangText(raw.Area, 'es') || 'Marbella';

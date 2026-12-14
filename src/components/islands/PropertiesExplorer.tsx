@@ -11,7 +11,7 @@ interface Props {
 }
 
 type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'sqm-desc';
-type SourceFilter = 'all' | 'personal' | 'resales';
+type SourceFilter = 'all' | 'personal';
 
 function interleaveProperties(own: PropertyCardData[], resales: PropertyCardData[]): PropertyCardData[] {
   if (resales.length === 0) return own;
@@ -183,7 +183,6 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
       if (onlyPool && !p.hasPool) return false;
       if (onlyGarage && !p.hasGarage) return false;
       if (sourceFilter === 'personal' && p.source !== 'personal') return false;
-      if (sourceFilter === 'resales' && p.source !== 'resales') return false;
       if (q) {
         const hay = `${p.refCode} ${p.title} ${p.zone} ${p.typeLabel} ${p.summary}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -237,10 +236,6 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
       }
       return items;
     };
-
-    if (sourceFilter === 'resales') {
-      return sortList(resalesItems);
-    }
 
     if (resalesItems.length === 0) return filtered;
 
@@ -446,16 +441,6 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
             </button>
             <button
               type="button"
-              onClick={() => setSourceFilter((v) => (v === 'resales' ? 'all' : 'resales'))}
-              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${sourceFilter === 'resales'
-                ? 'border-navy-900 bg-navy-900 text-gold'
-                : 'border-ivory-300 bg-ivory-50 text-ink hover:border-gold'
-                }`}
-            >
-              {lang === 'es' ? 'Red Resales' : 'Resales Network'}
-            </button>
-            <button
-              type="button"
               onClick={() => setOnlyBeachfront((v) => !v)}
               className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${onlyBeachfront
                 ? 'border-navy-900 bg-navy-900 text-gold'
@@ -527,14 +512,14 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
         </div>
       </div>
 
-      {/* Indicador discreto de búsqueda en red Resales Online */}
+      {/* Indicador discreto de carga */}
       {resalesLoading && (
         <div className="flex items-center gap-2 text-xs font-medium text-ink-muted" aria-live="polite">
           <Loader2 className="h-3.5 w-3.5 animate-spin text-bronze" />
           <span>
             {lang === 'es'
-              ? 'Buscando propiedades en cartera propia y red Resales Online...'
-              : 'Searching direct portfolio and Resales Online network...'}
+              ? 'Buscando propiedades disponibles...'
+              : 'Searching available properties...'}
           </span>
         </div>
       )}

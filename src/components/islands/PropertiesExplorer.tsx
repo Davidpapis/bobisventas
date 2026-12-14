@@ -64,12 +64,17 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
+    const urlMinPrice = params.get('minPrice') || '';
+    const urlMaxPrice = params.get('maxPrice') || '';
     setZone(params.get('zone') || '');
     setType(params.get('type') || '');
     setMinBeds(params.get('beds') || '');
-    setMinPrice(params.get('minPrice') || '');
-    setMaxPrice(params.get('maxPrice') || '');
+    setMinPrice(urlMinPrice);
+    setMaxPrice(urlMaxPrice);
     setQuery(params.get('q') || '');
+    if (urlMinPrice || urlMaxPrice) {
+      setSortBy('price-asc');
+    }
     setHydrated(true);
   }, []);
 
@@ -111,6 +116,9 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
     }
 
     const controller = new AbortController();
+    setResalesItems([]);
+    setResalesPage(1);
+    setResalesHasMore(false);
     setResalesLoading(true);
     const timer = window.setTimeout(async () => {
       try {
@@ -374,7 +382,11 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
             </span>
             <select
               value={minPrice}
-              onChange={(e) => setMinPrice(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setMinPrice(next);
+                if (next && sortBy === 'featured') setSortBy('price-asc');
+              }}
               className="min-h-[44px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm text-ink tabular-nums"
             >
               <option value="">{lang === 'es' ? 'Desde...' : 'From...'}</option>
@@ -392,7 +404,11 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
             </span>
             <select
               value={maxPrice}
-              onChange={(e) => setMaxPrice(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setMaxPrice(next);
+                if (next && sortBy === 'featured') setSortBy('price-asc');
+              }}
               className="min-h-[44px] rounded-lg border border-ivory-300 bg-ivory-50 px-3 text-sm text-ink tabular-nums"
             >
               <option value="">{lang === 'es' ? 'Hasta...' : 'Up to...'}</option>
@@ -621,7 +637,7 @@ export default function PropertiesExplorer({ properties, zones, lang }: Props) {
                         {p.priceFormatted}
                       </p>
                     </div>
-                    {p.photoCount > 0 && (
+                    {p.photoCount > 1 && (
                       <span className="rounded bg-[#1D1B19]/75 px-2 py-0.5 text-[11px] font-medium text-white/90 tabular-nums">
                         {p.photoCount} {lang === 'es' ? 'fotos' : 'photos'}
                       </span>

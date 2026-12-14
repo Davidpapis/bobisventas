@@ -42,13 +42,13 @@ const LOCATION_MAP: Record<string, string> = {
 };
 
 const TYPE_PARAM_MAP: Record<string, string> = {
-  apartment: '1-1,1-2,1-3,1-4,1-7',
-  penthouse: '1-5,1-6',
-  villa: '2-1',
-  townhouse: '2-2,2-3,2-4,2-5',
-  duplex: '1-5,1-6,1-2',
-  studio: '1-1',
-  commercial: '5-1',
+  apartment: '1-1,1-2,1-4,1-5',
+  penthouse: '1-6,1-7',
+  duplex: '1-7,1-8',
+  studio: '1-9,1-10,1-11',
+  villa: '2-2,2-6,2-9',
+  townhouse: '2-4,2-5,2-10',
+  commercial: '4-1',
 };
 
 export interface ResalesSearchParams {
@@ -144,27 +144,50 @@ function mapResalesLocation(zone: string): string {
 }
 
 function mapResalesPropertyType(rawType: unknown): PropertyType {
+  const obj = typeof rawType === 'object' && rawType !== null ? (rawType as Record<string, unknown>) : null;
+  const ids = obj
+    ? [obj.SubtypeId1, obj.TypeId].filter(Boolean).map((v) => String(v).trim().toLowerCase())
+    : [];
   const text = (
-    typeof rawType === 'object' && rawType !== null
-      ? [
-          (rawType as Record<string, unknown>).SubtypeId1,
-          (rawType as Record<string, unknown>).TypeId,
-          (rawType as Record<string, unknown>).Subtype1,
-          (rawType as Record<string, unknown>).NameType,
-          (rawType as Record<string, unknown>).Type,
-        ]
-          .filter(Boolean)
-          .join(' ')
+    obj
+      ? [obj.SubtypeId1, obj.TypeId, obj.Subtype1, obj.NameType, obj.Type].filter(Boolean).join(' ')
       : String(rawType ?? '')
   ).toLowerCase();
 
-  if (/\b1-5\b|\b1-6\b|penthouse|atico|ático/.test(text)) return 'penthouse';
-  if (/duplex|dúplex/.test(text)) return 'duplex';
-  if (/studio|estudio/.test(text)) return 'studio';
-  if (/\b2-2\b|\b2-3\b|\b2-4\b|\b2-5\b|townhouse|adosad|paread/.test(text)) return 'townhouse';
-  if (/\b2-1\b|villa|chalet|finca|detached/.test(text)) return 'villa';
-  if (/\b5-\d\b|commercial|local|office|oficina|shop/.test(text)) return 'commercial';
+  if (ids.some((id) => id === '1-6' || id === '1-7') || /penthouse|ático|atico/.test(text)) {
+    return 'penthouse';
+  }
+  if (ids.some((id) => id === '1-8') || /duplex|dúplex/.test(text)) {
+    return 'duplex';
+  }
+  if (ids.some((id) => id === '1-9' || id === '1-10' || id === '1-11') || /studio|estudio/.test(text)) {
+    return 'studio';
+  }
+  if (ids.some((id) => id === '2-4' || id === '2-5' || id === '2-10') || /townhouse|adosad|paread|semi-detached/.test(text)) {
+    return 'townhouse';
+  }
+  if (
+    ids.some((id) => ['2-2', '2-6', '2-9', '2-12', '2-13'].includes(id)) ||
+    /\b2-1\b|villa|chalet|finca|cortijo|detached|bungalow/.test(text)
+  ) {
+    return 'villa';
+  }
+  if (
+    ids.some((id) => /^[345]-/.test(id)) ||
+    /\b[345]-\d+\b|commercial|comercial|hotel|hostal|garaje|garage|local|oficina|office|restaurante|terreno|plot|land/.test(text)
+  ) {
+    return 'commercial';
+  }
   return 'apartment';
+}
+
+function getDisplayTypeLabel(rawType: unknown, propertyType: PropertyType, lang: Lang): string {
+  const fallback = getPropertyTypeLabel(propertyType, lang);
+  if (propertyType !== 'commercial' || typeof rawType !== 'object' || rawType === null) {
+    return fallback;
+  }
+  const nameType = String((rawType as Record<string, unknown>).NameType ?? '').trim();
+  return nameType || fallback;
 }
 
 function mapResalesStatus(rawStatus: unknown): 'available' | 'reserved' | 'sold' {
@@ -253,13 +276,20 @@ function buildSummary(description: string, typeLabel: string, zone: string, lang
     : `${typeLabel} available in ${zone}, Costa del Sol.`;
 }
 
-function buildResalesTitle(typeLabel: string, zone: string, beds: number, lang: Lang): string {
+function buildResalesTitle(
+  typeLabel: string,
+  zone: string,
+  beds: number,
+  propertyType: PropertyType,
+  lang: Lang
+): string {
+  const includeBeds = beds > 0 && propertyType !== 'commercial';
   if (lang === 'es') {
-    return beds > 0
+    return includeBeds
       ? `${typeLabel} de ${beds} ${beds === 1 ? 'dormitorio' : 'dormitorios'} en ${zone}`
       : `${typeLabel} en ${zone}`;
   }
-  return beds > 0
+  return includeBeds
     ? `${beds}-Bedroom ${typeLabel} in ${zone}`
     : `${typeLabel} in ${zone}`;
 }
@@ -356,7 +386,7 @@ function mapRawToCard(raw: Record<string, unknown>, lang: Lang): PropertyCardDat
 
   const slug = `resales-${refCode.toLowerCase()}`;
   const propertyType = mapResalesPropertyType(raw.PropertyType);
-  const typeLabel = getPropertyTypeLabel(propertyType, lang);
+  const typeLabel = getDisplayTypeLabel(raw.PropertyType, propertyType, lang);
   const status = mapResalesStatus(raw.Status);
   const zone = extractMultilangText(raw.Location, lang) || extractMultilangText(raw.Area, lang) || 'Marbella';
   const bedrooms = toSafeInt(raw.Bedrooms ?? raw.Beds, 0);
@@ -372,7 +402,7 @@ function mapRawToCard(raw: Record<string, unknown>, lang: Lang): PropertyCardDat
   const hasGarage = Number(raw.Parking ?? 0) > 0 || /garaje|garage|parking|aparcamiento/.test(hay);
   const seaView = /vistas al mar|vista al mar|sea view|ocean view/.test(hay);
   const beachfront = /primera l[ií]nea de playa|primera l[ií]nea|frontline beach|beachfront|beachside/.test(hay);
-  const title = buildResalesTitle(typeLabel, zone, bedrooms, lang);
+  const title = buildResalesTitle(typeLabel, zone, bedrooms, propertyType, lang);
 
   return {
     slug,
@@ -533,8 +563,8 @@ export async function getResalesPropertyByRef(refId: string): Promise<PropertyEn
   const gpsY = Number(raw.GpsY ?? 0);
   const hasValidGps = Number.isFinite(gpsX) && Number.isFinite(gpsY) && gpsX !== 0 && gpsY !== 0;
 
-  const titleEs = buildResalesTitle(getPropertyTypeLabel(propertyType, 'es'), zone, bedrooms, 'es');
-  const titleEn = buildResalesTitle(getPropertyTypeLabel(propertyType, 'en'), zone, bedrooms, 'en');
+  const titleEs = buildResalesTitle(getDisplayTypeLabel(raw.PropertyType, propertyType, 'es'), zone, bedrooms, propertyType, 'es');
+  const titleEn = buildResalesTitle(getDisplayTypeLabel(raw.PropertyType, propertyType, 'en'), zone, bedrooms, propertyType, 'en');
 
   return {
     id: slug,
